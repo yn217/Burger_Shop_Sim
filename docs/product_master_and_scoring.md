@@ -66,7 +66,7 @@
 | pie_shell | パイ生地 | dessert_base | 1個 | 35 | 45 | yes |
 | sugar | 砂糖 | seasoning | 5g | 2 | 5 | yes |
 
-M1初期解放は上表のyes 42品、後続解放16品を含め58品を初期カタログ目標とする（旧仕様の40種は概数）。R1/R2/R3は研究段階（progression_and_events.md）。上下一対を独立画像/IDとして数えるため、実際の食材の種類数とは異なる。
+M1初期解放は上表のyes 44品、後続解放14品を含め58品を初期カタログ目標とする（旧仕様の40種は概数）。R1/R2/R3は研究段階（progression_and_events.md）。上下一対を独立画像/IDとして数えるため、実際の食材の種類数とは異なる。
 ソース量は0.5/1/2人前。レシピ具材0〜24層（上下バンズを含め最大26レイヤー）。下/上は同一系統のみを要求しない。試食は評価のみ無料、営業用在庫を消費しない。価格は10〜99990円、10円刻み。売価変更は新メニュー版を作る。
 
 ## 2. 味・調理パラメータ
@@ -131,6 +131,6 @@ profile[k]=Σ(調理後味[k]×重量×強度)/Σ(重量×強度)。ソース強
 |shake|カップ|milk, vanilla_ice, strawberry|380|
 |sundae|カップ|vanilla_ice, chocolate|350|
 |donut_sweet|袋|donut, chocolate|220|
-|apple_like_pie|袋|pie_shell, strawberry, sugar（名称はイチゴパイ）|280|
+|strawberry_pie|袋|pie_shell, strawberry, sugar|280|
 包装原価：burger10, side8, drink10, dessert10。double_cheeseの原価は35+130+36+10=211円（旧仕様245円は独立した例示であり本値を正とする）。set classic/double等は単品包装をそのまま使う初期仕様、追加包装0円。
 試食の期待条件：全評価0〜100、同一条件で不変、タワーは通常より量/話題性が高く食べやすさが低い、甘味カテゴリでイチゴクリームを評価可能、奇抜商品が一律販売不可にならない。具体スコアのgolden値は式実装後に独立計算して記録。バランス調整はデータ変更と回帰テストで行う。
