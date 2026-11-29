@@ -283,3 +283,4 @@
 .evd-slots .sl-hit:hover { background: rgba(255, 255, 255, .12); border-radius: 12px; }
 .evd-slots .sl.price { color: #a8201a; }
 .evd-slots .sl.dark { color: #3b2414; }
+.evd-slots .sl.wrap { white-space: normal; line-height: 1.18; align-items: center; }

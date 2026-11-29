@@ -32,11 +32,7 @@
     spring_gourmet: "kakogawa_spring_riverside_fair_bg.png"
   };
   var MOCKUP_SCREEN = {
-    summer_burger_fair: { file: "summer_burger_fair_screen.png", layout: "mockup-summer" },
-    spring_new_life: { file: "spring_new_life_screen.png", layout: "mockup-spring" },
-    river_marche: { file: "river_marche_screen.png", layout: "mockup-standard" },
-    river_festival: { file: "river_festival_screen.png", layout: "mockup-standard" },
-    katsumeshi_fes: { file: "katsumeshi_festival_screen.png", layout: "mockup-standard" }
+    spring_new_life: { file: "spring_new_life_screen.png", layout: "mockup-spring" }
   };
   var ICON = { sakura: "🌸", leaf: "🍃", sun: "☀️", fireworks: "🎆", rice: "🌾", katsu: "🍽️", strawberry: "🍓",
     fig: '<svg viewBox="0 0 40 40" width="1em" height="1em" style="vertical-align:-.12em"><path d="M20 6c2 0 3 1 3 3 7 3 11 10 11 17a14 14 0 0 1-28 0c0-7 4-14 11-17 0-2 1-3 3-3z" fill="#7a2a55"/><path d="M20 15c5 0 9 5 9 11a9 9 0 0 1-18 0c0-6 4-11 9-11z" fill="#e8708f"/><path d="M20 4c3-3 7-2 9 0-3 2-6 2-9 0z" fill="#5c8a2a"/></svg>' };
@@ -119,6 +115,7 @@
       if (m[2] === "cnt") return (money ? "¥" : "") + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal);
       if (m[2] === "rw") return rewardShort(mis.reward);
       if (m[2] === "chk") return done ? "✔" : "";
+      if (m[2] === "txt") return missionText(mis) + (mis.type === "revenue_ratio" ? (p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）") : "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）");
       return null;
     }
     var sell = def.missions.filter(function (x) { return x.type === "sell"; }).sort(function (x, y) { return y.count - x.count; })[0], goal = sell ? sell.count : 0, sold = a ? a.sold : 0;
@@ -143,6 +140,18 @@
       case "left_n": return s.status === "active" || s.status === "upcoming" ? ctx.left : "—";
       case "left_label": return s.status === "active" ? "終了まで" : s.status === "upcoming" ? "開始まで" : STATUS_JA[s.status];
       case "left_text": return s.status === "active" ? "残り " + ctx.left + "日" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
+      case "start_short": var y0 = G.cal(s.start); return y0.month + "/" + y0.dom + "（" + y0.weekdayJa + "）";
+      case "end_short": var y1 = G.cal(s.end); return y1.month + "/" + y1.dom + "（" + y1.weekdayJa + "）";
+      case "left_d": return s.status === "active" ? s.end - S.state.day : s.status === "upcoming" ? ctx.left : "—";
+      case "left_h": return s.status === "active" ? hoursToClose(S) : s.status === "upcoming" ? 0 : "—";
+      case "left_text_dh": return s.status === "active" ? "残り " + (s.end - S.state.day) + "日 " + hoursToClose(S) + "時間" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
+      case "pt_pt": return yen(sold) + " Pt";
+      case "pt_left_pt": return goal ? yen(Math.max(0, goal - sold)) + " Pt" : "—";
+      case "pt_bar": return { bar: frac(sold, goal) };
+      case "next_rw": var nx = def.missions.filter(function (x) { return !(a && a.missions[x.id]); })[0]; return nx ? rewardText(nx.reward) + " を獲得！" : "すべての報酬を獲得しました";
+      case "ef_item_n": return Math.round((ef.item_bonus || 0) * 100);
+      case "ef_visitors_n": return Math.round(vis * 100);
+      case "ef_hype_n": return ef.hype || 0;
       case "total": return yen(sold) + (goal ? " / " + yen(goal) : "");
       case "total_bar": return { bar: frac(sold, goal), pct: true };
       case "sold": return yen(sold);
@@ -166,6 +175,8 @@
     }
     return null;
   }
+  // hours left in today's business (until 22:00); before opening the whole day counts
+  function hoursToClose(S) { var sec = S.state.sec || 0; return sec < 36000 || S.state.phase === "PLANNING" ? 12 : Math.max(0, Math.ceil((79200 - sec) / 3600)); }
   function rewardShort(r) {
     if (!r) return ""; if (r.cash) return fmtYen(r.cash); if (r.reputation) return "評判+" + r.reputation; if (r.decoration) return "装飾"; if (r.recipe_ja) return "レシピ解放"; return "";
   }

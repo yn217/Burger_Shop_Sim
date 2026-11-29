@@ -68,7 +68,7 @@
     h += tx(246, 278, 112, 46, 'テンプレート<small style="font-size:11.5px">(ベースメニュー)</small>', "col c w", "font-size:17px;font-weight:900;align-items:center;line-height:1.2");
     h += '<div id="pd-tpl"></div>';
     h += tx(436, 199, 168, 28, "開発中のメニュー", "w", "font-size:18px;font-weight:900;justify-content:center;align-items:center;background:linear-gradient(180deg,#df4a2e,#a8231a);border-radius:0 16px 16px 0;box-shadow:0 2px 0 #791b14;text-shadow:0 1px 1px #64170f");
-    h += tx(384, 246, 322, 82, '<span id="pd-title"></span>', "col", "font-size:31px;font-weight:900;color:#a8231a;line-height:1.08;white-space:pre;transform:rotate(-6deg);transform-origin:0 50%;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #fff");
+    h += tx(384, 246, 322, 82, '<span id="pd-title" style="display:inline-block"></span>', "col", "font-size:31px;font-weight:900;color:#a8231a;line-height:1.08;white-space:pre;transform:rotate(-6deg);transform-origin:0 50%;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #fff");
     h += tx(510, 596, 162, 26, '<span id="pd-badge">サイド＋ドリンク</span>', "c w", "font-size:15px;font-weight:900;background:linear-gradient(180deg,#df4a2e,#a8231a);border-radius:15px;justify-content:center;align-items:center;box-shadow:0 2px 0 #791b14;text-shadow:0 1px 1px #64170f");
     h += tx(954, 198, 200, 34, "レシピカスタマイズ", "w", "font-size:22px;font-weight:900");
     h += '<button class="tx abs col c" ' + bx(874, 248, 130, 46, "align-items:center;font-size:19px;font-weight:900;color:#fff4dc;line-height:1.1") + ' data-psub="0">フライドポテト<small style="font-size:13px">(サイド)</small></button>';
@@ -185,7 +185,9 @@
     });
     App.$("#pd-tpl").innerHTML = h;
     var cur = current();
-    App.$("#pd-title").textContent = cur.name;
+    // long generated names (set + side + drink) must stay inside the 322×82 hero title box (Codex 08:05)
+    var tEl = App.$("#pd-title"), box = tEl.parentNode, fs = 31; tEl.textContent = cur.name; box.style.fontSize = fs + "px";
+    while (fs > 15 && (tEl.offsetHeight > 82 || tEl.offsetWidth > 322)) { fs -= 1; box.style.fontSize = fs + "px"; }
     renderHero();
     App.$("#pd-badge").textContent = cur.combo ? "サイド＋ドリンク" : ({ side: "サイド", drink: "ドリンク", dessert: "デザート" }[RECIPES[TEMPLATES.side[P.tpl][1]].category]);
     App.$all("[data-pcat]").forEach(function (b, i) { b.style.color = i === 0 ? "#fff4dc" : "#5a1f0e"; });
