@@ -198,7 +198,7 @@ window.EVT_SLOTS = {
       {"v": "ef_visitors_n", "box": [453, 1122, 490, 1150], "fill": "flat", "fs": 20, "cls": "red c", "color": [254, 246, 221]},
       {"v": "ef_hype_n", "box": [675, 1122, 710, 1150], "fill": "flat", "fs": 20, "cls": "red c", "color": [254, 247, 222]}
     ],
-    "hits": [{"go": "dashboard", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "staff", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
+    "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "river_festival": {
     "src": "events/23_event_riverside_festival",
@@ -227,7 +227,7 @@ window.EVT_SLOTS = {
       {"v": "ef_visitors", "box": [380, 1121, 507, 1156], "fill": "flat", "fs": 20, "cls": "red c", "color": [254, 242, 207]},
       {"v": "ef_hype_pct", "box": [599, 1121, 730, 1156], "fill": "flat", "fs": 20, "cls": "red c", "color": [254, 241, 207]}
     ],
-    "hits": [{"go": "dashboard", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "staff", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
+    "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "katsumeshi_fes": {
     "src": "events/24_event_katsumeshi_festival",
@@ -261,7 +261,7 @@ window.EVT_SLOTS = {
       {"v": "ef_visitors_n", "box": [453, 1122, 492, 1150], "fill": "flat", "fs": 20, "cls": "red c", "color": [253, 237, 209]},
       {"v": "ef_hype_n", "box": [674, 1122, 712, 1150], "fill": "flat", "fs": 20, "cls": "red c", "color": [254, 237, 205]}
     ],
-    "hits": [{"go": "dashboard", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "staff", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
+    "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "summer_burger_fair": {
     "src": "events/20_event_summer_burger_fair",
@@ -287,6 +287,6 @@ window.EVT_SLOTS = {
       {"v": "ef_visitors", "box": [372, 1128, 520, 1162], "fill": "flat", "fs": 22, "cls": "red c", "color": [253, 242, 224]},
       {"v": "ef_hype_pct", "box": [585, 1110, 745, 1162], "fill": "flat", "fs": 22, "cls": "red c", "color": [252, 243, 227]}
     ],
-    "hits": [{"go": "dashboard", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "staff", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
+    "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   }
 };
