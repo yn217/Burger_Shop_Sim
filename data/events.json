@@ -131,6 +131,13 @@
     { "id": "first_open", "name_ja": "はじめての開店", "trigger": { "type": "first_open" }, "priority": 90, "once": true, "message_ja": "いよいよ開店です！最初のお客さんを迎えましょう。" },
     { "id": "first_profit", "name_ja": "はじめての黒字", "trigger": { "type": "first_profit" }, "priority": 80, "once": true, "message_ja": "初めての営業黒字を達成しました！" },
     { "id": "sellout", "name_ja": "完売", "trigger": { "type": "sellout" }, "priority": 70, "cooldown_days": 1, "once": false, "message_ja": "売り切れが出ました。仕入れ量を見直しましょう。" },
-    { "id": "queue", "name_ja": "行列", "trigger": { "type": "queue", "count": 8, "sec": 120 }, "priority": 60, "cooldown_days": 3, "once": false, "message_ja": "行列ができています。スタッフの増員を検討しましょう。" }
+    { "id": "queue", "name_ja": "行列", "trigger": { "type": "queue", "count": 8, "sec": 120 }, "priority": 60, "cooldown_days": 3, "once": false, "message_ja": "行列ができています。スタッフの増員を検討しましょう。" },
+    { "id": "viral", "name_ja": "SNSで話題", "trigger": { "type": "viral", "novelty": 75, "daily_sales": 20 }, "priority": 75, "cooldown_days": 14, "cooldown_scope": "item", "once": false, "effect": { "visitors": 0.15, "days": 3 }, "message_ja": "新商品がSNSで話題になっています。明日から3日間、来店が増えます。" },
+    { "id": "unexpected_hit", "name_ja": "意外な人気", "trigger": { "type": "unexpected_hit", "max_rank": "B", "daily_sales": 20 }, "priority": 65, "cooldown_days": 14, "cooldown_scope": "item", "once": false, "message_ja": "試食評価は控えめだった商品が意外な人気です。" },
+    { "id": "tv", "name_ja": "テレビ取材", "trigger": { "type": "tv", "reputation": 80, "total_orders": 1000 }, "priority": 85, "cooldown_days": 30, "once": false, "effect": { "visitors": 0.15, "days": 3 }, "message_ja": "地元テレビの取材を受けました。明日から3日間、地域の来店が増えます。" },
+    { "id": "ingredient_price", "name_ja": "原価高騰", "trigger": { "type": "ingredient_price", "chance": 0.03, "notice_days": 1 }, "priority": 50, "cooldown_days": 30, "once": false, "effect": { "cost": 0.10, "days": 5 }, "message_ja": "食材の仕入れ値が一時的に上がります。" },
+    { "id": "store_milestone_2", "name_ja": "2店舗達成", "trigger": { "type": "store_milestone", "stores": 2 }, "priority": 88, "once": true, "message_ja": "2店舗目がオープンしました。おめでとうございます！" },
+    { "id": "store_milestone_5", "name_ja": "5店舗達成", "trigger": { "type": "store_milestone", "stores": 5 }, "priority": 88, "once": true, "message_ja": "5店舗のチェーンになりました。おめでとうございます！" },
+    { "id": "store_milestone_10", "name_ja": "10店舗達成", "trigger": { "type": "store_milestone", "stores": 10 }, "priority": 88, "once": true, "message_ja": "10店舗を達成しました。地域を代表するお店です！" }
   ]
 }

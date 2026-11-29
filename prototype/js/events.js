@@ -473,6 +473,8 @@
     var S = sim(), n = S.takeNotice();
     if (!n) { if (manual) App.toast("新しいお知らせはありません"); return false; }
     if (n.type === "announce") announceModal(n);
+    else if (n.type === "ending") App.modal("🏆 地域No.1 達成", n.message_ja, [["経営を続ける", null, "btn-red"]]);
+    else if (n.type === "gameover") { if (App.game.gameOverModal) App.game.gameOverModal(); }
     else if (n.type === "result") { var r = S.state.events.history.filter(function (h) { return h.id === n.id && h.start === n.start; })[0]; lastResult = r; App.show("event-result"); }
     else { var d = S.eventDef(n.id); App.toast(n.message_ja || (d ? d.name_ja + "：" + d.message_ja : n.id)); if (!manual) setTimeout(function () { showNotices(false); }, 400); }
     G.notify();

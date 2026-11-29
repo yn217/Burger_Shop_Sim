@@ -245,12 +245,12 @@
     S.state.chain.branches.forEach(function (b, i) {
       var ev = S.state.ledger.filter(function (e) { return e.ref === b.id && days[e.day]; });
       var r2 = ev.filter(function (e) { return e.type === "branch_sales"; }).reduce(function (t, e) { return t + e.cash; }, 0), p2 = ev.filter(function (e) { return e.type !== "store_open"; }).reduce(function (t, e) { return t + e.profit; }, 0);
-      var tag = b.closed_from ? (b.closed_from <= S.state.day ? "閉店（" + b.closed_from + "日目）" : "明日閉店") : '<button class="mg-mini" data-close-store="' + b.id + '">閉店</button>';
+      var tag = b.closed_from ? (b.closed_from <= S.state.day ? "閉店（" + b.closed_from + "日目）" : "明日閉店") : '<button class="mg-mini" data-staff-store="' + b.id + '">人員 ' + (b.staff || 2) + '人</button> <button class="mg-mini" data-close-store="' + b.id + '">閉店</button>';
       rows.push([(i + 2) + "号店 " + distOf(b.site_id), "売上 ¥" + yen(r2), p2, tag]);
     });
     var h = rows.map(function (r) { return '<div class="r"><b>' + esc(r[0]) + "</b><span>" + r[1] + '</span><span class="' + (r[2] < 0 ? "neg" : "pos") + '">損益 ' + money(r[2]) + '</span><small>' + r[3] + "</small></div>"; }).join("");
     var done = {}; S.state.chain.history.forEach(function (x) { if (days[x.day]) x.stores.forEach(function (p) { done[p[0]] = (done[p[0]] || 0) + p[1]; }); });
-    h += S.state.chain.rivals.map(function (r) { return '<div class="r rv"><b>' + esc(r.name_ja) + "</b><span>" + distOf(r.site_id) + "・評判 " + Math.round(r.reputation) + "</span><span>完了 " + yen(done[r.id] || 0) + "件</span><small>競合</small></div>"; }).join("");
+    h += S.state.chain.rivals.map(function (r) { return '<div class="r rv"><b>' + esc(r.name_ja) + "</b><span>" + distOf(r.site_id) + "・評判 " + Math.round(r.reputation) + "・価格 " + Math.round((r.priceIndex || 1) * 100) + "%</span><span>完了 " + yen(done[r.id] || 0) + "件</span><small>競合</small></div>"; }).join("");
     return h;
   }
   function chart(reps) {
@@ -312,6 +312,13 @@
     });
     $("#view-analysis").addEventListener("click", function (e) {
       var b = e.target.closest("[data-an]"); if (b) { AN.days = +b.dataset.an; buildAnalysis(); return; }
+      var sb = e.target.closest("[data-staff-store]");
+      if (sb) {
+        var id = sb.dataset.staffStore;
+        return App.modal("人員の変更", "2号店以降は1人あたり1日75件まで対応し、1人ごとに1日分の人件費（¥1,100×12時間）がかかります。\n営業開始前（計画中）に変更できます。", [["戻る", null, "btn-cream"]].concat([1, 2, 3, 4].map(function (n) {
+          return [n + "人", function () { var r = sim().setBranchStaff(id, n); App.toast(r.ok ? "人員を" + r.staff + "人にしました" : r.reason); G.notify(); buildAnalysis(); }, "btn-red"];
+        })));
+      }
       var c = e.target.closest("[data-close-store]"); if (!c) return;
       App.confirm("閉店の確認", "この店舗を閉店します。翌日から営業せず、区画は空きに戻ります。\n開店費用は戻りません。", "閉店する", function () {
         var r = sim().closeStore(c.dataset.closeStore); App.toast(r.ok ? "閉店手続きをしました" : r.reason); G.notify(); buildAnalysis();

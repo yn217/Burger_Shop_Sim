@@ -15,7 +15,7 @@
   /* research locks (R1–R3): an ingredient with unlock_id is usable once that research is done */
   App.locked = function (ing) { return !!ing.unlock_id && !(G.sim && G.sim.isUnlocked(ing.id)); };
   G.on = function (f) { G.listeners.push(f); };
-  function notify() { G.listeners.forEach(function (f) { try { f(G.sim); } catch (e) { console.error(e); } }); App.$all('[data-bind="cash"]').forEach(function (n) { n.textContent = fmtYen(G.sim.state.cash); }); }
+  function notify() { G.listeners.forEach(function (f) { try { f(G.sim); } catch (e) { console.error(e); } }); App.$all('[data-bind="cash"]').forEach(function (n) { var S = G.sim.state; n.textContent = fmtYen(S.cash) + (S.debt ? "（未払い " + fmtYen(S.debt) + "）" : ""); n.style.color = S.debt ? "#ff8a7a" : ""; }); }
   G.notify = notify;
 
   G.clock = function () { var s = G.sim.state.sec; return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0"); };
@@ -30,7 +30,8 @@
   };
   G.isRunning = function () { var p = G.sim.state.phase; return p === "OPEN" || p === "LAST_ORDER" || p === "CLOSING"; };
   G.startDay = function () {
-    if (!G.sim.startDay()) return false;
+    if (!G.sim.startDay()) { if (G.sim.state.gameOver) gameOverModal(); return false; }
+    if (G.sim.suspended()) App.toast("未払いが3日続いているため営業停止中です（来店なし）");
     App.toast("営業を開始しました（10:00 開店）"); notify(); eventNotices(); return true;
   };
   G.finishDay = function () {   // fast-forward to the end of the day
@@ -41,7 +42,20 @@
   G.nextDay = function () { if (G.sim.nextDay()) { notify(); App.toast(G.dateLabel() + "の計画を始めます"); eventNotices(); } };
   // event notices (fair start / end, incidents) are shown after the day changes; skipping them never changes effects
   function eventNotices() { setTimeout(function () { if (App.eventNotices) App.eventNotices(false); }, 350); }
-  function onDayEnd() { autosave(); notify(); App.show("report"); App.toast("本日の営業が終了しました"); }
+  /* game over (7 days unpaid) keeps the last autosave from before it, so "直前のセーブから再開" can go back */
+  function onDayEnd() {
+    if (G.sim.state.gameOver) { notify(); return gameOverModal(); }
+    autosave(); notify(); App.show("report"); App.toast("本日の営業が終了しました");
+  }
+  function gameOverModal() {
+    var go = G.sim.state.gameOver;
+    App.modal("ゲームオーバー", go.day + "日目、未払い " + fmtYen(go.debt) + " が7日間続き、経営を続けられなくなりました。\n\n直前の保存データから再開するか、新しく始めてください。", [
+      ["日報を見る", function () { App.show("report"); }, "btn-cream"],
+      ["新しく始める", function () { newGame(); App.show("dashboard"); }, "btn-cream"],
+      ["直前のセーブから再開", function () { G.continueGame(); }, "btn-red"]
+    ]);
+  }
+  G.gameOverModal = gameOverModal;
 
   /* real-time loop; modals stop game time (UI spec §2) */
   var last = performance.now(), carry = 0;

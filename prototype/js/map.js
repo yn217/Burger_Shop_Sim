@@ -49,8 +49,8 @@
       else if (k === "demand") App.modal("エリアの需要動向", C.districts.slice().sort(function (a, b) { return b.base_daily_demand - a.base_daily_demand; }).map(function (x) { return x.name_ja + "　" + x.base_daily_demand + "人/日"; }).join("\n"));
       else App.modal("競合店舗の情報", shareLine() + sim().state.chain.rivals.map(function (r) {
         var s = siteById(r.site_id), t = todayOf(r.id);
-        return r.name_ja + "（" + byId[s.district_id].name_ja + "）　評判" + Math.round(r.reputation) + "・魅力" + r.appeal + (r.opened_day > sim().state.day ? "・開店準備中" : t ? "・昨日 " + t.completed + "件" : "");
-      }).join("\n") + "\n\n競合は14日ごとに、需要が残っている地区へ最大1店出店します（最大8店）。");
+        return r.name_ja + "（" + byId[s.district_id].name_ja + "）　評判" + Math.round(r.reputation) + "・魅力" + sim().rivalAppeal(r) + "・価格" + Math.round((r.priceIndex || 1) * 100) + "%" + (r.opened_day > sim().state.day ? "・開店準備中" : t ? "・昨日 " + t.completed + "件" : "");
+      }).join("\n") + "\n\n競合は14日ごとに、需要が残っている地区へ最大1店出店します（最大8店）。同じタイミングで、混雑していれば値上げ、空いていれば値下げします（価格85〜115%）。");
     });
   }
   function pct(v) { return Math.round(v * 100) + "%"; }

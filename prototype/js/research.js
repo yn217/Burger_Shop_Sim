@@ -92,13 +92,13 @@
   }
   function renderGoal() {
     var S = sim(), g = S.GOALS.filter(function (x) { return !S.state.research.goals[x.id]; })[0], h = "";
-    var REWARD = { G1: ["R1「食材調達」研究"], G2: ["R2「特殊食材」研究"], G3: ["2号店の出店", "R4「高速厨房」研究"], G4: ["R3「高級食材」研究", "R5「地域開発」研究"] };
+    var REWARD = { G1: ["R1「食材調達」研究"], G2: ["R2「特殊食材」研究"], G3: ["2号店の出店", "R4「高速厨房」研究"], G4: ["R3「高級食材」研究", "R5「地域開発」研究"], G5: ["広域キャンペーン広告"], G6: ["エンディング", "自由経営へ"] };
     if (g) {
       var p = S.goalProgress(g.id), nums = (p.text.match(/(\d+)\s*\/\s*(\d+)/) || [0, 0, 1]);
       h += tx(986, 214, 416, 32, g.id + "「" + g.name_ja + "」：" + g.cond_ja, "", "font-size:19.5px;font-weight:900");
       h += tx(986, 262, 60, 28, "進行度", "", "font-size:16px") + bar(1046, 268, 354, 16, Math.min(100, nums[1] / nums[2] * 100)) + tx(1100, 284, 302, 22, p.text, "r", "font-size:16px");
       REWARD[g.id].forEach(function (r, i) { h += tx(1458, 210 + i * 31, 190, 28, r, "", "font-size:15px"); });
-    } else h += tx(986, 214, 416, 32, "G1〜G4 をすべて達成しました", "", "font-size:19.5px;font-weight:900");
+    } else h += tx(986, 214, 416, 32, "G1〜G6 をすべて達成しました（自由経営）", "", "font-size:19.5px;font-weight:900");
     App.$("#rs-goal").innerHTML = h;
     App.$("#rs-rp").textContent = S.state.research.rp + " RP";
     App.$("#rs-note").innerHTML = esc(noteText()).replace("」", "」<br>");

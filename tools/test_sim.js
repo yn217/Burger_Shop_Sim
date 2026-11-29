@@ -246,6 +246,70 @@ const restock = (s) => {
   check("ads survive save/load", Al.state.ads.length === 3);
 }
 
+// unpaid debt and bankruptcy (store_operations_and_economy.md §: 現金マイナス禁止・未払い3日で営業停止・7日でゲームオーバー)
+{
+  const D = Sim.createSim(master, { seed: 10 });
+  D.state.cash = 1000;
+  D.runDay();
+  check("cash never goes below zero; the rest is debt", D.state.cash >= 0 && D.state.debt > 0, `cash=${D.state.cash} debt=${D.state.debt}`);
+  const rep = D.state.reports[0];
+  check("the day's profit still counts the full wages and rent", rep.wages === 2 * 1100 * 12 && rep.profit < 0);
+  D.nextDay(); D.runDay(); D.nextDay(); D.runDay();
+  check("3 unpaid days → warning and suspension", D.state.unpaidDays === 3 && D.suspended() && D.state.events.notices.some((n) => n.id === "suspended"));
+  D.nextDay(); D.startDay();
+  check("a suspended store gets no customers", D.state.dayStats.visitors === 0);
+  D.runDay(); for (let i = 0; i < 3; i++) { D.nextDay(); D.runDay(); }
+  check("7 unpaid days → game over, the next day cannot start", !!D.state.gameOver && (D.nextDay(), !D.startDay()));
+  const P = Sim.createSim(master, { seed: 10 }); P.state.cash = 1000; P.runDay();
+  const debt0 = P.state.debt; P.state.cash += 500000; P.nextDay();
+  check("debt is paid first at the next planning", P.state.debt === 0 && debt0 > 0 && P.state.ledger.some((e) => e.type === "debt_payment" && e.day === 2 && e.cash === -debt0));
+}
+
+// incidents: viral / unexpected hit / tv / ingredient price / store milestones (progression_and_events.md §4)
+{
+  const I = Sim.createSim(master, { seed: 11 });
+  I.state.reputation = 85; I.state.reports.push({ day: 0, completed: 1000, products: {}, profit: 0 });
+  I.runDay();
+  check("tv fires at reputation 80 and 1000 orders, then boosts the next 3 days", I.state.events.notices.some((n) => n.id === "tv") && I.boostMult(2) > 1 && I.boostMult(5) === 1, `boost=${I.boostMult(2)}`);
+  for (let d = 0; d < 7; d++) { I.nextDay(); I.runDay(); }
+  check("tv respects its 30-day cooldown", I.state.events.log.filter((e) => e.id === "tv").length === 1);
+  const H = Sim.createSim(master, { seed: 11 });
+  H.state.reports.push({ day: 0, completed: 0, products: {}, profit: 0 }); // keep first_profit etc. from crowding out
+  const o = H.openStore ? null : null; void o;
+  // force an ingredient price rise
+  const pd = master.events.incidents.find((x) => x.id === "ingredient_price"), keep = pd.trigger.chance; pd.trigger.chance = 1;
+  pd.trigger.chance = 0; H.runDay(); H.nextDay(); pd.trigger.chance = 1; H.runDay(); pd.trigger.chance = keep; // day 1 is crowded by first_open / first_profit
+  const pu = H.state.events.priceUp;
+  check("ingredient price rise is announced a day ahead", pu && pu.from === 4 && pu.to === 8 && H.priceRise(pu.ingredient_id, 3) === 0 && H.priceRise(pu.ingredient_id, 4) === 0.1, JSON.stringify(pu));
+  const M5 = Sim.createSim(master, { seed: 12 });
+  for (let d = 1; d <= 7; d++) M5.state.reports.push({ day: -d, profit: 1, completed: 0, products: {} });
+  M5.state.reputation = 70; M5.openStore("noguchi_01"); M5.state.reports = M5.state.reports.filter((x) => x.day > 0);
+  M5.runDay();
+  check("2-store milestone fires once", M5.state.events.log.filter((e) => e.id === "store_milestone_2").length === 1);
+  check("viral boost and the no-incident path keep determinism", (() => { const a = Sim.createSim(master, { seed: 13 }), b = Sim.createSim(master, { seed: 13 }); for (let d = 0; d < 5; d++) { a.runDay(); a.nextDay(); b.runDay(); b.nextDay(); } return JSON.stringify(a.save().payload) === JSON.stringify(b.save().payload); })());
+}
+
+// goals G5 / G6, rival pricing, branch staff (spec gaps filled: see README)
+{
+  const G = Sim.createSim(master, { seed: 14 });
+  check("G5 / G6 are listed and start unmet", G.GOALS.length === 6 && !G.goalProgress("G5").done && !G.goalProgress("G6").done);
+  check("wide campaign stays locked until G5", /G5/.test(G.canAd("wide") || ""));
+  G.state.research.goals.G1 = 1; G.state.research.goals.G5 = 3;
+  check("G5 unlocks the wide campaign", G.canAd("wide") === null);
+  // rival price: a slow rival cuts its price after 14 days
+  const R = Sim.createSim(master, { seed: 15 });
+  for (let d = 1; d <= 14; d++) { R.runDay(); R.nextDay(); }
+  const moved = R.state.chain.rivals.filter((r) => r.priceIndex && r.priceIndex !== 1);
+  check("rivals review prices every 14 days (busy → dearer, slow → cheaper; appeal follows)", moved.length > 0 && moved.every((r) => R.rivalAppeal(r) === r.appeal + Math.round((1 - r.priceIndex) * 40)) && R.state.events.notices.some((n) => n.type === "rival" && /値/.test(n.message_ja)), R.state.chain.rivals.map((r) => r.id + ":" + (r.priceIndex || 1)).join(" "));
+  const B = Sim.createSim(master, { seed: 16 });
+  for (let d = 1; d <= 7; d++) B.state.reports.push({ day: -d, profit: 1, completed: 0, products: {} });
+  B.state.reputation = 70; B.openStore("station_01"); B.state.reports = B.state.reports.filter((x) => x.day > 0);
+  check("branch staff can be set to 1–4 before opening", B.setBranchStaff("store_2", 1).ok && B.state.chain.branches[0].staff === 1);
+  B.runDay();
+  const st = B.state.chain.today.stores.find((x) => x.id === "store_2");
+  check("one person caps a branch at 75 orders a day", st.completed <= 75 && B.state.ledger.filter((e) => e.type === "branch_wages" && e.day === 1).reduce((s, e) => s - e.profit, 0) === 13200, `completed=${st.completed}`);
+}
+
 // M3: difficulty (new game only) and closing a store
 {
   const E = Sim.createSim(master, { seed: 4, difficulty: "easy" }), N = Sim.createSim(master, { seed: 4 }), H = Sim.createSim(master, { seed: 4, difficulty: "hard" });
