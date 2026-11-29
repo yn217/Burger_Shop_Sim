@@ -2,12 +2,16 @@
 
 兵庫県加古川市を参考にした架空都市で、自由なバーガー・サイドメニュー開発と店舗経営・チェーン展開を楽しむゲーム。
 
-## 仕様書 v0.2（2026-11-29）
+## 仕様書 v0.3（2026-11-29）
 
-詳細設計レビューを反映。v0.1の基本方針を維持し、具体的な値・処理・操作は対応するv0.2詳細仕様を優先する。価格・需要等はプレイテスト用仮値。
+第2回仕様レビューを反映。v0.1の基本方針を維持し、具体的な値・処理・操作は対応するv0.3契約と実データ、次にv0.2詳細仕様を優先する。価格・需要等はプレイテスト用仮値。
 
 | 文書 | 内容 |
 |---|---|
+| [第2回仕様レビュー](docs/specification_review_v03.md) | 実データ検査、評価・経済課題、残タスク |
+| [評価・レシピ同一性契約](docs/scoring_and_identity_contract.md) | 計算順序、特殊タグ、評価参照値、改版 |
+| [データ・セーブ契約](docs/data_and_persistence_contract.md) | 検証、保存、復元、取引・乱数 |
+| [経営バランス・プレイテスト](docs/balance_and_playtest.md) | 損益分岐、初期の行き詰まり、検証シナリオ |
 | [仕様レビュー・決定事項](docs/specification_review.md) | 仕様の不足、修正、優先順位、未確定事項 |
 | [ゲーム基本仕様](docs/game_design.md) | コンセプト、営業、経営、UI、ロードマップ |
 | [商品開発詳細仕様](docs/product_development.md) | 定番・奇抜・ご当地バーガー、サイド、セット、評価 |
@@ -21,4 +25,13 @@
 | [アセット・実装品質](docs/implementation_and_assets.md) | 画像合成、データ契約、シミュレーション |
 | [アセット制作・テスト計画](docs/asset_production_and_test_plan.md) | 制作台帳、品質ゲート、実装順、テストID |
 
-現在は仕様設計段階。ゲーム本体、モックアップ、アセット、実行テストは未完成。エンジン、画風、正式タイトル、経済バランス、地図の実地確認は未確定。
+## 初期マスタ v0.3
+
+| ファイル | 内容 |
+|---|---|
+| [ingredients.json](data/ingredients.json) | 58食材ID、初期44 |
+| [recipes_and_methods.json](data/recipes_and_methods.json) | 24レシピ、2セット、10調理法 |
+| [scoring_reference.json](data/scoring_reference.json) | 24参照評価、味目標、相性 |
+| [city_and_operations.json](data/city_and_operations.json) | 10地区、30区画、13設備、初期店舗 |
+
+現在は仕様設計・初期マスタ整備段階。ゲーム本体、モックアップ、アセット、実行テストは未完成。エンジン、画風、正式タイトル、経済バランス、地図の実地確認は未確定。
