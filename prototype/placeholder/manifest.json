@@ -1,0 +1,478 @@
+{
+ "note": "Temporary crops from approved mockups; replace with Codex assets.",
+ "items": [
+  {
+   "file": "logo_small.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    22,
+    4,
+    234,
+    50
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "logo_dashboard.png",
+   "source": "assets/mockups/06_store_dashboard.png",
+   "box": [
+    18,
+    2,
+    278,
+    60
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "tab_buns.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    176,
+    90,
+    218
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "tab_patty.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    119,
+    178,
+    174,
+    216
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "tab_vegetable.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    196,
+    176,
+    254,
+    216
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "tab_topping.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    274,
+    178,
+    332,
+    218
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "tab_sauce.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    353,
+    178,
+    408,
+    218
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "tab_other.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    434,
+    176,
+    482,
+    218
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_plain.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    274,
+    124,
+    332
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_wholewheat.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    346,
+    124,
+    404
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_brioche.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    418,
+    124,
+    476
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_sesame.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    490,
+    124,
+    548
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_cheese.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    562,
+    124,
+    620
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_basil.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    634,
+    124,
+    692
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "thumb_bun_charcoal.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    36,
+    706,
+    124,
+    764
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_bun_top.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    528,
+    734,
+    591,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_lettuce.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    594,
+    734,
+    653,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_tomato.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    657,
+    734,
+    717,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_onion.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    720,
+    734,
+    780,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_sauce.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    786,
+    734,
+    845,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_cheddar.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    850,
+    734,
+    912,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_beef_patty.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    918,
+    734,
+    980,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_beef_cutlet.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    988,
+    734,
+    1050,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "layer_bun_bottom.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    1057,
+    734,
+    1117,
+    782
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "stage_katsumeshi.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    505,
+    212,
+    1145,
+    712
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "seg_student.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    1196,
+    690,
+    1240,
+    742
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "seg_family.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    1302,
+    690,
+    1372,
+    742
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "seg_worker.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    1432,
+    690,
+    1490,
+    742
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "seg_local.png",
+   "source": "assets/mockups/01_burger_development.png",
+   "box": [
+    1556,
+    698,
+    1608,
+    740
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_0.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    289,
+    106,
+    351
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_1.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    362,
+    106,
+    423
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_2.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    432,
+    106,
+    490
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_3.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    500,
+    106,
+    560
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_4.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    570,
+    106,
+    630
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_5.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    638,
+    106,
+    698
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_6.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    705,
+    106,
+    763
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "staff_face_7.png",
+   "source": "assets/mockups/09_staff_management.png",
+   "box": [
+    26,
+    772,
+    106,
+    828
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "cut_logo_title.png",
+   "source": "assets/mockups/00_title.png",
+   "box": [
+    626,
+    14,
+    1448,
+    350
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "cut_logo_corner.png",
+   "source": "assets/mockups/05_taste_result.png",
+   "box": [
+    14,
+    10,
+    350,
+    132
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "cut_mascot.png",
+   "source": "assets/mockups/00_title.png",
+   "box": [
+    1478,
+    718,
+    1654,
+    884
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "feather_title_food.png",
+   "source": "assets/mockups/00_title.png",
+   "box": [
+    515,
+    395,
+    1225,
+    875
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "feather_taste_food.png",
+   "source": "assets/mockups/05_taste_result.png",
+   "box": [
+    560,
+    460,
+    1185,
+    828
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "taste_crown.png",
+   "source": "assets/mockups/05_taste_result.png",
+   "box": [
+    800,
+    124,
+    895,
+    172
+   ],
+   "status": "placeholder"
+  }
+ ]
+}

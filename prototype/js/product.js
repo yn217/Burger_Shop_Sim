@@ -1,0 +1,168 @@
+/* UI05 サイド・ドリンク・デザート開発 — 02_product_development.png (plate + HTML).
+   Options follow docs/side_menu_templates.md; cost/score come from scoring.js on the built recipe. */
+(function () {
+  "use strict";
+  var esc = App.esc, fmtYen = App.fmtYen, box = App.box, tx = App.tx, bx = App.bx, plate = App.plate;
+  var M = window.BURGER_MASTER, S = window.BurgerScoring;
+  var eng = App.recipe.engine;
+  var RECIPES = {}; M.recipes.recipes.forEach(function (r) { RECIPES[r.id] = r; });
+
+  var TEMPLATES = {
+    side: [["フライドポテト", "fries_v1"], ["ナゲット", "nuggets_v1"], ["サラダ", "salad_v1"], ["スープ", "corn_soup_v1"], ["ソーダ", "cola_v1"], ["コーヒー", "coffee_v1"], ["シェイク", "shake_v1"], ["サンデー", "sundae_v1"], ["ドーナツ", "donut_sweet_v1"], ["パイ", "strawberry_pie_v1"]]
+  };
+  /* Side (fries) options. Labels follow the mockup; each maps onto master ingredients. */
+  var FRIES = {
+    cut: [["ウェッジ", "(皮付き)", "thick"], ["細切り", "(ストレート)", "thin"]],
+    season: [["スパイシー", "(チリ＆ガーリック)", [["salt", 1], ["hot_sauce", 5]]], ["しお", "(定番)", [["salt", 1]]], ["のり塩", "(研究R1)", [["nori_salt", 2]], "R1"], ["シュガー", "(甘い)", [["sugar", 5]]]],
+    sauce: [["チーズソース", "", [["cheddar", 1]]], ["ケチャップ", "", [["ketchup", 10]]], ["BBQソース", "", [["bbq", 10]]], ["デミグラス", "", [["demi", 20]]], ["なし", "", []]]
+  };
+  var SHAKE = {
+    fruit: [["いちご", [["strawberry", 30]]], ["パイン", [["pineapple", 30]]], ["なし", []]],
+    cream: [["あり", [["whipped_cream", 30]]], ["なし", []]],
+    ice: [["バニラ", 80], ["多め", 120], ["少なめ", 40]],
+    sweet: [["やや甘め", 2, 5], ["ふつう", 1, 0], ["甘め", 3, 10], ["控えめ", 0, 0]],
+    size: [["Mサイズ", "(420ml)", 200], ["Sサイズ", "(300ml)", 150], ["Lサイズ", "(560ml)", 280]],
+    cup: [["クリアカップ", "(ロゴ入り)"], ["紙カップ", "(エコ)"]]
+  };
+  var P = { cat: 0, tpl: 0, sub: 0, fr: { cut: 0, season: 0, sauce: 0 }, sh: { fruit: 0, cream: 0, ice: 0, sweet: 0, size: 0, cup: 0 }, price: 480 };
+  App.productState = P;
+
+  function friesRecipe() {
+    var parts = [{ ingredient_id: "potato", quantity: 100, method_id: "fry" }];
+    FRIES.season[P.fr.season][2].concat(FRIES.sauce[P.fr.sauce][2]).forEach(function (p) { parts.push({ ingredient_id: p[0], quantity: p[1], method_id: eng.ingredient(p[0]).allowed_methods[0] }); });
+    return { category: "side", style: "fried_side", packaging_cost_yen: 8, parts: parts };
+  }
+  function shakeRecipe() {
+    var size = SHAKE.size[P.sh.size][2];
+    var parts = [{ ingredient_id: "milk", quantity: size, method_id: "blend" }, { ingredient_id: "vanilla_ice", quantity: SHAKE.ice[P.sh.ice][1], method_id: "ready" }];
+    SHAKE.fruit[P.sh.fruit][1].concat(SHAKE.cream[P.sh.cream][1]).forEach(function (p) { parts.push({ ingredient_id: p[0], quantity: p[1], method_id: eng.ingredient(p[0]).allowed_methods[0] }); });
+    var sugar = SHAKE.sweet[P.sh.sweet][2]; if (sugar) parts.push({ ingredient_id: "sugar", quantity: sugar, method_id: "ready" });
+    return { category: "drink", style: "drink", packaging_cost_yen: 10, parts: parts };
+  }
+  function current() {
+    var tpl = TEMPLATES.side[P.tpl];
+    if (P.tpl === 0) { var a = eng.evaluate(friesRecipe()), b = eng.evaluate(shakeRecipe()); return { name: "ストロベリーシェイク＆\nスパイシーウェッジポテト", items: [a, b], cost: a.cost_yen + b.cost_yen, score: (a.score + b.score) / 2, combo: true }; }
+    var r = eng.evaluate(RECIPES[tpl[1]]);
+    return { name: RECIPES[tpl[1]].name_ja, items: [r], cost: r.cost_yen, score: r.score, combo: false, price: RECIPES[tpl[1]].price_yen };
+  }
+
+  function build() {
+    var h = plate("product", 0);
+    h += '<img class="abs" ' + box(-40, 150, 300, 900) + ' src="assets/character/koharu_rikka_staff_cutout.png" alt="店長 小春六花" style="object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))">';
+    h += '<img class="abs" ' + box(40, 12, 306, 114) + ' src="placeholder/cut_logo_corner.png" alt="Burger Shop Sim">';
+    h += tx(464, 34, 176, 50, "商品開発", "", "font-size:42px;font-weight:900;color:#fff4dc;text-shadow:0 3px 0 #6a0d08");
+    h += tx(690, 34, 248, 54, "サイド・ドリンク・デザートの<br>新メニューを開発しよう！", "col c", "font-size:19px;line-height:1.35;font-weight:900;color:#fff4dc;align-items:center;text-shadow:0 2px 0 #6a0d08");
+    h += tx(1226, 54, 140, 33, '<span data-bind="cash">' + fmtYen(App.state.cash).replace("¥", "") + "</span>", "r w", "font-size:24px;font-weight:900");
+    h += tx(1436, 54, 96, 33, "1,250", "r w", "font-size:24px;font-weight:900");
+    h += '<button class="abs" ' + box(1590, 28, 72, 80) + ' data-pact="menu" aria-label="メニュー" style="border-radius:50%"></button>';
+    [["サイド", 452], ["ドリンク", 676], ["デザート", 902], ["セット", 1162]].forEach(function (t, i) { h += '<button class="tx abs c" ' + bx(t[1] - 70, 116, t[0].length * 30 + 100, 46, "font-size:32px;font-weight:900;justify-content:flex-end;padding-right:6px;" + (i ? "color:#5a1f0e" : "color:#fff4dc;text-shadow:0 2px 0 #6a0d08")) + ' data-pcat="' + i + '">' + t[0] + "</button>"; });
+    h += tx(206, 140, 140, 88, "サイド・ドリンク・<br>デザートの<br>メニューを<br>開発しよう！★", "col c", "font-size:14px;line-height:1.3;font-weight:900;align-items:center");
+    h += tx(246, 278, 112, 46, 'テンプレート<small style="font-size:11.5px">(ベースメニュー)</small>', "col c w", "font-size:17px;font-weight:900;align-items:center;line-height:1.2");
+    h += '<div id="pd-tpl"></div>';
+    h += tx(436, 199, 168, 28, "開発中のメニュー", "w", "font-size:19px;font-weight:900");
+    h += tx(384, 222, 322, 82, '<span id="pd-title"></span>', "col", "font-size:31px;font-weight:900;color:#a8231a;line-height:1.08;white-space:pre;transform:rotate(-6deg);transform-origin:0 50%;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #fff");
+    h += tx(510, 596, 162, 26, '<span id="pd-badge">サイド＋ドリンク</span>', "c w", "font-size:17px;font-weight:900");
+    h += tx(954, 198, 200, 34, "レシピカスタマイズ", "w", "font-size:22px;font-weight:900");
+    h += '<button class="tx abs col c" ' + bx(874, 248, 130, 46, "align-items:center;font-size:19px;font-weight:900;color:#fff4dc;line-height:1.1") + ' data-psub="0">フライドポテト<small style="font-size:13px">(サイド)</small></button>';
+    h += '<button class="tx abs col c" ' + bx(1144, 248, 76, 46, "align-items:center;font-size:19px;font-weight:900;color:#a8231a;line-height:1.1") + ' data-psub="1">シェイク<small style="font-size:13px">(ドリンク)</small></button>';
+    [["ポテトの種類", 323], ["シーズニング", 456], ["ソース", 583]].forEach(function (s) { h += tx(836, s[1], 110, 28, s[0], "", "font-size:17px;font-weight:900"); });
+    h += tx(1036, 313, 94, 27, "トッピング", "w", "font-size:17px;font-weight:900");
+    [["フルーツ", 368], ["ホイップ<br>クリーム", 422], ["アイス<br>クリーム", 482], ["甘さ", 540], ["サイズ", 598], ["容器", 652]].forEach(function (s) { h += tx(1058, s[1] - 20, 66, 40, s[0], "col", "font-size:16px;font-weight:900;line-height:1.1"); });
+    h += '<div id="pd-opts"></div>';
+    // arrows (click targets over the baked arrow buttons)
+    [[806, 372, "cut"], [806, 498, "season"], [806, 625, "sauce"]].forEach(function (a) {
+      h += '<button class="abs pd-arrow" ' + box(a[0], a[1], 30, 46) + ' data-popt="' + a[2] + '" data-dir="-1" aria-label="前へ"></button><button class="abs pd-arrow" ' + box(a[0] + 150, a[1], 30, 46) + ' data-popt="' + a[2] + '" data-dir="1" aria-label="次へ"></button>';
+    });
+    [["fruit", 368], ["cream", 422], ["ice", 482], ["sweet", 540], ["size", 598], ["cup", 652]].forEach(function (a) {
+      h += '<button class="abs pd-arrow" ' + box(1126, a[1] - 18, 26, 36) + ' data-popt="' + a[0] + '" data-dir="-1" aria-label="前へ"></button><button class="abs pd-arrow" ' + box(1240, a[1] - 18, 26, 36) + ' data-popt="' + a[0] + '" data-dir="1" aria-label="次へ"></button>';
+    });
+    h += tx(1440, 183, 120, 34, "開発結果", "w", "font-size:26px;font-weight:900");
+    h += '<div id="pd-result"></div>';
+    h += tx(1440, 473, 144, 30, "おすすめ客層", "w", "font-size:24px;font-weight:900");
+    h += '<div id="pd-seg"></div>';
+    // carousel hit areas over the baked thumbnails
+    [0, 1, 2, 3, 4, 5].forEach(function (k) { h += '<button class="abs pd-thumb' + (k === 0 ? " on" : "") + '" ' + box(424 + k * 136, 674, 124, 110) + ' data-pthumb="' + k + '" aria-label="候補' + (k + 1) + '"></button>'; });
+    h += '<button class="abs pd-arrow" ' + box(380, 712, 36, 50) + ' data-pthumb="-1" aria-label="前へ"></button><button class="abs pd-arrow" ' + box(1234, 712, 36, 50) + ' data-pthumb="-2" aria-label="次へ"></button>';
+    // bottom buttons
+    h += '<button class="btn-cream abs" ' + bx(210, 830, 290, 60, "border-radius:30px;font-size:33px;gap:16px") + ' data-pact="preview">👁 プレビュー</button>';
+    h += '<button class="btn-cream abs" ' + bx(526, 830, 300, 60, "border-radius:30px;font-size:33px;gap:12px") + ' data-pact="taste">🍴 試食<small style="font-size:18px">(テイストテスト)</small></button>';
+    h += '<button class="btn-green abs" ' + bx(858, 828, 298, 62, "border-radius:31px;font-size:31px") + ' data-pact="register">＋ メニューに登録</button>';
+    h += '<button class="abs pd-set" ' + bx(1184, 828, 332, 62, "") + ' data-pact="set">🍔 セットを作成</button>';
+    h += '<div class="title-footer" style="top:900px;height:41px;background:none"><span class="copy" style="top:6px;color:#fff3df">© 2025 Burger Shop Sim Project / KAKOGAWA GAMES Co., Ltd.　All Rights Reserved.</span><span class="ver" style="left:1340px;top:6px">Ver. 1.0.0</span><span class="bar" style="left:1444px;top:2px;height:30px"></span><span class="key" style="left:1466px;top:2px"><i>A</i>決定</span><span class="key" style="left:1576px;top:2px"><i>B</i>戻る</span></div>';
+    var view = App.$("#view-product"); view.innerHTML = h;
+    render();
+    view.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-pcat],[data-ptpl],[data-psub],[data-popt],[data-pthumb],[data-pact]"); if (!t) return;
+      var d = t.dataset;
+      if (d.pcat) { var c = Number(d.pcat); if (c === 3) return act("set"); P.cat = c; P.tpl = [0, 4, 7][c]; render(); }
+      else if (d.ptpl) { P.tpl = Number(d.ptpl); P.cat = P.tpl >= 7 ? 2 : P.tpl >= 4 ? 1 : 0; render(); }
+      else if (d.psub) { P.sub = Number(d.psub); render(); }
+      else if (d.popt) { cycle(d.popt, Number(d.dir)); }
+      else if (d.pthumb) { var k = Number(d.pthumb); var map = [0, 1, 1, 3, 7, 6]; if (k >= 0) { P.tpl = map[k]; App.$all(".pd-thumb").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.pthumb) === k); }); render(); } else App.toast("候補リストを切り替えます"); }
+      else act(d.pact);
+    });
+  }
+  function cycle(key, dir) {
+    var src = FRIES[key] ? FRIES : SHAKE, st = FRIES[key] ? P.fr : P.sh;
+    if (P.tpl !== 0) return App.toast("このテンプレートはテストキッチン準備中です（定番レシピで評価）");
+    var n = src[key].length, next = (st[key] + dir + n) % n;
+    if (src[key][next][3]) { App.toast(src[key][next][0] + "は研究" + src[key][next][3] + "で解放されます"); next = (next + dir + n) % n; }
+    st[key] = next; render();
+  }
+  function act(k) {
+    var cur = current();
+    if (k === "taste") { App.tasting(cur.items[P.tpl === 0 ? P.sub : 0], cur.name.replace("\n", ""), "product"); }
+    else if (k === "register") App.confirm("メニューに登録", cur.name.replace("\n", "") + "\n販売価格：" + fmtYen(cur.price || P.price) + "　原価：" + fmtYen(cur.cost) + "\n必要設備：" + (P.tpl === 0 ? "フライヤー・ブレンダー" : "設置済み"), "登録する", function () { App.toast("メニューに登録しました"); });
+    else if (k === "set") App.modal("セットを作成", "バーガー1個＋サイド0〜2個＋ドリンク0〜1個で組み合わせます。\n例：ハンバーガーセット ¥700（単品合計 ¥830、原価 ¥202）");
+    else if (k === "preview") App.modal("プレビュー", "完成イメージ：" + cur.name.replace("\n", "") + "\n" + cur.items.map(function (r) { return "重量 " + Math.round(r.mass_g) + "g　評価 " + r.display_score + "点 " + r.rank; }).join("\n"));
+    else if (k === "menu") App.settings();
+  }
+  function stars(v) { var n = Math.round(v / 20 * 2) / 2; return "★★★★★".slice(0, Math.floor(n)) + (n % 1 ? "★" : "") + "☆☆☆☆☆".slice(0, 5 - Math.ceil(n)); }
+  function render() {
+    var h = "", rows = [357, 409, 457, 505, 553, 601, 649, 697, 745, 791];
+    TEMPLATES.side.forEach(function (t, i) {
+      if (i === P.tpl && i !== 0) h += '<div class="abs pd-tplsel" ' + box(198, rows[i] - 22, 168, 44) + "></div>";
+      h += '<button class="tx abs" ' + bx(248, rows[i] - 17, 116, 34, "font-size:19px;font-weight:900;letter-spacing:-.5px" + (i === 0 ? ";color:#3b2414" : "")) + ' data-ptpl="' + i + '">' + t[0] + "</button>";
+    });
+    App.$("#pd-tpl").innerHTML = h;
+    var cur = current();
+    App.$("#pd-title").textContent = cur.name;
+    App.$("#pd-badge").textContent = cur.combo ? "サイド＋ドリンク" : ({ side: "サイド", drink: "ドリンク", dessert: "デザート" }[RECIPES[TEMPLATES.side[P.tpl][1]].category]);
+    App.$all("[data-pcat]").forEach(function (b, i) { b.style.color = i === 0 ? "#fff4dc" : "#5a1f0e"; });
+    // options
+    var o = "";
+    var F = FRIES, fr = P.fr, sh = P.sh;
+    o += tx(844, 394, 110, 40, F.cut[fr.cut][0] + '<small style="font-size:12.5px">' + F.cut[fr.cut][1] + "</small>", "col c", "font-size:17px;font-weight:900;align-items:center;line-height:1.1");
+    o += tx(844, 514, 120, 44, F.season[fr.season][0] + '<small style="font-size:12px">' + F.season[fr.season][1] + "</small>", "col c", "font-size:18px;font-weight:900;align-items:center;line-height:1.15");
+    o += tx(844, 648, 104, 26, F.sauce[fr.sauce][0], "c", "font-size:17px;font-weight:900");
+    o += tx(1188, 352, 58, 32, SHAKE.fruit[sh.fruit][0], "c", "font-size:16px;font-weight:900") + tx(1188, 406, 58, 32, SHAKE.cream[sh.cream][0], "c", "font-size:16px;font-weight:900") + tx(1188, 466, 58, 32, SHAKE.ice[sh.ice][0], "c", "font-size:16px;font-weight:900");
+    var sw = SHAKE.sweet[sh.sweet];
+    o += tx(1152, 522, 94, 22, sw[0], "c", "font-size:15px;font-weight:900") + tx(1152, 544, 94, 18, [0, 1, 2, 3].map(function (k) { return '<i class="pd-dot' + (k < sw[1] ? " on" : "") + '"></i>'; }).join(""), "c", "gap:3px");
+    o += tx(1152, 580, 94, 38, SHAKE.size[sh.size][0] + '<small style="font-size:12px">' + SHAKE.size[sh.size][1] + "</small>", "col c", "font-size:15.5px;font-weight:900;align-items:center;line-height:1.15");
+    o += tx(1152, 634, 94, 38, SHAKE.cup[sh.cup][0] + '<small style="font-size:12px">' + SHAKE.cup[sh.cup][1] + "</small>", "col c", "font-size:15px;font-weight:900;align-items:center;line-height:1.15");
+    App.$("#pd-opts").innerHTML = o;
+    App.$("#pd-opts").style.opacity = P.tpl === 0 ? 1 : .45;
+    // results
+    var price = cur.price || P.price, pop = Math.max(1, Math.min(5, cur.score / 20 + .45));
+    var forecast = Math.round(price > 0 ? 40 + cur.score * 1.1 * Math.min(1.4, 600 / price) : 0);
+    var r = "";
+    [["原価", '<small style="font-size:12px">(1食あたり)</small>', fmtYen(cur.cost)], ["販売価格", "", fmtYen(price)], ["人気度", "", '<span style="color:#e5a00d">★</span> <b style="color:#c4301f;font-size:25px">' + pop.toFixed(1) + '</b><small style="font-size:16px"> / 5.0</small>'], ["販売見込み", '<small style="font-size:14px">(1日)</small>', '約 <b style="font-size:25px">' + forecast + "</b> 食"]].forEach(function (x, i) {
+      var y = 240 + i * 41.5; r += tx(1356, y, 130, 30, x[0] + x[1], "", "font-size:18px;font-weight:900") + tx(1486, y, 152, 30, x[2], "r", "font-size:21px;font-weight:900");
+    });
+    r += tx(1356, 406, 100, 30, "カテゴリ", "", "font-size:18px;font-weight:900");
+    var tags = cur.combo ? [["サイド", "#e8762a"], ["ドリンク", "#e8478a"]] : [[App.$("#pd-badge").textContent, "#e8762a"]];
+    tags.forEach(function (t, i) { r += '<span class="abs pd-tag" ' + bx(1480 + i * 78, 408, 72, 26, "background:" + t[1]) + ">" + t[0] + "</span>"; });
+    App.$("#pd-result").innerHTML = r;
+    // segments: appeal from the scoring engine (family uses general weights in M2)
+    var main = cur.items[0], segs = [["ファミリー", "general", "お子さまも喜ぶ、<br>定番の組み合わせ!"], ["学生", "student", "ボリュームと<br>満足感が◎!"], ["女性グループ", "general", "いちごの甘さと<br>見た目が大人気!"]];
+    var s = "";
+    segs.forEach(function (g, i) {
+      var y = 555 + i * 75, v = eng.appeal(main, price, g[1]) + (i === 2 && cur.combo ? 6 : 0);
+      s += tx(1400, y - 26, 122, 28, g[0], "", "font-size:" + (g[0].length > 4 ? 17 : 19) + "px;font-weight:900;color:#c4301f") + tx(1400, y, 122, 24, stars(v), "", "font-size:18px;color:#e5a00d;letter-spacing:1px");
+      s += tx(1520, y - 24, 132, 48, g[2], "col", "font-size:14px;font-weight:900;line-height:1.45");
+    });
+    App.$("#pd-seg").innerHTML = s;
+  }
+  App.productRegister = function () { act("register"); };
+  App.init.push(build);
+})();

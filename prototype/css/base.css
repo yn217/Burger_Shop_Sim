@@ -1,0 +1,87 @@
+/* Burger Shop Sim — base. The stage is laid out 1:1 with the 1672×941 mockups and scaled to fit. */
+@import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap");
+
+:root {
+  --font: "M PLUS Rounded 1c", "Yu Gothic UI", "Meiryo", sans-serif;
+  --ink: #3b2414;
+  --ink-soft: #5c3b22;
+  --cream: #fbf1dc;
+  --cream-2: #f6e6c5;
+  --cream-line: #e2c99c;
+  --brown-900: #24150c;
+  --brown-800: #33200f;
+  --brown-700: #4a2e18;
+  --brown-600: #6b4426;
+  --gold: #f7c95a;
+  --gold-2: #ffdf86;
+  --gold-line: #c8933a;
+  --red: #b3231c;
+  --red-2: #d8432c;
+  --green: #4f9b2f;
+  --green-2: #78c043;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #140b06; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+img { display: block; user-select: none; -webkit-user-drag: none; }
+
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1672px; height: 941px; overflow: hidden; transform-origin: 50% 50%; transform: translate(-50%, -50%); }
+
+.hidden { display: none !important; }
+.screen { position: absolute; inset: 0; }
+
+/* absolute placement helper: style="--x:..;--y:..;--w:..;--h:.." in mockup pixels */
+.abs { position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); }
+
+/* ---------- dark brown chrome (mockups 01, 04, 06–10) ---------- */
+.chrome-bg { position: absolute; inset: 0; background: url("../assets/store_interior.png") center / cover; filter: blur(7px) brightness(.42) saturate(1.1); transform: scale(1.06); }
+.chrome-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,10,4,.35), rgba(20,10,4,.15) 40%, rgba(20,10,4,.55)); }
+.topbar { position: absolute; left: 0; top: 0; width: 1672px; height: 54px; background: linear-gradient(180deg, #3b2617 0%, #2b1a0e 70%, #22140a 100%); box-shadow: 0 2px 0 #140a04, 0 4px 10px rgba(0,0,0,.45); z-index: 20; }
+.topbar .logo { position: absolute; left: 16px; top: 3px; height: 48px; display: flex; align-items: center; gap: 6px; }
+.topbar .logo img { height: 46px; width: auto; }
+.topbar[style*="62px"] .logo img { height: 56px; }
+.topbar[style*="62px"] .nav-pill { top: 9px; height: 44px; }
+.topbar[style*="62px"] .nav-pill.selected { top: 4px; height: 54px; }
+.topbar[style*="62px"] .status-pill { top: 9px; height: 44px; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text b { font-size: 25px; font-weight: 900; color: #ffd76b; letter-spacing: -.5px; font-style: italic; text-shadow: 0 2px 0 #7a3c0c, 0 0 1px #000; }
+.logo-text small { font-size: 9.5px; color: #e9c58a; letter-spacing: 1px; margin-top: 2px; font-weight: 700; }
+.logo-burger { width: 42px; height: 34px; background: url("../placeholder/tab_buns.png") center / contain no-repeat; }
+
+.nav-pill { position: absolute; top: 7px; height: 41px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 20px; font-weight: 800; color: #f6e2c0; background: linear-gradient(180deg, #4a3020, #352214); box-shadow: inset 0 1px 0 rgba(255,220,170,.18), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 1.5px #1c1007; }
+.nav-pill .ico { width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: 19px; filter: grayscale(.2); }
+.nav-pill.selected { top: 4px; height: 47px; border-radius: 16px; color: #3a210f; background: linear-gradient(180deg, #ffe7a0 0%, #fbcd5a 55%, #eaa83a 100%); box-shadow: 0 0 0 2px #fff0b8 inset, 0 0 0 2px #b9701c, 0 0 14px rgba(255,170,40,.75); }
+.status-pill { position: absolute; top: 7px; height: 41px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-size: 19px; font-weight: 800; color: #fff3dd; background: linear-gradient(180deg, #3d281a, #2a1a0f); box-shadow: inset 0 1px 0 rgba(255,220,170,.15), 0 0 0 1.5px #1c1007; }
+.sun { color: #ffbf2e; font-size: 22px; }
+.coin { width: 25px; height: 25px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe590, #f0a91f 60%, #b56e0a); box-shadow: 0 0 0 1.5px #8a4f06; display: inline-grid; place-items: center; font-size: 13px; font-weight: 900; color: #7a4205; }
+
+/* page title strip (dark chrome) */
+.page-title { margin: 0; font-size: 46px; font-weight: 900; color: #fff1d4; letter-spacing: 1px; text-shadow: 0 3px 0 #4a2a12, 0 0 12px rgba(0,0,0,.6); white-space: nowrap; line-height: 1; }
+.page-sub { font-size: 19px; font-weight: 700; color: #f9ead0; text-shadow: 0 1px 3px rgba(0,0,0,.8); white-space: nowrap; }
+
+/* cream buttons used along the bottom */
+.btn-cream { display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 32px; font-size: 25px; font-weight: 900; color: #3b2414; background: linear-gradient(180deg, #fff9ea 0%, #f7e7c4 60%, #ecd2a0 100%); box-shadow: 0 0 0 3px #c9a46b, 0 0 0 5px #5a3a1e, 0 4px 6px rgba(0,0,0,.45), inset 0 2px 0 #fff; }
+.btn-cream:hover { filter: brightness(1.04); }
+.btn-cream:active { transform: translateY(1px); }
+.btn-red { display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 34px; font-size: 28px; font-weight: 900; color: #fff4dc; text-shadow: 0 2px 0 #6e0d08; background: linear-gradient(180deg, #e9553a 0%, #c3271b 55%, #9c160f 100%); box-shadow: 0 0 0 3px #f2c25a, 0 0 0 5px #6d1a0c, 0 4px 8px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,210,170,.6); }
+.btn-green { display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 34px; font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #24520f; background: linear-gradient(180deg, #8fd04f 0%, #4fa12a 55%, #357d18 100%); box-shadow: 0 0 0 3px #e6f3b0, 0 0 0 5px #23510e, 0 4px 8px rgba(0,0,0,.5), inset 0 2px 0 rgba(230,255,200,.6); }
+
+.panel-dark { background: linear-gradient(180deg, #3b2617, #2c1b0f); border-radius: 14px; box-shadow: 0 0 0 2px #5f4128, 0 0 0 4px #1a0e06, 0 6px 14px rgba(0,0,0,.55); }
+.panel-cream { background: var(--cream); border-radius: 12px; box-shadow: 0 0 0 2px #d9bd8a, 0 3px 8px rgba(0,0,0,.35); }
+
+/* toast + modal */
+#toast { position: absolute; left: 50%; bottom: 120px; transform: translate(-50%, 20px); background: rgba(40,22,10,.94); color: #fff1d4; padding: 14px 30px; border-radius: 30px; font-size: 21px; font-weight: 800; box-shadow: 0 0 0 2px #c8933a; opacity: 0; pointer-events: none; transition: .25s; z-index: 100; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#modal { position: absolute; inset: 0; background: rgba(10,5,2,.55); display: grid; place-items: center; z-index: 90; }
+#modal .box { width: 620px; padding: 28px 34px 26px; border-radius: 22px; background: var(--cream); box-shadow: 0 0 0 4px #c8933a, 0 0 0 7px #4a2a12, 0 20px 40px rgba(0,0,0,.6); }
+#modal h2 { margin: 0 0 12px; font-size: 30px; font-weight: 900; }
+#modal p { margin: 0 0 22px; font-size: 21px; line-height: 1.6; font-weight: 700; color: var(--ink-soft); white-space: pre-line; }
+#modal .row { display: flex; gap: 18px; justify-content: flex-end; }
+#modal .row button { height: 54px; padding: 0 30px; font-size: 22px; }
+
+/* mockup overlay for fidelity checks: ?overlay or key "o" */
+#overlay { position: absolute; inset: 0; pointer-events: none; opacity: .5; z-index: 200; background-size: 1672px 941px; }

@@ -1,0 +1,385 @@
+/* UI04 バーガー開発: data-driven editor (data/ingredients.json + scoring.js). */
+(function () {
+  "use strict";
+  var M = window.BURGER_MASTER;
+  var S = window.BurgerScoring;
+  var eng = S.createEngine(M);
+  var $ = App.$, el = App.el, esc = App.esc, fmtYen = App.fmtYen;
+
+  /* UI labels/art. Labels follow the mockup where it names the item; otherwise the master name. */
+  var LABEL = { bun_plain_top: "バンズ(上)", bun_plain_bottom: "バンズ(下)", bun_sesame_top: "ごまバンズ(上)", bun_sesame_bottom: "ごまバンズ(下)", bun_brioche_top: "ブリオッシュ(上)", bun_brioche_bottom: "ブリオッシュ(下)", bun_donut_top: "ドーナツ(上)", bun_donut_bottom: "ドーナツ(下)", bun_rice_top: "ライス(上)", bun_rice_bottom: "ライス(下)", onion: "赤たまねぎ", demi: "かつめし\nソース", cheddar: "チェダー\nチーズ", beef_patty: "ビーフパティ" };
+  var LIST_NAME = { beef_patty: "ビーフパティ", chicken_patty: "チキンパティ", pork_patty: "ポークパティ", wagyu: "和牛パティ", cheddar: "チェダーチーズ", mozzarella: "モッツァレラ", blue_cheese: "ブルーチーズ", onion: "赤たまねぎ", demi: "デミグラスソース", teriyaki: "照り焼きソース", mayo: "マヨネーズ", egg: "目玉焼き", whipped_cream: "ホイップクリーム", chocolate: "チョコソース" };
+  /* Temporary art: crops from the approved mockup (prototype/placeholder). Replaced when Codex assets arrive. */
+  var ART = { bun_plain_top: "layer_bun_top", bun_plain_bottom: "layer_bun_bottom", bun_sesame_top: "layer_bun_top", bun_sesame_bottom: "layer_bun_bottom", lettuce: "layer_lettuce", cabbage: "layer_lettuce", tomato: "layer_tomato", onion: "layer_onion", demi: "layer_sauce", teriyaki: "layer_sauce", bbq: "layer_sauce", cheddar: "layer_cheddar", beef_patty: "layer_beef_patty", wagyu: "layer_beef_patty", pork_patty: "layer_beef_patty", beef_cutlet: "layer_beef_cutlet", chicken_cutlet: "layer_beef_cutlet", shrimp_cutlet: "layer_beef_cutlet" };
+  var EMOJI = { protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", sweet: "🍫", special: "⭐", sauce: "🥫", seasoning: "🧂", bun_top: "🍔", bun_bottom: "🍔" };
+  var SPECIFIC_EMOJI = { chicken_patty: "🍗", bacon: "🥓", egg: "🍳", white_fish: "🐟", shrimp_cutlet: "🍤", pickle: "🥒", avocado: "🥑", pineapple: "🍍", strawberry: "🍓", anko: "🫘", whipped_cream: "🍦", chocolate: "🍫", natto: "🫘", takoyaki: "🐙", ketchup: "🍅", mayo: "🥚", tartar: "🥚", hot_sauce: "🌶", salt: "🧂", nori_salt: "🧂", mozzarella: "🧀", blue_cheese: "🧀" };
+  var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放" };
+
+  var BUNS = [
+    { key: "plain", name: "プレーンバンズ", art: "thumb_bun_plain" },
+    { key: "sesame", name: "ごまバンズ", art: "thumb_bun_sesame" },
+    { key: "brioche", name: "ブリオッシュバンズ", art: "thumb_bun_brioche" },
+    { key: "donut", name: "ドーナツバンズ", emoji: "🍩" },
+    { key: "rice", name: "ライスバンズ", emoji: "🍙" }
+  ];
+  var TABS = [
+    { key: "bun", label: "バンズ", art: "tab_buns" },
+    { key: "patty", label: "パティ", art: "tab_patty", cats: ["protein"] },
+    { key: "veg", label: "野菜", art: "tab_vegetable", cats: ["vegetable", "fruit"] },
+    { key: "top", label: "トッピング", art: "tab_topping", cats: ["cheese"] },
+    { key: "sauce", label: "ソース", art: "tab_sauce", cats: ["sauce", "seasoning"] },
+    { key: "other", label: "その他", art: "tab_other", cats: ["sweet", "special"] }
+  ];
+  var MAX_FILLINGS = 24;
+
+  /* Default cooking method per ingredient: as used in the reference recipes, else the first allowed. */
+  var defaultMethod = {};
+  M.recipes.recipes.forEach(function (r) { r.parts.forEach(function (p) { if (!defaultMethod[p.ingredient_id]) defaultMethod[p.ingredient_id] = p.method_id; }); });
+  function methodFor(id) { return defaultMethod[id] || eng.ingredient(id).allowed_methods[0]; }
+  function part(id, qty) { var ing = eng.ingredient(id); return { ingredient_id: id, quantity: qty || ing.portion_quantity, method_id: methodFor(id) }; }
+
+  /* layers are top → bottom, as the strip shows them. */
+  var INITIAL = ["bun_plain_top", "lettuce", "tomato", "onion", "demi", "cheddar", "beef_patty", "beef_cutlet", "bun_plain_bottom"];
+  var R = {
+    layers: INITIAL.map(function (id) { return part(id); }),
+    tab: "bun", info: "product", selected: -1, undo: [], redo: [], price: 740, photo: true, result: null
+  };
+  var initialSig = JSON.stringify(R.layers);
+
+  function bunFamily() { return R.layers[0].ingredient_id.replace(/^bun_/, "").replace(/_top$/, ""); }
+  function fillings() { return R.layers.length - 2; }
+  function recipe() {
+    return { category: "burger", style: hasSweetStyle() ? "sweet_burger" : "savory_burger", packaging_cost_yen: 10, parts: R.layers.slice().reverse() };
+  }
+  function hasSweetStyle() {
+    var sweet = 0, savory = 0;
+    R.layers.forEach(function (p) { var c = eng.ingredient(p.ingredient_id).category; if (c === "sweet" || c === "fruit") sweet++; if (c === "protein" || c === "cheese") savory++; });
+    return sweet > 0 && savory === 0;
+  }
+
+  function snapshot() { R.undo.push(JSON.stringify(R.layers)); if (R.undo.length > 50) R.undo.shift(); R.redo = []; }
+  function restore(json) { R.layers = JSON.parse(json); R.selected = -1; render(); }
+  function undo() { if (!R.undo.length) return App.toast("これ以上戻せません"); R.redo.push(JSON.stringify(R.layers)); restore(R.undo.pop()); }
+  function redo() { if (!R.redo.length) return App.toast("やり直す内容がありません"); R.undo.push(JSON.stringify(R.layers)); restore(R.redo.pop()); }
+
+  function addIngredient(id) {
+    var ing = eng.ingredient(id);
+    if (ing.unlock_id) return App.toast("「" + ing.name_ja + "」は" + UNLOCK_JA[ing.unlock_id] + "されます");
+    if (fillings() >= MAX_FILLINGS) return App.toast("具材は24層までです。どれかを外してください");
+    snapshot();
+    R.layers.splice(1, 0, part(id));   // directly under the top bun (spec §4)
+    R.selected = 1;
+    render();
+  }
+  function setBun(fam) {
+    var top = "bun_" + fam + "_top", bottom = "bun_" + fam + "_bottom";
+    var ing = eng.ingredient(top);
+    if (ing.unlock_id) return App.toast(BUNS.filter(function (b) { return b.key === fam; })[0].name + "は" + UNLOCK_JA[ing.unlock_id] + "されます");
+    if (bunFamily() === fam) return;
+    snapshot();
+    R.layers[0] = part(top); R.layers[R.layers.length - 1] = part(bottom);
+    render();
+  }
+  function isBunIndex(i) { return i === 0 || i === R.layers.length - 1; }
+  function move(i, d) {
+    var j = i + d;
+    if (isBunIndex(i) || j <= 0 || j >= R.layers.length - 1) return;
+    snapshot();
+    var t = R.layers[i]; R.layers[i] = R.layers[j]; R.layers[j] = t; R.selected = j; render();
+  }
+  function moveTo(from, to) {   // to = insert-before index
+    if (isBunIndex(from)) return;
+    to = Math.max(1, Math.min(R.layers.length - 1, to));
+    if (to === from || to === from + 1) return;
+    snapshot();
+    var item = R.layers.splice(from, 1)[0];
+    if (to > from) to--;
+    R.layers.splice(to, 0, item); R.selected = to; render();
+  }
+  function remove(i) {
+    if (isBunIndex(i)) return App.toast("上下のバンズは外せません（種類の変更はバンズタブから）");
+    snapshot(); R.layers.splice(i, 1); R.selected = -1; render();
+  }
+  function duplicate(i) {
+    if (isBunIndex(i)) return;
+    if (fillings() >= MAX_FILLINGS) return App.toast("具材は24層までです");
+    snapshot(); R.layers.splice(i, 0, JSON.parse(JSON.stringify(R.layers[i]))); R.selected = i + 1; render();
+  }
+  /* 0.5 / 1 / 1.5 / 2 servings for gram/ml items; piece items stay whole (master spec §1). */
+  function cycleQty(i) {
+    var p = R.layers[i], ing = eng.ingredient(p.ingredient_id);
+    if (ing.unit === "piece") return App.toast("個数単位の食材は1個ずつ追加します（複製を使ってください）");
+    var steps = ing.category === "sauce" ? [0.5, 1, 2] : [0.5, 1, 1.5, 2];
+    var cur = p.quantity / ing.portion_quantity, k = 0;
+    for (var s = 0; s < steps.length; s++) if (Math.abs(steps[s] - cur) < 0.01) k = s;
+    var next = steps[(k + 1) % steps.length];
+    snapshot();
+    p.quantity = Math.max(1, Math.floor(ing.portion_quantity * next + 0.5));
+    render();
+  }
+  function servings(p) { var ing = eng.ingredient(p.ingredient_id); var r = p.quantity / ing.portion_quantity; return (Math.round(r * 10) / 10) + "人前"; }
+
+  function art(id) { return ART[id] ? "placeholder/" + ART[id] + ".png" : null; }
+  function emoji(id) { var ing = eng.ingredient(id); return SPECIFIC_EMOJI[id] || EMOJI[ing.category] || "🍽"; }
+  function pic(id, cls) { var a = art(id); return a ? '<img src="' + a + '" alt="">' : '<span class="emoji ' + (cls || "") + '">' + emoji(id) + "</span>"; }
+
+  /* ---------- render ---------- */
+  function renderTabs() {
+    var box = $("#ing-tabs"); box.innerHTML = "";
+    TABS.forEach(function (t) {
+      var b = el("button", "ing-tab" + (t.key === R.tab ? " selected" : ""), '<img src="placeholder/' + t.art + '.png" alt="">' + esc(t.label));
+      b.addEventListener("click", function () { R.tab = t.key; renderTabs(); renderList(); });
+      box.appendChild(b);
+    });
+  }
+  function renderList() {
+    var list = $("#ing-list"); list.innerHTML = "";
+    var present = {}; R.layers.forEach(function (p) { present[p.ingredient_id] = true; });
+    if (R.tab === "bun") {
+      var base = eng.ingredient("bun_plain_top").portion_cost_yen + eng.ingredient("bun_plain_bottom").portion_cost_yen;
+      BUNS.forEach(function (b) {
+        var top = eng.ingredient("bun_" + b.key + "_top"), bot = eng.ingredient("bun_" + b.key + "_bottom");
+        var diff = top.portion_cost_yen + bot.portion_cost_yen - base;
+        var sel = bunFamily() === b.key, locked = !!top.unlock_id;
+        var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
+        row.innerHTML = (b.art ? '<img src="placeholder/' + b.art + '.png" alt="">' : '<span class="emoji">' + b.emoji + "</span>") +
+          '<span class="name">' + esc(b.name) + "</span>" +
+          (sel ? '<span class="check">✓</span>' : '<span class="price">' + (locked ? "🔒 " + UNLOCK_JA[top.unlock_id] : diff > 0 ? "+¥" + diff : "±¥0") + "</span>");
+        row.addEventListener("click", function () { setBun(b.key); });
+        list.appendChild(row);
+      });
+    } else {
+      var tab = TABS.filter(function (t) { return t.key === R.tab; })[0];
+      M.ingredients.ingredients.filter(function (i) { return tab.cats.indexOf(i.category) >= 0; }).forEach(function (ing) {
+        var locked = !!ing.unlock_id, sel = present[ing.id];
+        var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
+        row.innerHTML = pic(ing.id) + '<span class="name">' + esc(LIST_NAME[ing.id] || ing.name_ja) + "</span>" +
+          '<span class="price">' + (locked ? "🔒 " + UNLOCK_JA[ing.unlock_id] : "+¥" + ing.portion_cost_yen) + "</span>";
+        row.title = locked ? UNLOCK_JA[ing.unlock_id] : "クリックで上バンズの下に追加";
+        row.addEventListener("click", function () { addIngredient(ing.id); });
+        list.appendChild(row);
+      });
+    }
+    updateScrollThumb();
+  }
+  function updateScrollThumb() {
+    var list = $("#ing-list"), th = $("#ing-thumb");
+    var ratio = Math.min(1, list.clientHeight / Math.max(1, list.scrollHeight));
+    th.style.height = Math.max(40, 540 * ratio) + "px";
+    th.style.top = (540 - Math.max(40, 540 * ratio)) * (list.scrollTop / Math.max(1, list.scrollHeight - list.clientHeight)) + "px";
+  }
+
+  var dragFrom = -1;
+  function renderStrip() {
+    var strip = $("#layer-strip"); strip.innerHTML = "";
+    R.layers.forEach(function (p, i) {
+      var c = el("div", "layer-cell" + (i === R.selected ? " selected" : ""));
+      var label = LABEL[p.ingredient_id] || eng.ingredient(p.ingredient_id).name_ja;
+      c.innerHTML = '<div class="ph">' + pic(p.ingredient_id) + '</div><div class="lbl">' + esc(label) + "</div>";
+      c.title = eng.ingredient(p.ingredient_id).name_ja + "　" + servings(p) + "（ドラッグで並べ替え）";
+      c.draggable = !isBunIndex(i);
+      c.addEventListener("click", function (e) { e.stopPropagation(); R.selected = R.selected === i ? -1 : i; renderStrip(); });
+      c.addEventListener("dragstart", function (e) { dragFrom = i; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)); });
+      c.addEventListener("dragend", function () { dragFrom = -1; c.classList.remove("dragging"); clearDrop(); });
+      c.addEventListener("dragover", function (e) {
+        if (dragFrom < 0) return; e.preventDefault(); clearDrop();
+        var rect = c.getBoundingClientRect(); var before = e.clientX < rect.left + rect.width / 2;
+        var target = before ? i : i + 1;
+        var cells = strip.children; if (cells[target]) cells[target].classList.add("drop-before");
+        strip.dataset.target = target;
+      });
+      c.addEventListener("drop", function (e) { e.preventDefault(); var t = Number(strip.dataset.target); clearDrop(); if (dragFrom >= 0) moveTo(dragFrom, t); });
+      strip.appendChild(c);
+    });
+    positionTools();
+  }
+  function clearDrop() { App.$all(".drop-before").forEach(function (n) { n.classList.remove("drop-before"); }); }
+  function positionTools() {
+    var tools = $("#layer-tools");
+    if (R.selected < 0 || !$("#layer-strip").children[R.selected]) { tools.classList.add("hidden"); return; }
+    var cell = $("#layer-strip").children[R.selected];
+    var stageRect = $("#stage").getBoundingClientRect(), scale = stageRect.width / 1672;
+    var r = cell.getBoundingClientRect();
+    var x = (r.left - stageRect.left) / scale + 30, y = (r.top - stageRect.top) / scale - 52;
+    tools.classList.remove("hidden");
+    tools.style.left = Math.max(520, Math.min(1130 - 260, x - 130)) + "px";
+    tools.style.top = y + "px";
+    var bun = isBunIndex(R.selected), p = R.layers[R.selected];
+    tools.querySelector('[data-tool="up"]').disabled = bun || R.selected <= 1;
+    tools.querySelector('[data-tool="down"]').disabled = bun || R.selected >= R.layers.length - 2;
+    tools.querySelector('[data-tool="dup"]').disabled = bun;
+    tools.querySelector('[data-tool="del"]').disabled = bun;
+    var q = tools.querySelector('[data-tool="qty"]'); q.textContent = servings(p); q.disabled = bun;
+  }
+
+  var BARS = [ // label, axis index, colour, icon bg
+    ["うま味", 0, "linear-gradient(90deg,#c9332a,#e0533d)", "#d2402f", "★"],
+    ["コク", 2, "linear-gradient(90deg,#f2a52b,#f7c04a)", "#f0a52c", "♦"],
+    ["食べ応え", 1, "linear-gradient(90deg,#d8c62b,#ead93f)", "#c9a52a", "●"],
+    ["バランス", 6, "linear-gradient(90deg,#5ba83a,#7dc451)", "#4f9b2f", "✿"]
+  ];
+  var RADAR = [["ボリューム", 4], ["個性", 3], ["ヘルシー", 5], ["話題性", 7], ["満足感", -1]];
+
+  function renderScore() {
+    var res;
+    try { res = eng.evaluate(recipe()); } catch (err) { res = null; }
+    R.result = res;
+    if (!res) { $("#rank-letter").textContent = "—"; $("#rank-score").textContent = "--"; return; }
+    $("#rank-letter").textContent = res.rank;
+    $("#rank-score").textContent = res.display_score;
+    var box = $("#stat-box"); box.innerHTML = "";
+    BARS.forEach(function (b, k) {
+      var v = S.displayInt(res.axes[b[1]]);
+      var row = el("div", "stat-row", '<span class="ic" style="background:' + b[3] + '">' + b[4] + '</span><span class="lb">' + b[0] + '</span><span class="bar"><i style="width:' + v + "%;background:" + b[2] + '"></i></span><span class="v">' + v + "</span>");
+      row.style.top = (12 + k * 34.5) + "px";
+      row.title = S.AXIS_JA[S.AXES[b[1]]] + " " + res.axes[b[1]].toFixed(1);
+      box.appendChild(row);
+    });
+    // economics
+    var cost = res.cost_yen, price = R.price, margin = price - cost;
+    $("#recipe-cost").textContent = fmtYen(cost);
+    $("#recipe-margin").textContent = fmtYen(margin) + " (" + (price ? (Math.round(margin / price * 1000) / 10).toFixed(1) : "0.0") + "%)";
+    $("#recipe-margin").style.color = margin < 0 ? "#b3231c" : "";
+    renderRadar(res);
+    renderSegments(res);
+    renderInfo(res);
+  }
+  function renderRadar(res) {
+    var cx = 122, cy = 96, rad = 57, svg = $("#radar");
+    var pts = [], grid = [], h = "";
+    RADAR.forEach(function (r, i) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+      var v = r[1] < 0 ? res.score : res.axes[r[1]];
+      pts.push([cx + Math.cos(a) * rad * v / 100, cy + Math.sin(a) * rad * v / 100]);
+      grid.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, a]);
+    });
+    [1, .66, .33].forEach(function (k) { h += '<polygon points="' + grid.map(function (g) { return (cx + (g[0] - cx) * k) + "," + (cy + (g[1] - cy) * k); }).join(" ") + '" fill="' + (k === 1 ? "#fbf3df" : "none") + '" stroke="#d9c39a" stroke-width="1"/>'; });
+    grid.forEach(function (g) { h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + g[0] + '" y2="' + g[1] + '" stroke="#e2cfa8"/>'; });
+    h += '<polygon points="' + pts.map(function (p) { return p.join(","); }).join(" ") + '" fill="rgba(247,201,74,.85)" stroke="#e1a11f" stroke-width="2.5"/>';
+    grid.forEach(function (g) { h += '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="3.4" fill="#5a3a1e"/>'; });
+    var lab = [[122, 26, "middle"], [188, 84, "start"], [178, 182, "middle"], [66, 182, "middle"], [56, 84, "end"]];
+    RADAR.forEach(function (r, i) { h += '<text x="' + lab[i][0] + '" y="' + lab[i][1] + '" text-anchor="' + lab[i][2] + '">' + r[0] + "</text>"; });
+    svg.innerHTML = h;
+  }
+  var SEGS = [["student", "学生", "seg_student"], ["family", "ファミリー", "seg_family"], ["worker", "会社員", "seg_worker"], ["local_fan", "ご当地好き", "seg_local"]];
+  function segAppeal(res, key) { return eng.appeal(res, R.price, key === "family" ? "general" : key); }
+  function renderSegments(res) {
+    var row = $("#seg-row"); row.innerHTML = "";
+    var vals = SEGS.map(function (s) { return segAppeal(res, s[0]); });
+    var best = vals.indexOf(Math.max.apply(null, vals));
+    SEGS.forEach(function (s, i) {
+      var v = vals[i];
+      var mark = v >= 80 ? "◎" : v >= 65 ? "○" : v >= 50 ? "△" : "×";
+      var c = el("div", "seg-col" + (i === best && v >= 65 ? " best" : ""), '<img src="placeholder/' + s[2] + '.png" alt=""><div class="nm">' + s[1] + '</div><div class="mk">' + mark + "</div>");
+      c.style.left = (i * 122) + "px"; c.title = s[1] + " 魅力 " + v.toFixed(1);
+      row.appendChild(c);
+      if (i) { var sep = el("div", "seg-sep"); sep.style.left = (i * 122) + "px"; row.appendChild(sep); }
+    });
+  }
+  function renderInfo(res) {
+    var box = $("#desc-box");
+    if (R.info === "product") {
+      var text;
+      if (res.tags.indexOf("local") >= 0) text = "加古川名物「かつめし」をイメージした、\nビーフカツと特製デミソースのご当地バーガー。";
+      else {
+        var main = R.layers.filter(function (p) { var c = eng.ingredient(p.ingredient_id).category; return c === "protein" || c === "cheese"; }).map(function (p) { return eng.ingredient(p.ingredient_id).name_ja; });
+        text = (main.length ? main.slice(0, 3).join("・") + "を使った" : "具材を選んで作る") + "オリジナルバーガー。\n" + (res.tags.length ? "特徴：" + res.tags.map(function (t) { return S.TAG_JA[t]; }).join("・") : "具材 " + res.fillings + " 層・高さ " + Math.round(res.height_mm) + "mm");
+      }
+      box.style.whiteSpace = "pre-line"; box.textContent = text;
+    } else if (R.info === "synergy") {
+      box.style.whiteSpace = "normal";
+      box.innerHTML = res.synergy_hits.length ? res.synergy_hits.map(function (s) { return (s.delta > 0 ? "◎ " : "✕ ") + esc(eng.ingredient(s.a.filter(function (id) { return R.layers.some(function (p) { return p.ingredient_id === id; }); })[0]).name_ja) + "＋" + esc(eng.ingredient(s.b[0]).name_ja) + "　味 " + (s.delta > 0 ? "+" : "") + s.delta; }).join("　") : "相性ボーナスのある組み合わせはまだありません。";
+    } else {
+      box.style.whiteSpace = "normal";
+      box.textContent = SEGS.map(function (s) { return s[1] + " " + Math.round(segAppeal(res, s[0])); }).join("　／　") + "（販売価格 " + fmtYen(R.price) + " 時の魅力）";
+    }
+  }
+  function renderStage() {
+    var same = JSON.stringify(R.layers) === initialSig;
+    $("#stage-photo").classList.toggle("hidden", !same);
+    var stack = $("#stage-stack"); stack.classList.toggle("hidden", same);
+    if (!same) {
+      stack.innerHTML = '<div class="stage-plate"></div>';
+      // Temporary stack drawn from the top-view crops until Codex delivers side-view layer sprites.
+      var total = R.layers.reduce(function (t, p) { return t + Math.max(6, eng.ingredient(p.ingredient_id).thickness_mm * p.quantity / eng.ingredient(p.ingredient_id).portion_quantity); }, 0);
+      var k = Math.min(3.2, 330 / total);
+      R.layers.forEach(function (p) {
+        var ing = eng.ingredient(p.ingredient_id), a = art(p.ingredient_id);
+        var hgt = Math.max(16, Math.max(6, ing.thickness_mm * p.quantity / ing.portion_quantity) * k);
+        var w = ing.category === "bun_top" || ing.category === "bun_bottom" ? 340 : ing.category === "sauce" ? 300 : 360;
+        var node = a ? el("img", "stk") : el("div", "stk", emoji(p.ingredient_id));
+        if (a) { node.src = a; node.style.width = w + "px"; node.style.height = hgt * 1.5 + "px"; node.style.objectFit = "fill"; node.style.marginTop = -hgt * .5 + "px"; }
+        else { node.style.fontSize = Math.max(28, hgt) + "px"; node.style.lineHeight = Math.max(28, hgt) + "px"; node.style.marginTop = -4 + "px"; }
+        stack.appendChild(node);
+      });
+    }
+  }
+  function render() { renderList(); renderStrip(); renderScore(); renderStage(); }
+
+  /* ---------- actions ---------- */
+  function saveRecipe(silent) {
+    var data = { name: $("#recipe-name").value, price: R.price, parts: recipe().parts, score: R.result && R.result.display_score, saved_at: new Date().toISOString() };
+    try {
+      var all = JSON.parse(localStorage.getItem("bss-recipes") || "[]");
+      all = all.filter(function (r) { return r.name !== data.name; }); all.push(data);
+      localStorage.setItem("bss-recipes", JSON.stringify(all));
+    } catch (e) { /* storage unavailable */ }
+    if (!silent) App.toast("「" + data.name + "」を仮保存しました");
+  }
+  function register() {
+    var res = R.result; if (!res) return;
+    var warn = R.price < res.cost_yen ? "\n⚠ 販売価格が原価（" + fmtYen(res.cost_yen) + "）を下回っています。" : "";
+    App.confirm("販売メニューに登録", "対象店舗：加古川駅前店\n販売価格：" + fmtYen(R.price) + "　原価：" + fmtYen(res.cost_yen) + "\n必要設備：グリル・フライヤー・トースター（設置済み）" + warn, "登録する", function () {
+      saveRecipe(true);
+      App.toast("「" + $("#recipe-name").value + "」を販売メニューに登録しました");
+    });
+  }
+  function compare() {
+    var all = []; try { all = JSON.parse(localStorage.getItem("bss-recipes") || "[]"); } catch (e) { }
+    var res = R.result;
+    var refs = M.recipes.recipes.filter(function (r) { return r.category === "burger"; }).map(function (r) { var x = eng.evaluate(r); return r.name_ja + "　" + x.display_score + "点 " + x.rank + "　原価" + fmtYen(x.cost_yen); });
+    App.modal("レシピ比較", "いまのレシピ：" + (res ? res.display_score + "点 " + res.rank + "　原価" + fmtYen(res.cost_yen) : "—") + "\n\n" + (all.length ? "保存済み：\n" + all.slice(-3).map(function (r) { return r.name + "　" + (r.score != null ? r.score + "点" : ""); }).join("\n") + "\n\n" : "") + "定番レシピ：\n" + refs.slice(0, 5).join("\n"));
+  }
+
+  App.init.push(function () {
+    renderTabs(); render();
+    $("#ing-list").addEventListener("scroll", updateScrollThumb);
+    $("#recipe-price").addEventListener("change", function () {
+      var v = Math.round((Number(this.value.replace(/[^\d]/g, "")) || 0) / 10) * 10;
+      v = Math.max(10, Math.min(99990, v)); R.price = v; this.value = v; renderScore();
+    });
+    $("#recipe-name").addEventListener("change", function () { if (!this.value.trim()) this.value = "新作バーガー"; });
+    App.$all("[data-info]").forEach(function (b) {
+      b.addEventListener("click", function () { R.info = b.dataset.info; App.$all("[data-info]").forEach(function (x) { x.classList.toggle("selected", x === b); }); renderInfo(R.result); });
+    });
+    $("#layer-tools").addEventListener("click", function (e) {
+      var t = e.target.closest("[data-tool]"); if (!t || t.disabled) return; e.stopPropagation();
+      var i = R.selected;
+      ({ up: function () { move(i, -1); }, down: function () { move(i, 1); }, dup: function () { duplicate(i); }, del: function () { remove(i); }, qty: function () { cycleQty(i); } })[t.dataset.tool]();
+    });
+    document.addEventListener("click", function (e) {
+      if (App.state.view !== "recipe") return;
+      if (!e.target.closest("#layer-strip,#layer-tools") && R.selected >= 0) { R.selected = -1; renderStrip(); }
+      var a = e.target.closest("[data-action]"); if (!a) return;
+      var act = a.dataset.action;
+      if (act === "taste") { App.tasting(R.result, $("#recipe-name").value, "recipe"); }
+      else if (act === "save-recipe") saveRecipe();
+      else if (act === "register-recipe") register();
+      else if (act === "compare-recipe") compare();
+      else if (act === "stage-prev" || act === "stage-next") App.toast("表示を切り替えました（固定視点）");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (App.state.view !== "recipe" || !App.$("#modal").classList.contains("hidden")) return;
+      if (e.target.tagName === "INPUT") return;
+      var k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+      else if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); redo(); }
+      else if ((k === "delete" || k === "backspace") && R.selected >= 0) { e.preventDefault(); remove(R.selected); }
+      else if (k === "escape" && R.selected >= 0) { R.selected = -1; renderStrip(); }
+      else if (k === "arrowleft" && R.selected >= 0 && e.altKey) move(R.selected, -1);
+      else if (k === "arrowright" && R.selected >= 0 && e.altKey) move(R.selected, 1);
+    });
+  });
+  App.onShow.recipe = function () { renderStrip(); };
+  App.recipe = { state: R, recipe: recipe, engine: eng, render: render, saveRecipe: saveRecipe, register: register };
+})();
