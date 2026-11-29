@@ -1,0 +1,106 @@
+/* Game controller: owns the M2 simulation (sim.js), the real-time loop, and save/load.
+   1x = 4 game minutes per real second (store_operations_and_economy.md §1) = 48 ticks/s. */
+(function () {
+  "use strict";
+  var fmtYen = App.fmtYen;
+  var M = window.BURGER_MASTER, Sim = window.BurgerSim;
+  var G = { sim: null, speed: 1, listeners: [] };
+  App.game = G;
+
+  function newGame(seed) {
+    G.sim = Sim.createSim(M, { seed: seed == null ? (Date.now() % 100000) : seed, now: function () { return Date.now(); } });
+    G.speed = 1; notify();
+  }
+  G.newGame = newGame;
+  G.on = function (f) { G.listeners.push(f); };
+  function notify() { G.listeners.forEach(function (f) { try { f(G.sim); } catch (e) { console.error(e); } }); App.$all('[data-bind="cash"]').forEach(function (n) { n.textContent = fmtYen(G.sim.state.cash); }); }
+  G.notify = notify;
+
+  G.clock = function () { var s = G.sim.state.sec; return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0"); };
+  G.dateLabel = function () { var d = G.sim.state.day; var date = new Date(2026, 3, 11 + d); return "1年目 " + (date.getMonth() + 1) + "月" + date.getDate() + "日（" + "日月火水木金土"[date.getDay()] + "）"; };
+  G.storeName = function () { return G.sim.district.name_ja.replace(/・.*/, "") + "店"; };
+  G.phaseLabel = function () {
+    var s = G.sim.state;
+    return { PLANNING: ["準備中", "（開店前）"], OPEN: ["営業中", s.sec < 43200 ? "（午前）" : s.sec < 50400 ? "（ランチタイム）" : s.sec < 61200 ? "（午後）" : "（ディナー）"], LAST_ORDER: ["ラストオーダー", ""], CLOSING: ["閉店作業中", ""], REPORT: ["営業終了", "（日報）"] }[s.phase];
+  };
+  G.isRunning = function () { var p = G.sim.state.phase; return p === "OPEN" || p === "LAST_ORDER" || p === "CLOSING"; };
+  G.startDay = function () {
+    if (!G.sim.startDay()) return false;
+    App.toast("営業を開始しました（10:00 開店）"); notify(); return true;
+  };
+  G.finishDay = function () {   // fast-forward to the end of the day
+    if (G.sim.state.phase === "PLANNING") G.sim.startDay();
+    var n = 0; while (G.sim.state.phase !== "REPORT" && n++ < 20000) G.sim.step();
+    onDayEnd();
+  };
+  G.nextDay = function () { if (G.sim.nextDay()) { notify(); App.toast(G.dateLabel() + "の計画を始めます"); } };
+  function onDayEnd() { autosave(); notify(); App.show("report"); App.toast("本日の営業が終了しました"); }
+
+  /* real-time loop; modals stop game time (UI spec §2) */
+  var last = performance.now(), carry = 0;
+  setInterval(function () {
+    var now = performance.now(), dt = (now - last) / 1000; last = now;
+    if (!G.sim || !G.isRunning() || !G.speed || !App.$("#modal").classList.contains("hidden")) { carry = 0; return; }
+    carry += dt * 48 * G.speed;
+    var n = Math.floor(carry); carry -= n;
+    for (var k = 0; k < n; k++) { G.sim.step(); if (G.sim.state.phase === "REPORT") { onDayEnd(); return; } }
+    if (n) notify();
+  }, 200);
+  G.setSpeed = function (s) { G.speed = s; notify(); };
+
+  /* ---------- save / load (data_and_persistence_contract.md §3) ---------- */
+  var KEY = "bss-save-";
+  function ls() { try { return window.localStorage; } catch (e) { return null; } }
+  function writeSlot(slot) {
+    var store = ls(); if (!store) return App.toast("この環境では保存できません");
+    var doc = G.sim.save(slot), text = JSON.stringify(doc);
+    // verify before replacing; keep the previous generation as .bak
+    var check = Sim.createSim(M); check.load(JSON.parse(text));
+    var prev = store.getItem(KEY + slot); if (prev) store.setItem(KEY + slot + ".bak", prev);
+    store.setItem(KEY + slot, text);
+    return doc;
+  }
+  function readSlot(slot) {
+    var store = ls(); if (!store) return null;
+    var text = store.getItem(KEY + slot); if (!text) return null;
+    try { var doc = JSON.parse(text); return { doc: doc, ok: true }; } catch (e) { return { ok: false, error: "JSON破損" }; }
+  }
+  function autosave() { try { writeSlot("auto"); } catch (e) { App.toast("自動保存に失敗しました：" + e.message); } }
+  G.autosave = autosave;
+  function loadSlot(slot) {
+    var r = readSlot(slot);
+    if (!r) return App.toast("この枠にはデータがありません");
+    try {
+      if (!r.ok) throw new Error(r.error);
+      var s = Sim.createSim(M); s.load(r.doc); G.sim = s; G.speed = 0; notify();
+      App.toast("ロードしました（速度は停止中）"); App.show("dashboard");
+    } catch (e) {
+      var bak = readSlot(slot + ".bak");
+      App.modal("ロードできません", "理由：" + e.message + (bak ? "\n1世代前のバックアップがあります。" : ""), bak ? [["戻る", null, "btn-cream"], ["バックアップを開く", function () { loadSlot(slot + ".bak"); }, "btn-red"]] : null);
+    }
+  }
+  G.hasSave = function () { var s = ls(); return !!(s && (s.getItem(KEY + "auto") || s.getItem(KEY + "1") || s.getItem(KEY + "2") || s.getItem(KEY + "3"))); };
+  G.continueGame = function () {
+    var s = ls(), best = null;
+    ["auto", "1", "2", "3"].forEach(function (k) { var r = readSlot(k); if (r && r.ok && (!best || r.doc.saved_at > best.doc.saved_at)) best = { k: k, doc: r.doc }; });
+    if (!best) { App.toast("セーブデータがありません。新規ゲームを始めます"); newGame(); App.show("dashboard"); return; }
+    loadSlot(best.k);
+  };
+  function slotLine(k) {
+    var r = readSlot(k); if (!r) return "空き";
+    if (!r.ok) return "破損";
+    var p = r.doc.payload; return p.day + "日目 " + p.phase + "　資金 " + fmtYen(p.cash) + "　" + new Date(r.doc.saved_at).toLocaleString("ja-JP");
+  }
+  App.settings = function () {
+    var body = "保存枠\n1：" + slotLine("1") + "\n2：" + slotLine("2") + "\n3：" + slotLine("3") + "\n自動：" + slotLine("auto") + "\n\n音：オフ（初期設定）";
+    App.modal("システム（セーブ／ロード）", body, [
+      ["タイトルへ", function () { App.show("title"); }, "btn-cream"],
+      ["ロード", function () { App.modal("ロードする枠", "どの枠を読み込みますか？", [["1", function () { loadSlot("1"); }, "btn-cream"], ["2", function () { loadSlot("2"); }, "btn-cream"], ["3", function () { loadSlot("3"); }, "btn-cream"], ["自動", function () { loadSlot("auto"); }, "btn-cream"]]); }, "btn-cream"],
+      ["保存", function () {
+        App.modal("保存する枠", "保存先を選んでください（上書き時は前の内容を1世代バックアップします）。", ["1", "2", "3"].map(function (k) { return [k, function () { var go = function () { try { writeSlot(k); App.toast("枠" + k + "に保存しました"); } catch (e) { App.toast("保存に失敗しました：" + e.message); } }; if (readSlot(k)) App.confirm("上書きの確認", "枠" + k + "：" + slotLine(k) + "\nを上書きします。", "上書き", go); else go(); }, "btn-cream"]; }));
+      }, "btn-red"]
+    ]);
+  };
+
+  App.init.unshift(function () { newGame(1); });
+})();

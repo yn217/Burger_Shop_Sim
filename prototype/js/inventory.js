@@ -11,9 +11,35 @@
       ["パティ", "ビーフパティ(100g)", "240枚", 5, "¥118/枚"], ["パティ", "チキンパティ", "160枚", 6, "¥86/枚"], ["パティ", "ポークパティ", "200枚", 5, "¥92/枚"], ["パティ", "白身魚フライ", "80枚", 3, "¥108/枚"],
       ["チーズ", "チェダーチーズ", "400枚", 14, "¥24/枚"], ["チーズ", "モッツァレラチーズ", "120枚", 10, "¥36/枚"], ["野菜", "レタス", "48玉", 5, "¥98/玉"], ["野菜", "トマト", "60個", 4, "¥72/個"]],
     suppliers: [["播磨フードサプライ", ["総合力◎", "価格◎", "鮮度○"]], ["兵庫青果", ["野菜◎", "価格○", "鮮度◎"]], ["播磨畜産センター", ["肉類◎", "価格○", "鮮度◎"]], ["播磨水産", ["魚介◎", "価格○", "鮮度○"]]],
-    order: [["プレーンバンズ", 200, "個", 46], ["ビーフパティ (100g)", 300, "枚", 118], ["チェダーチーズ", 300, "枚", 24], ["レタス", 30, "玉", 98]]
+    order: []
   };
   App.inventoryData = INV;
+  // card → master ingredient (全粒粉バンズ is not in the master yet)
+  var CARD_ID = ["bun_plain_top", "bun_sesame_top", "bun_brioche_top", null, "beef_patty", "chicken_patty", "pork_patty", "white_fish", "cheddar", "mozzarella", "lettuce", "tomato"];
+  function unitJa(ing) { return { piece: "個", g: "g", ml: "ml" }[ing.unit] || ""; }
+  function liveCards() {
+    var sim = App.game && App.game.sim; if (!sim) return;
+    CARD_ID.forEach(function (id, i) {
+      var c = INV.cards[i]; if (!id) { c[2] = "未登録"; c[3] = 0; return; }
+      var ing = sim.engine.ingredient(id);
+      if (ing.unlock_id) { c[2] = "研究" + ing.unlock_id; c[3] = 0; c[4] = App.fmtYen(ing.portion_cost_yen) + "/" + (ing.portion_quantity > 1 ? ing.portion_quantity + unitJa(ing) : unitJa(ing)); return; }
+      var lots = sim.state.lots.filter(function (l) { return l.ingredient_id === id; }), units = sim.available(id);
+      c[2] = (ing.unit === "piece" ? units : Math.floor(units / ing.portion_quantity)) + (ing.unit === "piece" ? "個" : "食");
+      c[3] = lots.length ? Math.max(0, Math.min.apply(null, lots.map(function (l) { return l.expiry_day; })) - sim.state.day) : 0;
+      c[4] = App.fmtYen(ing.portion_cost_yen) + "/" + (ing.portion_quantity > 1 ? ing.portion_quantity + unitJa(ing) : unitJa(ing));
+    });
+  }
+  function recommendedList() {
+    var sim = App.game.sim, need = {};
+    sim.state.menu.forEach(function (m) { sim.components(m.id).forEach(function (rid) { sim.getRecipe(rid).parts.forEach(function (p) { need[p.ingredient_id] = 1; }); }); });
+    var list = [];
+    Object.keys(need).sort().forEach(function (id) {
+      var ing = sim.engine.ingredient(id), n = sim.recommendedOrder(id);
+      if (!sim.state.usage.length) n = Math.max(0, Math.ceil((ing.portion_quantity * 40 - sim.available(id)) / ing.portion_quantity));   // first day: 40 servings (spec §4)
+      if (n > 0) list.push([ing.name_ja, n, "食", ing.portion_cost_yen, id]);
+    });
+    return list;
+  }
   var CARD_X = [258, 483, 700, 917], CARD_Y = [265, 478, 672], LOW = [352, 553, 735];
   var CAT_Y = [242, 303, 362, 418, 475, 532, 588, 643, 697, 752];
 
@@ -56,25 +82,30 @@
     h += '<button class="btn-cream abs" ' + bx(944, 864, 196, 60, "border-radius:14px;font-size:21px;gap:8px") + ' data-inv="auto">' + SVG.cal.replace("<svg", '<svg width="28" height="28"') + "自動発注の設定</button>";
     var view = App.$("#view-inventory");
     view.innerHTML = h;
+    INV.order = recommendedList(); liveCards();
     renderCards(); renderOrder(); renderSuppliers(); renderCats();
+    App.onShow.inventory = function () { liveCards(); if (!INV.order.length) INV.order = recommendedList(); renderCards(); renderOrder(); };
     view.addEventListener("click", function (e) {
       var t = e.target.closest("[data-invcat],[data-invtab],[data-supplier],[data-inv],[data-step],[data-del],[data-add]"); if (!t) return;
       var d = t.dataset;
       if (d.invcat) { INV.cat = Number(d.invcat); renderCats(); renderCards(); }
       else if (d.invtab) { var k = Number(d.invtab); if (k) App.modal(["", "仕入れ発注", "仕入れ履歴", "価格動向"][k], ["", "発注リストを編集して「この内容で発注する」で確定します。", "直近の発注：4/11 ¥48,200 ／ 4/10 ¥51,900 ／ 4/9 ¥39,600", "レタス +8%（天候）、ビーフパティ ±0%、チーズ −3%"][k]); }
       else if (d.supplier) { INV.supplier = Number(d.supplier); renderSuppliers(); }
-      else if (d.step) { var o = INV.order[Number(d.i)]; o[1] = Math.max(0, o[1] + Number(d.step) * (o[1] > 100 ? 50 : 10)); renderOrder(); }
+      else if (d.step) { var o = INV.order[Number(d.i)]; o[1] = Math.max(0, o[1] + Number(d.step) * 5); renderOrder(); }
       else if (d.del) { INV.order.splice(Number(d.del), 1); renderOrder(); }
       else if (d.add) addToOrder(d.add);
       else if (d.inv === "clear") { INV.order = []; renderOrder(); }
       else if (d.inv === "order") {
         var tot = total(); if (!tot) return App.toast("発注リストが空です");
-        App.confirm("発注の確認", "仕入れ先：" + INV.suppliers[INV.supplier][0] + "\n合計：" + fmtYen(tot) + "\n納品：4月13日（土）朝", "発注する", function () {
-          App.state.cash -= tot; App.$all('[data-bind="cash"]').forEach(function (n) { n.textContent = fmtYen(App.state.cash); });
-          INV.order = []; renderOrder(); App.toast("発注しました（" + fmtYen(tot) + "）");
+        var sim = App.game.sim, open = App.game.isRunning();
+        App.confirm(open ? "緊急発注の確認" : "発注の確認", "仕入れ先：" + INV.suppliers[INV.supplier][0] + "\n合計：" + fmtYen(open ? Math.round(tot * 1.25) : tot) + (open ? "（営業中の緊急発注：単価1.25倍・1時間後入荷・1日2回まで）" : "\n納品：翌朝"), "発注する", function () {
+          var paid = 0, failed = [];
+          INV.order.forEach(function (o) { if (!o[4]) { failed.push(o[0]); return; } var r = sim.placePurchase(o[4], o[1], open); if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + { cash: "資金不足", locked: "未解放", emergency_limit: "緊急発注の上限" }[r.reason] + "）"); });
+          INV.order = []; renderOrder(); App.game.notify();
+          App.toast("発注しました（" + fmtYen(paid) + "）" + (failed.length ? "　未発注：" + failed.join("、") : ""));
         });
       }
-      else if (d.inv === "forecast") App.modal("売上予測", "明日（土）の来店予測：約380人（+7%）\n推奨発注：バンズ 420個、ビーフパティ 300枚、レタス 6玉");
+      else if (d.inv === "forecast") { var sim2 = App.game.sim, last = sim2.state.reports[sim2.state.reports.length - 1]; App.modal("売上予測と推奨発注", "地区の基礎需要 " + sim2.district.base_daily_demand + "人 × 来店率0.85 ≒ " + Math.round(sim2.district.base_daily_demand * 0.85) + "人/日" + (last ? "\n前日：来店 " + last.visitors + "人・完了 " + last.completed + "件・欠品 " + last.stockout + "件" : "") + "\n\n推奨発注（直近3日平均×1.2−在庫−入荷予定）：\n" + recommendedList().map(function (o) { return o[0] + " " + o[1] + "食"; }).join("、")); INV.order = recommendedList(); renderOrder(); }
       else if (d.inv === "auto") App.modal("自動発注の設定", "在庫が「1.5日分」を下回ったら推奨量を発注リストに自動で追加します（試作）。");
     });
   }
@@ -113,14 +144,14 @@
     }
   }
   function addToOrder(name) {
-    var ing = M.ingredients.ingredients.filter(function (i) { return i.name_ja === name; })[0];
+    var idx = INV.cards.map(function (c) { return c[1]; }).indexOf(name);
+    var ing = idx >= 0 && CARD_ID[idx] ? M.ingredients.ingredients.filter(function (i) { return i.id === CARD_ID[idx]; })[0] : M.ingredients.ingredients.filter(function (i) { return i.name_ja === name; })[0];
+    if (!ing) return App.toast(name + "は食材マスタ未登録のため発注できません");
+    name = ing.name_ja;
     if (ing && ing.unlock_id) return App.toast(name + "は研究" + ing.unlock_id + "で解放されます");
     var o = INV.order.filter(function (r) { return r[0] === name; })[0];
-    if (o) o[1] += o[1] >= 100 ? 50 : 10;
-    else {
-      var c = INV.cards.filter(function (r) { return r[1] === name; })[0];
-      INV.order.push([name, 50, c ? c[2].replace(/[\d,]/g, "") : ({ piece: "個", g: "g", ml: "ml" }[ing && ing.unit] || "個"), c ? Number(c[4].replace(/[^\d]/g, "")) : (ing ? ing.portion_cost_yen : 50)]);
-    }
+    if (o) o[1] += 10;
+    else INV.order.push([name, 10, "食", ing.portion_cost_yen, ing.id]);
     renderOrder(); App.toast(name + "を発注リストに追加しました");
   }
   function total() { return INV.order.reduce(function (s, o) { return s + o[1] * o[3]; }, 0); }

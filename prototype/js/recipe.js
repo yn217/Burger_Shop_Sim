@@ -16,9 +16,9 @@
   var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放" };
 
   var BUNS = [
-    { key: "plain", name: "プレーンバンズ", art: "thumb_bun_plain" },
-    { key: "sesame", name: "ごまバンズ", art: "thumb_bun_sesame" },
-    { key: "brioche", name: "ブリオッシュバンズ", art: "thumb_bun_brioche" },
+    { key: "plain", name: "プレーンバンズ" },
+    { key: "sesame", name: "ごまバンズ" },
+    { key: "brioche", name: "ブリオッシュバンズ" },
     { key: "donut", name: "ドーナツバンズ", emoji: "🍩" },
     { key: "rice", name: "ライスバンズ", emoji: "🍙" }
   ];
@@ -119,7 +119,7 @@
   }
   function servings(p) { var ing = eng.ingredient(p.ingredient_id); var r = p.quantity / ing.portion_quantity; return (Math.round(r * 10) / 10) + "人前"; }
 
-  function art(id) { return ART[id] ? "placeholder/" + ART[id] + ".png" : null; }
+  function art(id) { return (M.art && M.art[id]) || (ART[id] ? "placeholder/" + ART[id] + ".png" : null); }
   function emoji(id) { var ing = eng.ingredient(id); return SPECIFIC_EMOJI[id] || EMOJI[ing.category] || "🍽"; }
   function pic(id, cls) { var a = art(id); return a ? '<img src="' + a + '" alt="">' : '<span class="emoji ' + (cls || "") + '">' + emoji(id) + "</span>"; }
 
@@ -142,7 +142,8 @@
         var diff = top.portion_cost_yen + bot.portion_cost_yen - base;
         var sel = bunFamily() === b.key, locked = !!top.unlock_id;
         var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
-        row.innerHTML = (b.art ? '<img src="placeholder/' + b.art + '.png" alt="">' : '<span class="emoji">' + b.emoji + "</span>") +
+        var bart = art("bun_" + b.key + "_top");
+        row.innerHTML = (bart ? '<img src="' + bart + '" alt="">' : '<span class="emoji">' + b.emoji + "</span>") +
           '<span class="name">' + esc(b.name) + "</span>" +
           (sel ? '<span class="check">✓</span>' : '<span class="price">' + (locked ? "🔒 " + UNLOCK_JA[top.unlock_id] : diff > 0 ? "+¥" + diff : "±¥0") + "</span>");
         row.addEventListener("click", function () { setBun(b.key); });
@@ -329,9 +330,15 @@
   function register() {
     var res = R.result; if (!res) return;
     var warn = R.price < res.cost_yen ? "\n⚠ 販売価格が原価（" + fmtYen(res.cost_yen) + "）を下回っています。" : "";
-    App.confirm("販売メニューに登録", "対象店舗：加古川駅前店\n販売価格：" + fmtYen(R.price) + "　原価：" + fmtYen(res.cost_yen) + "\n必要設備：グリル・フライヤー・トースター（設置済み）" + warn, "登録する", function () {
+    var sim = App.game.sim, n = Object.keys(sim.state.extraRecipes).length + 1;
+    var rec = { id: "custom_" + n + "_v1", recipe_id: "custom_" + n, version: 1, name_ja: $("#recipe-name").value, category: "burger", style: recipe().style, template_id: null, price_yen: R.price, packaging_cost_yen: 10, parts: recipe().parts };
+    var miss = sim.missingEquipment ? [] : [];
+    App.confirm("販売メニューに登録", "対象店舗：" + App.game.storeName() + "\n販売価格：" + fmtYen(R.price) + "　原価：" + fmtYen(res.cost_yen) + warn, "登録する", function () {
       saveRecipe(true);
-      App.toast("「" + $("#recipe-name").value + "」を販売メニューに登録しました");
+      var r = sim.registerRecipe(rec);
+      if (!r.ok) return App.toast(r.reason === "locked" ? "未解放の食材を含むため販売できません" : "必要な設備がありません：" + (r.missing || []).map(function (e) { return App.JA_EQ[e] || e; }).join("、"));
+      App.game.notify();
+      App.toast("「" + rec.name_ja + "」を販売メニューに登録しました（明日の営業から反映）");
     });
   }
   function compare() {

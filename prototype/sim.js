@@ -1,0 +1,515 @@
+/*
+ * Burger Shop Sim — M2 single-store operating simulation.
+ * Spec: docs/store_operations_and_economy.md, docs/data_and_persistence_contract.md §3–4,
+ *       docs/balance_and_playtest.md, docs/scoring_and_identity_contract.md §5.
+ * Deterministic: fixed 5 s game ticks, PCG32 with independent streams, stable ID order.
+ * Works in the browser (window.BurgerSim) and Node (module.exports). Needs scoring.js.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./scoring.js"));
+  else root.BurgerSim = factory(root.BurgerScoring);
+})(typeof self !== "undefined" ? self : this, function (Scoring) {
+  "use strict";
+
+  /* ---------- PCG32 (O'Neill, XSH-RR 64/32) ---------- */
+  var M64 = (1n << 64n) - 1n, MUL = 6364136223846793005n;
+  function pcgNew(seed, seq) {
+    var s = { state: 0n, inc: ((BigInt(seq) << 1n) | 1n) & M64 };
+    pcgNext(s); s.state = (s.state + BigInt(seed)) & M64; pcgNext(s);
+    return s;
+  }
+  function pcgNext(s) {
+    var old = s.state;
+    s.state = (old * MUL + s.inc) & M64;
+    var xorshifted = Number((((old >> 18n) ^ old) >> 27n) & 0xffffffffn);
+    var rot = Number(old >> 59n);
+    return ((xorshifted >>> rot) | (xorshifted << ((-rot) & 31))) >>> 0;
+  }
+  function rngFloat(s) { return pcgNext(s) / 4294967296; }
+  function rngInt(s, n) { return Math.floor(rngFloat(s) * n); }
+  function rngSave(s) { return { state: s.state.toString(), inc: s.inc.toString() }; }
+  function rngLoad(o) { return { state: BigInt(o.state), inc: BigInt(o.inc) }; }
+
+  /* ---------- SHA-256 + canonical JSON (save checksum) ---------- */
+  function canonical(v) {
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+    return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canonical(v[k]); }).join(",") + "}";
+  }
+  var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function utf8(str) { var out = []; for (var i = 0; i < str.length; i++) { var c = str.codePointAt(i); if (c > 0xffff) i++; if (c < 0x80) out.push(c); else if (c < 0x800) out.push(0xc0 | c >> 6, 0x80 | c & 63); else if (c < 0x10000) out.push(0xe0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63); else out.push(0xf0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63); } return out; }
+  function sha256(str) {
+    var b = utf8(str), l = b.length * 8;
+    b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+    for (var i = 7; i >= 0; i--) b.push(i >= 4 ? 0 : (l >>> (i * 8)) & 255);
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], W = new Array(64);
+    for (var o = 0; o < b.length; o += 64) {
+      for (var t = 0; t < 16; t++) W[t] = (b[o + t * 4] << 24) | (b[o + t * 4 + 1] << 16) | (b[o + t * 4 + 2] << 8) | b[o + t * 4 + 3];
+      for (t = 16; t < 64; t++) { var x = W[t - 15], y = W[t - 2]; W[t] = (((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + W[t - 16] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10)) + W[t - 7]) | 0; }
+      var a = H[0], c1 = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var T1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[t] + W[t]) | 0;
+        var T2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & c1) ^ (a & c) ^ (c1 & c))) | 0;
+        h = g; g = f; f = e; e = (d + T1) | 0; d = c; c = c1; c1 = a; a = (T1 + T2) | 0;
+      }
+      H = [H[0] + a, H[1] + c1, H[2] + c, H[3] + d, H[4] + e, H[5] + f, H[6] + g, H[7] + h].map(function (v) { return v | 0; });
+    }
+    return H.map(function (v) { return ("00000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
+  }
+
+  /* ---------- constants from the spec ---------- */
+  var TICK = 5;
+  var SEGMENTS = { // wait, after-order patience (s), dine-in rate
+    commuter: [180, 300, .20], student: [360, 600, .55], family: [420, 720, .75], general: [300, 480, .50],
+    factory: [240, 360, .40], senior: [360, 600, .70], driver: [240, 360, .10]
+  };
+  var BASE_W = { taste: .30, texture: .10, aroma: .05, appearance: .05, volume: .10, health: .05, ease: .10, novelty: .05, price: .20 };
+  var DELTA = {
+    student: { volume: .10, novelty: .05, price: .05, taste: -.10, health: -.05, ease: -.05 },
+    big_eater: { volume: .30, ease: -.10, price: -.10, taste: -.10 },
+    commuter: { ease: .15, novelty: -.05, volume: -.05, appearance: -.05 },
+    driver: { ease: .15, novelty: -.05, volume: -.05, appearance: -.05 },
+    health: { health: .25, volume: -.10, novelty: -.05, taste: -.10 },
+    premium: { taste: .10, appearance: .10, price: -.15, volume: -.05 },
+    trend: { novelty: .20, appearance: .05, price: -.10, taste: -.10, ease: -.05 }
+  };
+  var AXES = Scoring.AXES;
+  function segWeights(seg) { var w = {}, d = DELTA[seg] || {}; Object.keys(BASE_W).forEach(function (k) { w[k] = Math.max(0, BASE_W[k] + (d[k] || 0)); }); return w; }
+  function budget(seg, category) {
+    if (category === "burger") return seg === "student" ? 450 : seg === "premium" ? 1000 : 650;
+    return { side: 300, drink: 250, dessert: 400, set: 1000 }[category] || 650;
+  }
+  var METHOD_EQUIP = { toast: "toaster", griddle: "grill", fry: "fryer", pour: "drink_machine", blend: "blender", steam: "soup_warmer", bake: "oven" };
+  var PRODUCT_LEVEL = { pour: 1, blend: 1, steam: 1, bake: 1 };
+  var WEEKEND = { station: .8, coast: .5, east: 1.25, noguchi: 1.25, befu: 1.25, west: 1.25, onoe: 1.25 };
+  var DAYPART = [[36000, 43200], [43200, 50400], [50400, 61200], [61200, 72000], [72000, 79200]];
+
+  function createSim(master, opts) {
+    opts = opts || {};
+    var eng = Scoring.createEngine(master);
+    var C = master.city, recipes = {}, sets = {};
+    master.recipes.recipes.forEach(function (r) { recipes[r.id] = r; });
+    master.recipes.sets.forEach(function (s) { sets[s.id] = s; });
+    var methods = eng.methods;
+    var store0 = C.initial_store, site0 = C.sites.filter(function (s) { return s.id === store0.site_id; })[0];
+    var district = C.districts.filter(function (d) { return d.id === site0.district_id; })[0];
+    var evalCache = {};
+
+    function evalRecipe(r) { if (!evalCache[r.id]) evalCache[r.id] = eng.evaluate(r); return evalCache[r.id]; }
+
+    /* ---------- state (everything here is saved) ---------- */
+    var seed = opts.seed == null ? 1 : opts.seed;
+    var S = {
+      seed: seed, day: 1, sec: store0.open_sec - 3600, tick: 0, phase: "PLANNING",
+      cash: store0.cash_yen, debt: 0, reputation: C.economy.initial_reputation, cleanliness: 100,
+      staff: [], equipment: {}, extraRecipes: {}, menu: [], lots: [], purchases: [], emergencyToday: 0,
+      customers: [], orders: [], jobs: [], ledger: [], reports: [], usage: [], schedule: [], dayStats: null,
+      next: { customer: 1, order: 1, job: 1, event: 1, lot: 1 },
+      rng: { demand: rngSave(pcgNew(seed, 1)), choice: rngSave(pcgNew(seed, 2)), customer: rngSave(pcgNew(seed, 3)), weather: rngSave(pcgNew(seed, 4)) },
+      weather: "晴れ", appliedEvents: {}
+    };
+    var R = {}; // live rng objects
+    function syncRngIn() { Object.keys(S.rng).forEach(function (k) { R[k] = rngLoad(S.rng[k]); }); }
+    function syncRngOut() { Object.keys(R).forEach(function (k) { S.rng[k] = rngSave(R[k]); }); }
+    syncRngIn();
+
+    for (var i = 0; i < (opts.staff || store0.staff_count); i++) S.staff.push(newStaff(i));
+    Object.keys(store0.equipment).forEach(function (k) { S.equipment[k] = store0.equipment[k]; });
+    function newStaff(i) { return { id: "staff_" + (i + 1), skill: store0.skill, wage: store0.hourly_wage_yen, busyUntil: 0, task: null }; }
+
+    /* ---------- recipes / menu ---------- */
+    function getRecipe(id) { return recipes[id] || S.extraRecipes[id]; }
+    function itemCategory(id) { return sets[id] ? "set" : getRecipe(id).category; }
+    function components(id) { return sets[id] ? sets[id].components.reduce(function (a, c) { for (var k = 0; k < c.count; k++) a.push(c.recipe_version_id); return a; }, []) : [id]; }
+    function itemCost(id) { return components(id).reduce(function (s, rid) { return s + eng.cost(getRecipe(rid)); }, 0) + (sets[id] ? sets[id].packaging_cost_delta_yen : 0); }
+    function requiredEquipment(rid) {
+      var r = getRecipe(rid), need = {};
+      r.parts.forEach(function (p) { var e = METHOD_EQUIP[p.method_id]; if (e) need[e] = true; });
+      need.worktop = true; need.packaging = true; need.register = true;
+      return Object.keys(need);
+    }
+    function missingEquipment(id) {
+      var miss = [];
+      components(id).forEach(function (rid) { requiredEquipment(rid).forEach(function (e) { if (!S.equipment[e] && miss.indexOf(e) < 0) miss.push(e); }); });
+      return miss;
+    }
+    function addToMenu(id, price) {
+      if (missingEquipment(id).length) return { ok: false, reason: "equipment", missing: missingEquipment(id) };
+      var r = sets[id] || getRecipe(id);
+      if (!r) return { ok: false, reason: "unknown" };
+      var parts = sets[id] ? [] : r.parts;
+      if (parts.some(function (p) { return eng.ingredient(p.ingredient_id).unlock_id; })) return { ok: false, reason: "locked" };
+      S.menu = S.menu.filter(function (m) { return m.id !== id; });
+      S.menu.push({ id: id, price: price || r.price_yen, active: true, sold: 0 });
+      return { ok: true };
+    }
+    function registerRecipe(recipe) { S.extraRecipes[recipe.id] = recipe; delete evalCache[recipe.id]; return addToMenu(recipe.id, recipe.price_yen); }
+    master.recipes.initial_menu.forEach(function (id) { addToMenu(id); });
+
+    /* appeal of a menu item for a segment (sets: scoring contract §5 / side_menu_templates §3) */
+    function appealOf(m, seg) {
+      var w = segWeights(seg), wsum = 0;
+      Object.keys(w).forEach(function (k) { wsum += w[k]; });
+      function noPrice(res) { var v = 0, ws = 0; AXES.forEach(function (k, i) { v += res.axes[i] * w[k]; ws += w[k]; }); return v / ws; }
+      function priceSat(price, cat) { return Math.max(0, Math.min(100, 100 - 50 * Math.max(0, price / budget(seg, cat) - 1))); }
+      if (!sets[m.id]) {
+        var res = evalRecipe(getRecipe(m.id)), v = 0;
+        AXES.forEach(function (k, i) { v += res.axes[i] * w[k]; });
+        return (v + priceSat(m.price, getRecipe(m.id).category) * w.price) / wsum;
+      }
+      var comps = components(m.id).map(getRecipe), main = [], side = [], drink = [];
+      comps.forEach(function (r) { (r.category === "burger" ? main : r.category === "drink" ? drink : side).push(noPrice(evalRecipe(r))); });
+      var parts = [[main, .6], [side, .2], [drink, .2]].filter(function (p) { return p[0].length; });
+      var tw = parts.reduce(function (s, p) { return s + p[1]; }, 0);
+      var comp = parts.reduce(function (s, p) { return s + p[1] / tw * (p[0].reduce(function (a, b) { return a + b; }, 0) / p[0].length); }, 0);
+      return comp * .8 + priceSat(m.price, "set") * .2;
+    }
+
+    /* ---------- ledger ---------- */
+    function post(type, cash, profit, ref) {
+      var e = { id: "ev_" + S.next.event++, day: S.day, sec: S.sec, type: type, cash: Math.round(cash), profit: Math.round(profit), ref: ref || null };
+      S.cash += e.cash; S.ledger.push(e); return e;
+    }
+
+    /* ---------- inventory ---------- */
+    function addLot(id, qty, day) { S.lots.push({ id: "lot_" + S.next.lot++, ingredient_id: id, qty: qty, reserved: 0, expiry_day: day + eng.ingredient(id).expiry_days }); }
+    function available(id) { return S.lots.reduce(function (s, l) { return l.ingredient_id === id && l.expiry_day > S.day ? s + l.qty - l.reserved : s; }, 0); }
+    function needsOf(menuId) { var need = {}; components(menuId).forEach(function (rid) { getRecipe(rid).parts.forEach(function (p) { need[p.ingredient_id] = (need[p.ingredient_id] || 0) + p.quantity; }); }); return need; }
+    function canMake(menuId) { var need = needsOf(menuId); return Object.keys(need).every(function (k) { return available(k) >= need[k]; }); }
+    function reserve(menuId) {
+      var need = needsOf(menuId), taken = [];
+      if (!canMake(menuId)) return null;
+      Object.keys(need).sort().forEach(function (k) {
+        var left = need[k];
+        S.lots.filter(function (l) { return l.ingredient_id === k && l.expiry_day > S.day; }).sort(function (a, b) { return a.expiry_day - b.expiry_day || (a.id < b.id ? -1 : 1); }).forEach(function (l) {
+          var t = Math.min(left, l.qty - l.reserved); if (t <= 0) return; l.reserved += t; left -= t; taken.push([l.id, t, k]);
+        });
+      });
+      return taken;
+    }
+    function release(taken) { taken.forEach(function (t) { var l = lotById(t[0]); if (l) l.reserved -= t[1]; }); }
+    function consume(taken) {
+      var cost = 0;
+      taken.forEach(function (t) { var l = lotById(t[0]), ing = eng.ingredient(t[2]); l.reserved -= t[1]; l.qty -= t[1]; cost += ing.portion_cost_yen * t[1] / ing.portion_quantity; S.dayStats.used[t[2]] = (S.dayStats.used[t[2]] || 0) + t[1]; });
+      S.lots = S.lots.filter(function (l) { return l.qty > 0; });
+      return cost;
+    }
+    function lotById(id) { for (var k = 0; k < S.lots.length; k++) if (S.lots[k].id === id) return S.lots[k]; return null; }
+    function seedInitialStock() {
+      var need = {};
+      function addRecipe(rid, n) { getRecipe(rid).parts.forEach(function (p) { need[p.ingredient_id] = Math.max(need[p.ingredient_id] || 0, p.quantity * n); }); }
+      // classic 40, fries 40, cola 40 servings; other initial ingredients 10 servings each (shared items take the max)
+      master.ingredients.ingredients.forEach(function (ing) { if (!ing.unlock_id) need[ing.id] = ing.portion_quantity * 10; });
+      ["classic_v1", "fries_v1", "cola_v1"].forEach(function (rid) { addRecipe(rid, 40); });
+      Object.keys(need).sort().forEach(function (k) { addLot(k, need[k], S.day); });
+    }
+    seedInitialStock();
+
+    function placePurchase(id, portions, emergency) {
+      var ing = eng.ingredient(id);
+      if (ing.unlock_id) return { ok: false, reason: "locked" };
+      portions = Math.max(1, Math.floor(portions));
+      if (emergency && (S.phase === "PLANNING" || S.emergencyToday >= 2)) return { ok: false, reason: "emergency_limit" };
+      var cost = Math.round(ing.portion_cost_yen * portions * (emergency ? 1.25 : 1));
+      if (cost > S.cash) return { ok: false, reason: "cash" };
+      post("purchase", -cost, 0, id);
+      S.purchases.push({ ingredient_id: id, qty: portions * ing.portion_quantity, arrive_day: emergency ? S.day : S.day + 1, arrive_sec: emergency ? S.sec + 3600 : 0 });
+      if (emergency) S.emergencyToday++;
+      return { ok: true, cost: cost };
+    }
+    function recommendedOrder(id) {
+      var last = S.usage.slice(-3), ing = eng.ingredient(id);
+      var avg = last.length ? last.reduce(function (s, u) { return s + (u[id] || 0); }, 0) / last.length : (["classic_v1"].some(function () { return true; }) ? 0 : 0);
+      var incoming = S.purchases.reduce(function (s, p) { return p.ingredient_id === id ? s + p.qty : s; }, 0);
+      var units = Math.max(0, avg * 1.2 - available(id) - incoming);
+      return Math.ceil(units / ing.portion_quantity);
+    }
+
+    /* ---------- day cycle ---------- */
+    function startDay() {
+      if (S.phase !== "PLANNING") return false;
+      S.dayStats = { arrivals: 0, purchased: 0, completed: 0, noPurchase: 0, waitLeft: 0, cancelled: 0, stockout: 0, waitTotal: 0, satisfaction: [], segments: {}, products: {}, used: {}, heatJobs: 0 };
+      var weekend = (S.day % 7 === 6 || S.day % 7 === 0);
+      var wx = rngFloat(R.weather) < .2 ? .85 : 1; S.weather = wx < 1 ? "雨" : "晴れ";
+      var potential = Math.round(district.base_daily_demand * (weekend ? (WEEKEND[district.id] || 1) : 1) * wx);
+      var visitors = Math.round(potential * C.economy.initial_visit_rate);
+      // integer split over dayparts (largest remainder), then uniform arrival seconds per daypart
+      var w = district.daypart_weights, raw = w.map(function (x) { return visitors * x; }), cnt = raw.map(Math.floor);
+      var rest = visitors - cnt.reduce(function (a, b) { return a + b; }, 0);
+      raw.map(function (x, k) { return [x - Math.floor(x), k]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).slice(0, rest).forEach(function (p) { cnt[p[1]]++; });
+      S.schedule = [];
+      cnt.forEach(function (n, k) {
+        var a = DAYPART[k][0], b = Math.min(DAYPART[k][1], store0.last_order_sec);
+        for (var j = 0; j < n; j++) S.schedule.push(a + Math.floor(rngFloat(R.demand) * (b - a) / TICK) * TICK);
+      });
+      S.schedule.sort(function (x, y) { return x - y; });
+      S.dayStats.potential = potential; S.dayStats.visitors = visitors;
+      S.sec = store0.open_sec; S.phase = "OPEN"; S.emergencyToday = 0;
+      post("rent", -Math.round(site0.rent_yen_month / C.economy.rent_days), -Math.round(site0.rent_yen_month / C.economy.rent_days), "rent");
+      post("utilities", -C.economy.base_utilities_yen, -C.economy.base_utilities_yen, "base");
+      syncRngOut();
+      return true;
+    }
+
+    function pickSegment() {
+      var w = district.segment_weights, keys = Object.keys(w).sort(), r = rngFloat(R.customer) * keys.reduce(function (s, k) { return s + w[k]; }, 0);
+      for (var k = 0; k < keys.length; k++) { r -= w[keys[k]]; if (r <= 0) return keys[k]; }
+      return keys[keys.length - 1];
+    }
+    function arrive() {
+      var seg = pickSegment(), p = SEGMENTS[seg] || SEGMENTS.general, f = .8 + rngFloat(R.customer) * .4;
+      var c = { id: S.next.customer++, seg: seg, arrived: S.sec, waitLimit: Math.round(p[0] * f), afterLimit: Math.round(p[1] * f), dineIn: rngFloat(R.customer) < p[2], state: "queue", order: null };
+      S.customers.push(c); S.dayStats.arrivals++;
+      S.dayStats.segments[seg] = (S.dayStats.segments[seg] || 0) + 1;
+    }
+    function choose(c) {
+      var opts2 = S.menu.filter(function (m) { return m.active; }), cand = [], total = 0, soldOut = 0;
+      opts2.forEach(function (m) {
+        if (!canMake(m.id)) { soldOut++; return; }
+        var a = appealOf(m, c.seg), w = Math.pow(a / 100, 2); cand.push([m, w, a]); total += w;
+      });
+      var none = .15; total += none;
+      var r = rngFloat(R.choice) * total;
+      for (var k = 0; k < cand.length; k++) { r -= cand[k][1]; if (r <= 0) return { menu: cand[k][0], appeal: cand[k][2] }; }
+      return { menu: null, soldOut: soldOut > 0 && cand.length === 0 };
+    }
+
+    /* kitchen jobs for an order */
+    function staffSec(base, st) { return Math.max(TICK, Math.ceil(Math.ceil(base * (1.25 - .005 * st.skill)) / TICK) * TICK); }
+    function buildJobs(order) {
+      var jobs = [];
+      components(order.menuId).forEach(function (rid, ci) {
+        var r = getRecipe(rid), heat = [], productLevel = {};
+        r.parts.forEach(function (p) {
+          var e = METHOD_EQUIP[p.method_id]; if (!e) return;
+          if (PRODUCT_LEVEL[p.method_id]) { productLevel[p.method_id] = e; return; }
+          var ing = eng.ingredient(p.ingredient_id), units = Math.max(1, Math.ceil(p.quantity / ing.portion_quantity));
+          heat.push({ equip: e, units: units, dur: methods[p.method_id].duration_sec });
+        });
+        Object.keys(productLevel).forEach(function (mth) { heat.push({ equip: productLevel[mth], units: 1, dur: methods[mth].duration_sec }); });
+        heat.forEach(function (h) { jobs.push({ id: S.next.job++, order: order.id, comp: ci, kind: "heat", equip: h.equip, units: h.units, left: h.units, dur: h.dur, running: [], done: false }); });
+        var layers = r.category === "burger" ? r.parts.length : 0;
+        if (r.category !== "drink") jobs.push({ id: S.next.job++, order: order.id, comp: ci, kind: "assemble", base: 20 + 2 * layers, done: false, started: false });
+      });
+      jobs.push({ id: S.next.job++, order: order.id, comp: -1, kind: "package", base: 10, done: false, started: false });
+      return jobs;
+    }
+    function slotsInUse(equip) { return S.jobs.reduce(function (s, j) { return j.kind === "heat" && j.equip === equip ? s + j.running.reduce(function (a, r) { return a + r.units; }, 0) : s; }, 0); }
+    function slotCap(equip) { var e = C.equipment.filter(function (q) { return q.id === equip; })[0]; return (S.equipment[equip] || 0) * (e ? e.slots : 1); }
+    function stationBusy(kind) { return S.staff.some(function (s) { return s.task && s.task.station === kind && s.busyUntil > S.sec; }); }
+
+    function startCooking(order) {
+      if (order.status !== "reserved") return;
+      order.cost = consume(order.taken); order.taken = [];
+      order.status = "cooking";
+    }
+    function completeOrder(order) {
+      var c = customerById(order.customer), m = S.menu.filter(function (x) { return x.id === order.menuId; })[0];
+      var pack = components(order.menuId).reduce(function (s, rid) { return s + (getRecipe(rid).packaging_cost_yen || 0); }, 0);
+      post("sale", order.price - pack, order.price - order.cost - pack, order.id);
+      order.status = "completed"; order.doneSec = S.sec;
+      if (m) m.sold++;
+      S.dayStats.completed++; S.dayStats.products[order.menuId] = (S.dayStats.products[order.menuId] || 0) + 1;
+      var waited = S.sec - c.arrived; S.dayStats.waitTotal += waited;
+      var over = Math.max(0, waited - c.waitLimit) / 10, clean = S.cleanliness < 50 ? 10 : 0;
+      S.dayStats.satisfaction.push(Math.max(0, Math.min(100, order.appeal - over - clean)));
+      S.cleanliness = Math.max(0, S.cleanliness - .25);
+      c.state = "done";
+    }
+    function cancelOrder(order, reason) {
+      if (order.status === "completed" || order.status === "cancelled") return;
+      if (order.status === "reserved") release(order.taken);
+      if (order.status === "cooking") post("waste", 0, -order.cost, order.id);
+      order.status = "cancelled"; order.reason = reason;
+      S.jobs = S.jobs.filter(function (j) { return j.order !== order.id || (j.kind === "heat" && j.running.length); });
+      S.jobs.forEach(function (j) { if (j.order === order.id) j.discard = true; });
+      S.dayStats.cancelled++;
+      var c = customerById(order.customer); if (c) c.state = "left";
+    }
+    function customerById(id) { for (var k = 0; k < S.customers.length; k++) if (S.customers[k].id === id) return S.customers[k]; return null; }
+    function orderById(id) { for (var k = 0; k < S.orders.length; k++) if (S.orders[k].id === id) return S.orders[k]; return null; }
+
+    /* staff task selection — priority: unload → handoff → take order → load/assemble/package → clean */
+    function assign(st) {
+      // 1. unload finished heating
+      for (var k = 0; k < S.jobs.length; k++) {
+        var j = S.jobs[k]; if (j.kind !== "heat") continue;
+        for (var r = 0; r < j.running.length; r++) if (j.running[r].doneAt <= S.sec && !j.running[r].unloading) {
+          j.running[r].unloading = true; return { type: "unload", job: j.id, run: r, until: S.sec + staffSec(5, st) };
+        }
+      }
+      // 2. handoff
+      var ready = S.orders.filter(function (o) { return o.status === "ready"; })[0];
+      if (ready) { ready.status = "handing"; return { type: "handoff", order: ready.id, until: S.sec + staffSec(5, st) }; }
+      // 3. take order at the register
+      if (S.cleanliness >= 20 && !stationBusy("register")) {
+        var c = S.customers.filter(function (x) { return x.state === "queue"; })[0];
+        if (c) { c.state = "ordering"; return { type: "order", customer: c.id, station: "register", until: S.sec + staffSec(25, st) }; }
+      }
+      // 4. kitchen: oldest order first
+      var active = S.orders.filter(function (o) { return o.status === "reserved" || o.status === "cooking"; }).sort(function (a, b) { return a.id - b.id; });
+      for (var a = 0; a < active.length; a++) {
+        var oj = S.jobs.filter(function (x) { return x.order === active[a].id; });
+        for (var b = 0; b < oj.length; b++) {
+          var job = oj[b];
+          if (job.kind === "heat" && job.left > 0) {
+            var free = slotCap(job.equip) - slotsInUse(job.equip);
+            if (free > 0) { var u = Math.min(free, job.left); job.left -= u; return { type: "load", job: job.id, units: u, until: S.sec + staffSec(5, st) }; }
+          }
+        }
+        for (b = 0; b < oj.length; b++) {
+          job = oj[b];
+          var heatDone = oj.every(function (x) { return x.kind !== "heat" || x.comp !== job.comp || x.done; });
+          if (job.kind === "assemble" && !job.started && heatDone && !stationBusy("worktop")) { job.started = true; startCooking(active[a]); return { type: "assemble", job: job.id, station: "worktop", until: S.sec + staffSec(job.base, st) }; }
+          var allDone = oj.every(function (x) { return x.kind === "package" || x.done; });
+          if (job.kind === "package" && !job.started && allDone && !stationBusy("packaging")) { job.started = true; startCooking(active[a]); return { type: "package", job: job.id, station: "packaging", until: S.sec + staffSec(job.base, st) }; }
+        }
+      }
+      // 5. cleaning
+      if (S.cleanliness < 70 && !S.staff.some(function (x) { return x.task && x.task.type === "clean"; })) return { type: "clean", until: S.sec + staffSec(30, st) };
+      return null;
+    }
+    function finishTask(st) {
+      var t = st.task; st.task = null; if (!t) return;
+      if (t.type === "unload") {
+        var j = jobById(t.job); if (!j) return;
+        j.running.splice(t.run, 1);
+        if (j.left === 0 && !j.running.length) { j.done = true; if (j.discard) S.jobs = S.jobs.filter(function (x) { return x !== j; }); }
+      } else if (t.type === "load") {
+        j = jobById(t.job); if (!j) return;
+        var o = orderById(j.order); if (o) startCooking(o);
+        j.running.push({ units: t.units, doneAt: S.sec + j.dur, unloading: false });
+        S.dayStats.heatJobs++; post("utilities", -2, -2, "heat");
+      } else if (t.type === "order") {
+        var c = customerById(t.customer); if (!c || c.state !== "ordering") return;
+        var ch = choose(c);
+        if (!ch.menu) { c.state = "left"; if (ch.soldOut) S.dayStats.stockout++; else S.dayStats.noPurchase++; return; }
+        var taken = reserve(ch.menu.id);
+        if (!taken) { c.state = "left"; S.dayStats.stockout++; return; }
+        var order = { id: S.next.order++, customer: c.id, menuId: ch.menu.id, price: ch.menu.price, appeal: ch.appeal, status: "reserved", taken: taken, cost: 0, placed: S.sec };
+        S.orders.push(order); c.order = order.id; c.state = "waiting"; S.dayStats.purchased++;
+        buildJobs(order).forEach(function (x) { S.jobs.push(x); });
+      } else if (t.type === "assemble" || t.type === "package") {
+        j = jobById(t.job); if (!j) return; j.done = true;
+        if (t.type === "package") { o = orderById(j.order); S.jobs = S.jobs.filter(function (x) { return x.order !== j.order; }); if (o && o.status === "cooking") o.status = "ready"; }
+      } else if (t.type === "handoff") {
+        o = orderById(t.order); if (o && o.status === "handing") completeOrder(o);
+      } else if (t.type === "clean") S.cleanliness = Math.min(100, S.cleanliness + 15);
+    }
+    function jobById(id) { for (var k = 0; k < S.jobs.length; k++) if (S.jobs[k].id === id) return S.jobs[k]; return null; }
+
+    function step() {
+      if (S.phase === "PLANNING" || S.phase === "REPORT") return false;
+      S.tick++; S.sec += TICK;
+      // 1. scheduled events: emergency deliveries
+      S.purchases = S.purchases.filter(function (p) { if (p.arrive_day === S.day && p.arrive_sec && p.arrive_sec <= S.sec) { addLot(p.ingredient_id, p.qty, S.day); return false; } return true; });
+      // 2. arrivals (no new arrivals after last order)
+      while (S.schedule.length && S.schedule[0] <= S.sec && S.sec <= store0.last_order_sec) { S.schedule.shift(); arrive(); }
+      if (S.sec > store0.last_order_sec) { S.schedule = []; if (S.phase === "OPEN") S.phase = "LAST_ORDER"; }
+      // 3. patience: wait-in-line and after-order limits (deadline first)
+      S.customers.forEach(function (c) {
+        if (c.state === "queue" && S.sec - c.arrived > c.waitLimit) { c.state = "left"; S.dayStats.waitLeft++; }
+        if (c.state === "waiting") { var o = orderById(c.order); if (o && S.sec - o.placed > c.afterLimit && o.status !== "handing") { cancelOrder(o, "wait"); S.dayStats.waitLeft++; } }
+      });
+      // 4. staff: finish then pick new work (stable id order)
+      S.staff.forEach(function (st) { if (st.task && st.busyUntil <= S.sec) finishTask(st); });
+      S.staff.forEach(function (st) { if (!st.task) { var t = assign(st); if (t) { st.task = t; st.busyUntil = t.until; } } });
+      // 5. close
+      if (S.sec >= store0.close_sec && S.phase === "LAST_ORDER") S.phase = "CLOSING";
+      var busy = S.orders.some(function (o) { return ["reserved", "cooking", "ready", "handing"].indexOf(o.status) >= 0; }) || S.customers.some(function (c) { return c.state === "queue" || c.state === "ordering"; });
+      if (S.phase === "CLOSING" && (S.sec >= store0.hard_close_sec || !busy)) closeDay();
+      syncRngOut();
+      return true;
+    }
+    function closeDay() {
+      S.orders.forEach(function (o) { if (["reserved", "cooking", "ready", "handing"].indexOf(o.status) >= 0) cancelOrder(o, "closing"); });
+      S.customers.forEach(function (c) { if (c.state === "queue" || c.state === "ordering") c.state = "left"; });
+      var hours = (store0.close_sec - store0.open_sec) / 3600;
+      S.staff.forEach(function (st) { post("wages", -st.wage * hours, -st.wage * hours, st.id); });
+      // leftover heating/staff state is cleared at close
+      S.jobs = []; S.staff.forEach(function (st) { st.task = null; st.busyUntil = 0; });
+      makeReport();
+      S.usage.push(S.dayStats.used); if (S.usage.length > 7) S.usage.shift();
+      S.customers = []; S.orders = [];
+      S.phase = "REPORT";
+    }
+    function makeReport() {
+      if (S.reports.some(function (r) { return r.day === S.day; })) return; // once per day
+      var ev = S.ledger.filter(function (e) { return e.day === S.day; });
+      function sum(type, f) { return ev.filter(function (e) { return e.type === type; }).reduce(function (s, e) { return s + e[f]; }, 0) + 0; }
+      var sales = ev.filter(function (e) { return e.type === "sale"; }), revenue = 0, cogs = 0;
+      sales.forEach(function (e) { var o = S.orders.filter(function (x) { return x.id === e.ref; })[0]; revenue += o.price; cogs += o.price - e.profit; });
+      var st = S.dayStats, sat = st.satisfaction.length ? st.satisfaction.reduce(function (a, b) { return a + b; }, 0) / st.satisfaction.length : null;
+      if (sat != null) S.reputation = .9 * S.reputation + .1 * sat;
+      var rep = {
+        day: S.day, weather: S.weather, potential: st.potential, visitors: st.arrivals, purchased: st.purchased, completed: st.completed,
+        noPurchase: st.noPurchase, waitLeft: st.waitLeft, stockout: st.stockout, cancelled: st.cancelled,
+        avgWait: st.completed ? Math.round(st.waitTotal / st.completed) : 0, satisfaction: sat, reputation: S.reputation,
+        revenue: revenue, cogs: Math.round(cogs), waste: -(sum("waste", "profit") + sum("expired", "profit")) || 0, rent: -sum("rent", "profit"), wages: -sum("wages", "profit"),
+        utilities: -sum("utilities", "profit"), ads: 0, purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash"),
+        cashDelta: ev.reduce(function (s, e) { return s + e.cash; }, 0), cashEnd: S.cash, products: st.products, segments: st.segments, heatJobs: st.heatJobs
+      };
+      rep.profit = ev.reduce(function (s, e) { return s + e.profit; }, 0);
+      rep.reasons = reasons(rep);
+      S.reports.push(rep);
+    }
+    function reasons(r) {
+      var out = [];
+      if (r.stockout > r.visitors * .05) out.push("欠品が多い → 仕入れを増やす");
+      if (r.waitLeft > r.visitors * .05) out.push("待ち時間で離脱 → 人員・設備を見直す");
+      if (r.noPurchase > r.visitors * .2) out.push("購入しない客が多い → 価格・品揃えを見直す");
+      if (r.completed && (r.revenue - r.cogs) / r.completed < 300) out.push("1件あたりの粗利が小さい → セット販売・原価を見直す");
+      if (!out.length) out.push(r.profit >= 0 ? "黒字でした。この調子で続けましょう" : "原因は特定できません（不明）");
+      return out.slice(0, 3);
+    }
+    function nextDay() {
+      if (S.phase !== "REPORT") return false;
+      S.day++; S.sec = store0.open_sec - 3600; S.phase = "PLANNING";
+      // morning: expire, then receive deliveries
+      var expired = S.lots.filter(function (l) { return l.expiry_day <= S.day; });
+      expired.forEach(function (l) { var ing = eng.ingredient(l.ingredient_id); post("expired", 0, -ing.portion_cost_yen * l.qty / ing.portion_quantity, l.ingredient_id); });
+      S.lots = S.lots.filter(function (l) { return l.expiry_day > S.day; });
+      S.purchases = S.purchases.filter(function (p) { if (p.arrive_day <= S.day && !p.arrive_sec) { addLot(p.ingredient_id, p.qty, S.day); return false; } return true; });
+      return true;
+    }
+    function runDay(maxTicks) { if (S.phase === "PLANNING") startDay(); var n = 0; while (S.phase !== "REPORT" && n < (maxTicks || 1e6)) { step(); n++; } return S.reports[S.reports.length - 1]; }
+    function setStaffCount(n) {
+      if (S.phase !== "PLANNING") return false;
+      n = Math.max(1, Math.min(4, n | 0));
+      while (S.staff.length < n) S.staff.push(newStaff(S.staff.length));
+      S.staff.length = n; return true;
+    }
+    function buyEquipment(id) {
+      var e = C.equipment.filter(function (q) { return q.id === id; })[0];
+      if (!e || e.price_yen > S.cash) return false;
+      post("equipment", -e.price_yen, 0, id); S.equipment[id] = (S.equipment[id] || 0) + 1; return true;
+    }
+
+    /* ---------- persistence ---------- */
+    function save(slot) {
+      syncRngOut();
+      var payload = JSON.parse(JSON.stringify(S));
+      return { schema_version: 1, master_version: master.ingredients.master_version, game_build: "prototype", slot_id: slot || "manual", save_sequence: S.tick, saved_at: opts.now ? opts.now() : 0, checksum: sha256(canonical(payload)), payload: payload };
+    }
+    function load(doc) {
+      if (!doc || doc.schema_version !== 1) throw new Error("unsupported schema_version");
+      if (doc.schema_version > 1) throw new Error("newer save");
+      if (doc.master_version !== master.ingredients.master_version) throw new Error("master_version mismatch");
+      if (sha256(canonical(doc.payload)) !== doc.checksum) throw new Error("checksum mismatch");
+      var p = JSON.parse(JSON.stringify(doc.payload));
+      Object.keys(S).forEach(function (k) { delete S[k]; });
+      Object.keys(p).forEach(function (k) { S[k] = p[k]; });
+      evalCache = {}; syncRngIn();
+      return true;
+    }
+
+    return {
+      state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
+      placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
+      addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
+      setStaffCount: setStaffCount, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK
+    };
+  }
+
+  return { createSim: createSim, pcgNew: pcgNew, pcgNext: pcgNext, sha256: sha256, canonical: canonical };
+});

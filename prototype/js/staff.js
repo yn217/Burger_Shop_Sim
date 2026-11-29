@@ -30,7 +30,7 @@
     h += tx(468, 88, 430, 32, "スタッフの採用・育成・配置・シフトを管理します。", "w", "font-size:19px;font-weight:700");
     ["スタッフ一覧", "シフト設定", "育成・研修", "採用"].forEach(function (t, i) { h += '<button class="tx abs" ' + bx([95, 346, 566, 782][i], 166, [140, 116, 110, 56][i], 36, "font-size:22px;font-weight:900;" + (i ? "color:#fff1d4" : "")) + ' data-stab="' + i + '">' + t + "</button>"; });
     h += '<select class="abs inv-sel" ' + bx(28, 234, 202, 34, "border-radius:17px;font-size:17px") + ' aria-label="絞り込み"><option>すべてのスタッフ</option><option>調理</option><option>接客</option><option>レジ</option></select>';
-    h += tx(270, 234, 126, 34, '在籍 <b style="font-size:21px;margin:0 4px">8</b> / 12人', "", "font-size:18px");
+    h += tx(270, 234, 126, 34, '在籍 <b id="st-count" style="font-size:21px;margin:0 4px">2</b> / 4人', "", "font-size:18px");
     h += '<div id="st-list"></div><div id="st-profile"></div>';
     // shift panel
     h += tx(986, 184, 310, 40, 'シフト設定 <small style="font-size:21px;margin-left:6px">(加古川駅前店)</small>', "w", "font-size:29px;font-weight:900");
@@ -69,13 +69,19 @@
     });
   }
   function act(k) {
-    if (k === "hire") App.modal("スタッフを採用", "応募者 3名（時給 ¥1,100〜¥1,300）\n採用すると人件費が増えます。採用には確認が必要です（試作）。");
+    var sim = App.game.sim;
+    if (k === "hire") {
+      var n = sim.state.staff.length;
+      if (sim.state.phase !== "PLANNING") return App.toast("スタッフ数は営業開始前（計画中）に変更できます");
+      return App.modal("スタッフ数（M2：1〜4人）", "現在 " + n + "人・人件費 " + fmtYen(n * 1100 * 12) + "/日\n1人：固定費は半減しますが、混雑時に待ち時間が増えます。", [["1人減らす", function () { sim.setStaffCount(n - 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }, "btn-cream"], ["1人増やす", function () { App.confirm("採用の確認", "時給 ¥1,100 × 12時間 = ¥13,200/日 の人件費が増えます。", "採用する", function () { sim.setStaffCount(n + 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }); }, "btn-red"]]);
+    }
     else if (k === "train") App.modal("育成・研修", "選択中：" + ST.staff[ST.sel].name + "\n調理研修（3日・¥15,000）でスキル経験値を得ます（試作）。");
     else if (k === "auto") { ST.shift.forEach(function (row, r) { row.forEach(function (v, c) { row[c] = (r + c) % 4 === 3 ? "休" : "早中遅"[(r + c) % 3]; }); }); renderGrid(); App.toast("人員配置を自動調整しました"); }
     else if (k === "save") App.confirm("シフトを確定", "4月8日〜14日のシフトを確定します。\n人件費見込：" + App.$("#st-cost").textContent, "確定する", function () { App.toast("今週のシフトを確定しました"); });
   }
   function renderList() {
-    var h = "";
+    var h = "", hired = App.game ? App.game.sim.state.staff.length : 2;
+    if (App.$("#st-count")) App.$("#st-count").textContent = hired;
     ST.staff.forEach(function (s, i) {
       var r = ROWS[i], y = r[0], hh = r[1] - r[0];
       if (i === ST.sel) h += '<div class="abs st-selrow" ' + box(24, y, 374, hh) + "></div>";
@@ -84,6 +90,7 @@
       h += tx(240, y + hh / 2 - 13, 50, 26, "Lv." + s.lv, "", "font-size:19px");
       h += '<span class="abs st-face" ' + box(290, y + hh / 2 - 14, 28, 28) + ">" + (s.mood ? "☺" : "😐") + "</span>";
       h += bar(324, y + hh / 2 - 6, 64, 13, s.motivation, "y");
+      if (i >= hired) h += '<div class="abs st-cand" ' + box(24, y, 374, hh) + '><span>採用候補</span></div>';
       h += '<button class="abs st-hit" ' + box(24, y, 374, hh) + ' data-st="' + i + '" aria-label="' + esc(s.name) + '"></button>';
     });
     App.$("#st-list").innerHTML = h;

@@ -409,6 +409,39 @@
    "status": "placeholder"
   },
   {
+   "file": "db_burger.png",
+   "source": "assets/mockups/06_store_dashboard.png",
+   "box": [
+    18,
+    222,
+    100,
+    288
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "db_fries.png",
+   "source": "assets/mockups/06_store_dashboard.png",
+   "box": [
+    22,
+    566,
+    98,
+    630
+   ],
+   "status": "placeholder"
+  },
+  {
+   "file": "db_set.png",
+   "source": "assets/mockups/06_store_dashboard.png",
+   "box": [
+    16,
+    650,
+    100,
+    728
+   ],
+   "status": "placeholder"
+  },
+  {
    "file": "cut_logo_title.png",
    "source": "assets/mockups/00_title.png",
    "box": [

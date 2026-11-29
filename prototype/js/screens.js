@@ -30,8 +30,8 @@
     $("#view-title").addEventListener("click", function (e) {
       var b = e.target.closest("[data-title]"); if (!b) return;
       var k = b.dataset.title;
-      if (k === "new") App.modal("新規ゲーム", "店名：バーガーショップ加古川\n難易度：ふつう　チュートリアル：あり\n\n加古川市西部の空き店舗から開業します。", [["戻る", null, "btn-cream"], ["はじめる", function () { App.show("dashboard"); }, "btn-red"]]);
-      else if (k === "continue") App.show("dashboard");
+      if (k === "new") App.modal("新規ゲーム", "店名：バーガーショップ加古川\n難易度：ふつう　チュートリアル：あり\n\n加古川西・米田方面の空き店舗から開業します（資金 ¥3,000,000・スタッフ2人）。", [["戻る", null, "btn-cream"], ["はじめる", function () { var go = function () { App.game.newGame(); App.show("dashboard"); }; if (App.game.hasSave()) App.confirm("新規ゲーム", "新しく始めても、保存枠のデータはそのまま残ります（保存時に上書き確認）。", "はじめる", go); else go(); }, "btn-red"]]);
+      else if (k === "continue") App.game.continueGame();
       else if (k === "settings") App.settings();
       else App.modal("ゲーム終了", "試作画面のため、ウィンドウは閉じません。");
     });

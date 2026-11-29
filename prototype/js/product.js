@@ -112,7 +112,18 @@
   function act(k) {
     var cur = current();
     if (k === "taste") { App.tasting(cur.items[P.tpl === 0 ? P.sub : 0], cur.name.replace("\n", ""), "product"); }
-    else if (k === "register") App.confirm("メニューに登録", cur.name.replace("\n", "") + "\n販売価格：" + fmtYen(cur.price || P.price) + "　原価：" + fmtYen(cur.cost) + "\n必要設備：" + (P.tpl === 0 ? "フライヤー・ブレンダー" : "設置済み"), "登録する", function () { App.toast("メニューに登録しました"); });
+    else if (k === "register") {
+      var sim = App.game.sim, recs = [];
+      if (P.tpl === 0) {
+        var n = Object.keys(sim.state.extraRecipes).length + 1;
+        var fr = friesRecipe(); recs.push(Object.assign({ id: "custom_" + n + "_v1", recipe_id: "custom_" + n, version: 1, name_ja: "スパイシーウェッジポテト", template_id: "side_fries", price_yen: 300 }, fr));
+        var sh = shakeRecipe(); recs.push(Object.assign({ id: "custom_" + (n + 1) + "_v1", recipe_id: "custom_" + (n + 1), version: 1, name_ja: "ストロベリーシェイク", template_id: "drink_shake", price_yen: 380 }, sh));
+      } else { var base = RECIPES[TEMPLATES.side[P.tpl][1]]; recs.push(base); }
+      App.confirm("メニューに登録", recs.map(function (r) { return r.name_ja + "　" + fmtYen(r.price_yen) + "　原価 " + fmtYen(eng.cost(r)); }).join("\n"), "登録する", function () {
+        var msg = recs.map(function (r) { var res = RECIPES[r.id] ? sim.addToMenu(r.id) : sim.registerRecipe(r); return r.name_ja + "：" + (res.ok ? "登録しました" : res.reason === "equipment" ? "設備不足（" + res.missing.map(function (e) { return App.JA_EQ[e] || e; }).join("・") + "）" : "登録できません"); });
+        App.game.notify(); App.modal("メニュー登録の結果", msg.join("\n"));
+      });
+    }
     else if (k === "set") App.modal("セットを作成", "バーガー1個＋サイド0〜2個＋ドリンク0〜1個で組み合わせます。\n例：ハンバーガーセット ¥700（単品合計 ¥830、原価 ¥202）");
     else if (k === "preview") App.modal("プレビュー", "完成イメージ：" + cur.name.replace("\n", "") + "\n" + cur.items.map(function (r) { return "重量 " + Math.round(r.mass_g) + "g　評価 " + r.display_score + "点 " + r.rank; }).join("\n"));
     else if (k === "menu") App.settings();

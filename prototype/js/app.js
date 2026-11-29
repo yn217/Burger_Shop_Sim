@@ -110,7 +110,7 @@
     if (!t) return;
     if (t.dataset.go) { show(t.dataset.go); return; }
     var target = NAV_TARGET[t.dataset.nav];
-    if (target === "@settings") settings(); else if (target) show(target);
+    if (target === "@settings") App.settings(); else if (target) show(target);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$("#modal").classList.contains("hidden")) { closeModal(); e.preventDefault(); return; }
