@@ -8,6 +8,7 @@ const master = {
   recipes: read("recipes_and_methods.json"),
   scoring: read("scoring_reference.json"),
   city: read("city_and_operations.json"),
+  events: read("events.json"),
 };
 // Ingredient art delivered by Codex (assets/asset_manifest*.json): id -> path relative to prototype/
 master.art = {};

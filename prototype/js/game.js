@@ -17,7 +17,10 @@
   G.notify = notify;
 
   G.clock = function () { var s = G.sim.state.sec; return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0"); };
-  G.dateLabel = function () { var d = G.sim.state.day; var date = new Date(2026, 3, 11 + d); return "1年目 " + (date.getMonth() + 1) + "月" + date.getDate() + "日（" + "日月火水木金土"[date.getDay()] + "）"; };
+  // spec calendar (progression_and_events.md §3): 120-day year = 12 months x 10 days from April, day 1 = Monday
+  G.cal = function (day) { return G.sim.calendar(day == null ? G.sim.state.day : day); };
+  G.dateLabel = function (day) { var c = G.cal(day); return c.year + "年目 " + c.month + "月" + c.dom + "日（" + c.weekdayJa + "）"; };
+  G.shortDate = function (day) { var c = G.cal(day); return c.month + "月" + c.dom + "日（" + c.weekdayJa + "）"; };
   G.storeName = function () { return G.sim.district.name_ja.replace(/・.*/, "") + "店"; };
   G.phaseLabel = function () {
     var s = G.sim.state;
@@ -26,27 +29,30 @@
   G.isRunning = function () { var p = G.sim.state.phase; return p === "OPEN" || p === "LAST_ORDER" || p === "CLOSING"; };
   G.startDay = function () {
     if (!G.sim.startDay()) return false;
-    App.toast("営業を開始しました（10:00 開店）"); notify(); return true;
+    App.toast("営業を開始しました（10:00 開店）"); notify(); eventNotices(); return true;
   };
   G.finishDay = function () {   // fast-forward to the end of the day
     if (G.sim.state.phase === "PLANNING") G.sim.startDay();
     var n = 0; while (G.sim.state.phase !== "REPORT" && n++ < 20000) G.sim.step();
     onDayEnd();
   };
-  G.nextDay = function () { if (G.sim.nextDay()) { notify(); App.toast(G.dateLabel() + "の計画を始めます"); } };
+  G.nextDay = function () { if (G.sim.nextDay()) { notify(); App.toast(G.dateLabel() + "の計画を始めます"); eventNotices(); } };
+  // event notices (fair start / end, incidents) are shown after the day changes; skipping them never changes effects
+  function eventNotices() { setTimeout(function () { if (App.eventNotices) App.eventNotices(false); }, 350); }
   function onDayEnd() { autosave(); notify(); App.show("report"); App.toast("本日の営業が終了しました"); }
 
   /* real-time loop; modals stop game time (UI spec §2) */
   var last = performance.now(), carry = 0;
   setInterval(function () {
     var now = performance.now(), dt = (now - last) / 1000; last = now;
-    if (!G.sim || !G.isRunning() || !G.speed || !App.$("#modal").classList.contains("hidden")) { carry = 0; return; }
+    if (!G.sim || !G.isRunning() || !G.speed || G.paused || !App.$("#modal").classList.contains("hidden")) { carry = 0; return; }
     carry += dt * 48 * G.speed;
     var n = Math.floor(carry); carry -= n;
     for (var k = 0; k < n; k++) { G.sim.step(); if (G.sim.state.phase === "REPORT") { onDayEnd(); return; } }
     if (n) notify();
   }, 200);
   G.setSpeed = function (s) { G.speed = s; notify(); };
+  G.pause = function (on) { G.paused = !!on; };
 
   /* ---------- save / load (data_and_persistence_contract.md §3) ---------- */
   var KEY = "bss-save-";

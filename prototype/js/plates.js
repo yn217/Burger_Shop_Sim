@@ -23,8 +23,8 @@
     var G = App.game; if (!G || !G.sim) return false;
     var S = G.sim.state, rep = S.reports[S.reports.length - 1]; if (!rep) return false;
     var prev = S.reports[S.reports.length - 2];
-    var date = new Date(2026, 3, 11 + rep.day);
-    R.store = G.storeName(); R.day = rep.day; R.date = "1年目 " + (date.getMonth() + 1) + "月" + date.getDate() + "日・" + "日月火水木金土"[date.getDay()];
+    var cal = G.cal(rep.day);
+    R.store = G.storeName(); R.day = rep.day; R.date = cal.year + "年目 " + cal.month + "月" + cal.dom + "日・" + cal.weekdayJa;
     R.weather = rep.weather; R.visitors = rep.visitors; R.sales = rep.revenue;
     R.costs = [["食材費（原価）", rep.cogs], ["人件費", rep.wages], ["賃料", rep.rent], ["光熱費", rep.utilities], ["その他経費（廃棄）", rep.waste]];
     R.profitOverride = rep.profit;

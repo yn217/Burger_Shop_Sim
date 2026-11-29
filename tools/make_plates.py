@@ -211,6 +211,56 @@ PLATES["title"] = ("00_title", 0, [
     ("ring", (26, 892, 850, 930)), ("ring", (1226, 890, 1640, 932)),
 ])
 
+# EVT01 イベント年間カレンダー (11): frame, header labels, left menu, ribbons, mascot and buttons stay;
+# values, calendar cells, the featured fair (art + menu) and upcoming cards are drawn from data/events.json.
+PLATES["events"] = ("events/11_event_festival_calendar", 0, [
+    ("flat", (296, 16, 680, 80), (112, 68, 40)),
+    ("flat", (704, 38, 910, 78), (86, 55, 35)), ("flat", (984, 34, 1136, 74), (90, 59, 38)), ("flat", (1212, 34, 1384, 80), (100, 62, 34)), ("ring", (1482, 8, 1518, 40)),
+    ("ring", (856, 246, 890, 262)), ("flat", (236, 380, 516, 421), (251, 244, 236)),
+    ("flat", (250, 262, 1648, 370), (247, 240, 232)),
+    ("flat", (240, 421, 1246, 836), (251, 244, 236)), ("flat", (512, 392, 1244, 421), (251, 244, 236)),
+    ("flat", (1272, 438, 1648, 552), (254, 253, 250)), ("flat", (1272, 568, 1648, 682), (254, 253, 250)), ("flat", (1272, 698, 1648, 812), (254, 253, 250)),
+])
+
+# EVT03 イベント結果レポート (13): character, frame, ribbons, labels and buttons stay; fair name/art, values,
+# chart, ranking and the TOP3 cards are drawn from the finished fair (sim.state.events.history).
+PLATES["event_result"] = ("events/13_event_result_report", 0, [
+    ("flat", (334, 12, 538, 56), (250, 238, 240)), ("flat", (550, 14, 784, 53), (252, 246, 239)),
+    ("flat", (960, 16, 1144, 52), (61, 54, 50)), ("flat", (1300, 16, 1440, 52), (61, 54, 50)), ("flat", (1580, 16, 1658, 52), (61, 54, 50)),
+    ("ring", (284, 196, 512, 232)), ("flat", (366, 187, 978, 296), (252, 236, 228)), ("ring", (808, 158, 866, 188)),
+    ("flat", (1082, 198, 1430, 228), (253, 247, 240)), ("flat", (996, 232, 1458, 292), (253, 247, 240)),
+    ("flat", (466, 350, 814, 412), (253, 243, 236)), ("flat", (598, 426, 862, 566), (253, 243, 236)),
+    ("flat", (884, 372, 1242, 572), (250, 244, 236)), ("flat", (1136, 338, 1246, 372), (250, 244, 236)),
+    ("flat", (1284, 364, 1650, 512), (255, 251, 244)), ("ring", (1330, 528, 1616, 570)),
+    ("flat", (329, 630, 773, 813), (252, 246, 236)), ("flat", (789, 630, 1177, 813), (252, 246, 236)), ("flat", (1194, 630, 1596, 813), (252, 246, 236)),
+    ("flat", (24, 668, 296, 834), (255, 255, 255)), ("flat", (62, 646, 248, 668), (255, 255, 255)),
+])
+
+# EVT02 イベント発生告知 (12): only the modal panel (+ banner) is used, over the dimmed current screen.
+# The character, frame, banner, labels and buttons stay; fair title, hero art, values and missions are drawn in HTML.
+def build_announce():
+    from PIL import ImageDraw
+    im = Image.open(os.path.join(ROOT, "assets", "mockups", "events", "12_event_announcement_modal.png")).convert("RGB")
+    def feather_blur(b, r, f=28):
+        from PIL import ImageDraw as D
+        soft = im.filter(ImageFilter.GaussianBlur(r))
+        m = Image.new("L", im.size, 0); D.Draw(m).rounded_rectangle(b, 40, fill=255)
+        im.paste(soft, (0, 0), m.filter(ImageFilter.GaussianBlur(f)))
+    feather_blur((405, 132, 968, 326), 18); feather_blur((468, 300, 1110, 598), 20)
+    for b, c in (((84, 282, 244, 454), (255, 255, 255)), ((1166, 192, 1526, 236), (253, 248, 240)), ((1206, 318, 1338, 370), (253, 245, 217)),
+                 ((1424, 320, 1548, 364), (250, 245, 222)), ((1128, 424, 1572, 556), (253, 252, 245)),
+                 ((546, 602, 842, 646), (248, 247, 246)), ((546, 654, 842, 698), (248, 247, 246)), ((546, 706, 842, 758), (250, 250, 247)),
+                 ((916, 600, 1184, 760), (253, 252, 249)), ((1222, 634, 1550, 742), (251, 238, 222))):
+        flat_fill(im, b, c)
+    x0, y0, x1, y1 = 70, 48, 1606, 892
+    out = im.crop((x0, y0, x1, y1)).convert("RGBA")
+    mask = Image.new("L", out.size, 0); d = ImageDraw.Draw(mask)
+    d.rounded_rectangle((78 - x0, 92 - y0, 1598 - x0, 886 - y0), 24, fill=255)
+    d.rounded_rectangle((468 - x0, 52 - y0, 1198 - x0, 134 - y0), 36, fill=255)
+    out.putalpha(mask)
+    out.save(os.path.join(OUT, "plate_event_announce.png"), optimize=True)
+    print("plate event_announce")
+
 def build(view):
     src, top, ops = PLATES[view]
     im = Image.open(os.path.join(ROOT, "assets", "mockups", src + ".png")).convert("RGB")
@@ -220,9 +270,9 @@ def build(view):
         elif op[0] == "blur": blur_box(im, op[1], op[2] if len(op) > 2 else 9)
         elif op[0] == "patch": patch(im, op[1], op[2], op[3])
         elif op[0] == "flat": flat_fill(im, op[1], op[2] if len(op) > 2 else None)
-    im.crop((0, top, 1672, 941)).save(os.path.join(OUT, "plate_" + view + ".jpg"), quality=88)
+    im.crop((0, top, im.size[0], im.size[1])).save(os.path.join(OUT, "plate_" + view + ".jpg"), quality=88)
     print("plate", view)
 
 if __name__ == "__main__":
-    for v in (sys.argv[1:] or list(PLATES)):
-        build(v)
+    for v in (sys.argv[1:] or list(PLATES) + ["event_announce"]):
+        build_announce() if v == "event_announce" else build(v)

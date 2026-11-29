@@ -1,0 +1,208 @@
+/* ---------- UI18 イベント (assets/mockups/events/) ---------- */
+#view-events .bg, #view-event-result .bg { position: absolute; inset: 0; background: 0 0 / 1672px 941px no-repeat; }
+.hit { background: transparent; border: 0; cursor: pointer; border-radius: 18px; }
+.hit:hover { background: rgba(255, 255, 255, .12); }
+.hit.off { background: rgba(70, 50, 40, .38); cursor: not-allowed; }
+
+/* header values (EVT01) */
+.evh-date { background: #fff; border-radius: 10px; color: #3b2414; box-shadow: inset 0 0 0 2px #e8d6b8; }
+.evh-date small { position: absolute; left: 10px; top: 2px; font-size: 18px; font-weight: 900; }
+.evh-date b { position: absolute; left: 10px; top: 20px; font-size: 29px; font-weight: 900; letter-spacing: -1px; white-space: nowrap; }
+.evh-date em { font-style: normal; font-size: 20px; color: #c0281e; }
+.evh-season { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.evh-season i { font-style: normal; font-size: 32px; }
+.evh-season b { font-size: 36px; font-weight: 900; color: #fff3df; text-shadow: 0 2px 0 #5a2a10; }
+.evh-weather { background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; color: #3b2414; box-shadow: inset 0 0 0 2px #e8d6b8; }
+.evh-weather i { font-style: normal; font-size: 30px; }
+.evh-weather b { font-size: 24px; font-weight: 900; }
+.evh-rank { display: flex; align-items: center; gap: 10px; padding-left: 6px; }
+.evh-rank b { font-size: 36px; font-weight: 900; color: #f6b6e4; text-shadow: 0 2px 0 #6a1d55, 0 0 2px #fff; font-family: "Arial Black", var(--font); }
+.evh-rank span { font-size: 28px; color: #ffcf3a; letter-spacing: 1px; text-shadow: 0 1px 0 #6a3a10; }
+.evh-rank s { text-decoration: none; color: #b8aca0; }
+.evh-num { color: #fff; font-size: 27px; font-weight: 900; text-align: right; line-height: 38px; padding-right: 6px; }
+.evh-sales { color: #fff; text-align: right; padding-right: 6px; }
+.evh-sales b { display: block; font-size: 25px; font-weight: 900; line-height: 28px; }
+.evh-sales small { font-size: 15px; font-weight: 700; }
+.evh-badge { background: #e8322a; color: #fff; border-radius: 50%; font-size: 20px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.ev-yearpill { font-size: 15px; font-weight: 900; color: #3b2414; background: #fbf4e8; border-radius: 11px; text-align: center; line-height: 22px; }
+
+/* calendar row */
+.ev-cal .mh { position: absolute; top: 4px; height: 27px; background: linear-gradient(180deg, #e9dcc6, #d9c6a6); color: #4a2a14; font-size: 19px; font-weight: 900; text-align: center; line-height: 27px; border-radius: 6px 6px 0 0; }
+.ev-cal .mh.cur { background: linear-gradient(180deg, #f9b3a6, #ee8c7b); color: #fff; text-shadow: 0 1px 0 #9a3020; }
+.ev-cal .marker { position: absolute; top: -14px; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 16px solid #f39a2e; filter: drop-shadow(0 1px 0 #a35a10); }
+.ev-cal .cell { position: absolute; top: 33px; height: 72px; border-radius: 8px; border: 0; box-shadow: inset 0 0 0 1.5px rgba(160, 110, 80, .35); display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 900; font-size: 16px; line-height: 1.08; text-align: center; cursor: pointer; padding: 2px 3px 8px; letter-spacing: -.5px; }
+.ev-cal .cell .ic { font-size: 22px; flex: none; }
+.ev-cal .cell .nm.l3 { font-size: 14px; }
+.ev-cal .cell.empty { background: #f4ece0; color: #6a5040; font-size: 22px; cursor: default; box-shadow: none; }
+.ev-cal .cell.feat { box-shadow: 0 0 0 3px #e9709a, inset 0 0 0 1.5px rgba(160, 110, 80, .35); }
+.ev-cal .cell .tag { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; line-height: 15px; background: rgba(70, 40, 30, .8); color: #fff; padding: 0 6px; border-radius: 6px; letter-spacing: 0; }
+.ev-cal .cell.st-done, .ev-cal .cell.st-missed, .ev-cal .cell.st-cancelled { filter: saturate(.35) brightness(.97); }
+.ev-cal .cell.st-pending_master { opacity: .78; }
+.ev-cal .cell.st-active .tag { background: #d6304d; }
+
+/* featured fair */
+.ev-ribbon { background: linear-gradient(180deg, #c5455c, #9a2238); color: #fff; font-size: 23px; font-weight: 900; line-height: 40px; padding-left: 30px; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 3% 50%); text-shadow: 0 1px 0 #5a0a18; }
+.ev-feat { color: #3b2414; overflow: hidden; border-radius: 0 0 14px 14px; }
+.ev-feat .none { position: absolute; left: 0; right: 0; top: 180px; text-align: center; font-size: 26px; font-weight: 900; color: #7a5a44; }
+.ev-feat .band { position: absolute; left: 0; top: -40px; width: 1006px; height: 175px; background: linear-gradient(180deg, var(--band), rgba(255, 255, 255, 0)); }
+.ev-feat .kv { position: absolute; left: 640px; top: -30px; width: 360px; height: 160px; }
+.ev-feat .kv .ev-art { width: 100%; height: 100%; }
+.ev-feat .title { position: absolute; left: 70px; top: 0; display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
+.ev-feat .title .ic { font-size: 64px; align-self: center; }
+.ev-feat .title b { font-size: 54px; font-weight: 900; letter-spacing: -1px; text-shadow: 0 3px 0 #fff, 0 0 6px #fff; }
+.ev-feat .title small { font-size: 22px; font-weight: 900; }
+.ev-feat .lead { position: absolute; left: 26px; top: 82px; width: 760px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.ev-feat .info { position: absolute; left: 10px; top: 130px; width: 314px; height: 280px; background: #fffaf3; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #ead8c0; }
+.ev-feat .info .row { position: relative; padding: 10px 12px; border-bottom: 1.5px solid #efe2d0; min-height: 60px; }
+.ev-feat .info .lab { display: inline-block; background: #f7e7d2; border-radius: 8px; font-size: 15px; font-weight: 900; padding: 3px 8px; }
+.ev-feat .info .row > b { position: absolute; left: 150px; top: 8px; font-size: 20px; font-weight: 900; line-height: 1.2; }
+.ev-feat .info .row > b.big { font-size: 34px; color: #d1304e; top: 4px; }
+.ev-feat .info .row > small { position: absolute; left: 150px; top: 44px; font-size: 13px; font-weight: 700; }
+.ev-feat .info .ing { border-bottom: 0; }
+.ev-feat .info ul { margin: 6px 0 0 6px; padding: 0; list-style: none; font-size: 17px; font-weight: 900; columns: 2; }
+.ev-feat .menu { position: absolute; left: 336px; top: 130px; width: 664px; height: 280px; background: #fffaf3; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #ead8c0; }
+.ev-feat .mhd { position: absolute; left: 6px; top: 6px; background: linear-gradient(180deg, #c5455c, #9a2238); color: #fff; font-size: 16px; font-weight: 900; padding: 4px 16px; border-radius: 12px; }
+.ev-feat .card { position: absolute; top: 40px; width: 212px; height: 232px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); text-align: center; }
+.ev-feat .card .ev-art { height: 128px; margin: 4px; border-radius: 8px; background: linear-gradient(180deg, #fff3f6, #f7e2e8); }
+.ev-feat .card b { display: block; font-size: 16px; font-weight: 900; line-height: 1.15; padding: 0 4px; height: 38px; display: flex; align-items: center; justify-content: center; }
+.ev-feat .card em { display: block; font-style: normal; font-size: 22px; font-weight: 900; color: #c0281e; }
+.ev-feat .card small { display: block; font-size: 12px; font-weight: 700; color: #6a5040; padding: 0 6px; }
+.ev-feat .card .sold { position: absolute; right: 6px; top: 8px; background: #d6304d; color: #fff; font-size: 12px; font-weight: 900; padding: 2px 6px; border-radius: 8px; }
+.ev-feat .prog { position: absolute; right: 14px; top: 104px; font-size: 14px; font-weight: 900; color: #fff; background: #d6304d; padding: 3px 10px; border-radius: 10px; }
+.ev-art { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ev-art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }
+.ev-art.emoji { font-size: 56px; }
+.ev-art.pending { background: repeating-linear-gradient(45deg, #efe6da 0 10px, #e6dacb 10px 20px) !important; }
+.ev-art.pending span { font-size: 44px; font-weight: 900; color: #b39b84; }
+.ev-stamp { background: #2f8a3c; color: #fff; font-size: 17px; font-weight: 900; text-align: center; line-height: 34px; border-radius: 10px; transform: rotate(-6deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .3); pointer-events: none; }
+
+/* upcoming cards */
+.ev-up { background: transparent; border: 0; text-align: left; color: #3b2414; cursor: pointer; padding: 0; }
+.ev-up .ttl { position: absolute; left: 10px; top: 4px; display: flex; align-items: baseline; gap: 6px; }
+.ev-up .ttl .ic { font-size: 30px; align-self: center; }
+.ev-up .ttl { right: 118px; overflow: hidden; white-space: nowrap; }
+.ev-up .ttl b { font-size: 24px; font-weight: 900; color: #6a1d22; letter-spacing: -1px; overflow: hidden; text-overflow: ellipsis; }
+.ev-up .ttl small { font-size: 14px; font-weight: 900; }
+.ev-up .date { position: absolute; left: 12px; top: 50px; font-size: 16px; font-weight: 900; background: #fff; border: 1.5px solid #d9c4a6; border-radius: 12px; padding: 1px 10px; }
+.ev-up .bonus { position: absolute; right: 8px; top: 50px; font-size: 16px; font-weight: 900; background: linear-gradient(180deg, #e2507a, #c2335c); color: #fff; padding: 2px 10px; border-radius: 8px; }
+.ev-up p { position: absolute; left: 14px; top: 78px; width: 260px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.ev-up .ev-art { position: absolute; right: 6px; top: 2px; width: 110px; height: 48px; }
+
+/* EVT04–09 detail: 1199x1312 portrait template scaled x0.7 and centred on the stage */
+#ev-detail { position: absolute; inset: 0; z-index: 60; }
+#ev-detail.hidden, #ev-announce.hidden { display: none; }
+.evd-back { position: absolute; inset: 0; background: rgba(30, 18, 10, .62); }
+.evd { position: absolute; left: 50%; top: 50%; width: 1199px; height: 1312px; transform: translate(-50%, -50%) scale(.7); border-radius: 26px; overflow: hidden; color: #3b2414;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0) 0, rgba(255, 246, 232, .0) 640px, #fdf3e3 700px), url("../assets/events/kakogawa_riverside_fair_bg.png") center top / 1199px auto no-repeat, #fdf3e3; box-shadow: 0 0 0 6px #8c3b17, 0 20px 40px rgba(0, 0, 0, .5); }
+.evd .kv { position: absolute; left: 0; top: 0; width: 1199px; height: 690px; }
+.evd .kv .tag { position: absolute; left: 260px; top: 60px; background: linear-gradient(180deg, #e24a3a, #b02a1e); color: #fff; font-size: 30px; font-weight: 900; padding: 6px 34px; border-radius: 8px; transform: rotate(-3deg); }
+.evd .kv h2 { position: absolute; left: 150px; top: 110px; width: 620px; margin: 0; font-size: 84px; line-height: 1.05; font-weight: 900; color: var(--ink); text-shadow: 0 4px 0 #fff, 0 0 10px #fff, 0 0 18px #fff; text-align: center; }
+.evd .kv h3 { position: absolute; left: 150px; top: 290px; width: 620px; margin: 0; text-align: center; font-size: 30px; color: var(--ink); text-shadow: 0 0 6px #fff; }
+.evd .kv p { position: absolute; left: 230px; top: 330px; width: 460px; margin: 0; font-size: 24px; font-weight: 900; text-align: center; background: rgba(255, 255, 255, .85); border-radius: 20px; padding: 8px 14px; }
+.evd .period { position: absolute; right: 26px; top: 64px; width: 258px; background: rgba(255, 250, 240, .96); border-radius: 16px; box-shadow: 0 0 0 3px #8c3b17; padding: 12px 14px; font-weight: 900; text-align: center; }
+.evd .period b { display: block; font-size: 22px; text-align: left; }
+.evd .period span { display: block; font-size: 22px; margin: 4px 0 8px; }
+.evd .period em { display: block; font-style: normal; background: #c9302c; color: #fff; border-radius: 10px; font-size: 26px; padding: 3px 0; }
+.evd .hero { position: absolute; left: 300px; top: 400px; width: 470px; height: 290px; }
+.evd .hero .ev-art { width: 100%; height: 100%; }
+.evd .board { position: absolute; left: 130px; top: 420px; width: 190px; background: #f8ecd4; border: 4px solid #8c5a2e; border-radius: 6px; padding: 10px; transform: rotate(-3deg); font-size: 18px; box-shadow: 0 4px 8px rgba(0, 0, 0, .3); }
+.evd .board b { font-size: 24px; color: #6a2a10; }
+.evd .board ul { list-style: none; margin: 8px 0 0; padding: 0; font-weight: 900; line-height: 1.5; }
+.evd .pnl { position: absolute; background: #fffaf2; border-radius: 16px; box-shadow: 0 0 0 3px #c79a6a, 0 4px 8px rgba(0, 0, 0, .25); }
+.evd .pnl .hd { position: absolute; left: 14px; top: -16px; background: linear-gradient(180deg, #a83a2a, #7a2414); color: #fff; font-size: 26px; font-weight: 900; padding: 4px 24px; border-radius: 10px; }
+.evd .prog { left: 770px; top: 372px; width: 406px; height: 268px; }
+.evd .prog .big { position: absolute; left: 20px; top: 48px; font-size: 26px; font-weight: 900; }
+.evd .prog .big b { font-size: 60px; }
+.evd .prog .sub { position: absolute; left: 20px; top: 150px; right: 20px; font-size: 21px; font-weight: 700; line-height: 1.4; }
+.evd .mis { left: 770px; top: 672px; width: 406px; height: 318px; padding-top: 30px; }
+.evd .mis .m { position: relative; display: flex; gap: 8px; align-items: flex-start; margin: 0 10px 6px; padding-bottom: 5px; border-bottom: 1.5px solid #efe2d0; font-size: 17px; line-height: 1.2; }
+.evd .mis .ck { flex: none; width: 26px; height: 26px; border: 2.5px solid #8c6a4a; border-radius: 5px; color: #2f9a3c; font-weight: 900; display: grid; place-items: center; }
+.evd .mis b { display: block; font-size: 17px; } .evd .mis small { font-size: 14px; font-weight: 700; }
+.evd .mis em { flex: none; margin-left: auto; width: 110px; font-style: normal; font-size: 14px; font-weight: 900; color: #a8302a; text-align: right; }
+.evd .bar, .eva .bar { display: block; height: 10px; background: #e6d8c6; border-radius: 6px; margin-top: 4px; overflow: hidden; }
+.evd .bar > i, .eva .bar > i { display: block; height: 100%; background: linear-gradient(180deg, #ffd34a, #f0a51a); }
+.evd .menu { left: 22px; top: 720px; width: 724px; height: 270px; }
+.evd .menu .card { float: left; width: 222px; height: 236px; margin: 22px 0 0 13px; background: #fff; border-radius: 12px; box-shadow: 0 0 0 2px #e8d4bc; text-align: center; }
+.evd .menu .card .ev-art { height: 140px; margin: 6px; border-radius: 10px; background: #fbefe2; }
+.evd .menu .card b { display: block; font-size: 20px; font-weight: 900; line-height: 1.15; height: 46px; padding: 0 6px; }
+.evd .menu .card em { display: block; font-style: normal; font-size: 28px; font-weight: 900; color: #c0281e; }
+.evd .menu .card small { font-size: 15px; font-weight: 700; }
+.evd .eff { left: 22px; top: 1026px; width: 1154px; height: 140px; }
+.evd .eff .cells { display: flex; height: 100%; padding: 30px 10px 0; }
+.evd .eff .cells > div { flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-right: 1.5px solid #efe2d0; }
+.evd .eff .cells > div:last-child { border: 0; }
+.evd .eff i { font-style: normal; font-size: 48px; }
+.evd .eff span { font-size: 21px; font-weight: 900; line-height: 1.3; }
+.evd .eff span b { font-size: 30px; color: #c9302c; }
+.evd .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 116px; background: linear-gradient(180deg, #f6e4c6, #e9cfa4); display: flex; align-items: center; gap: 14px; padding: 0 20px; box-shadow: inset 0 3px 0 #c79a6a; }
+.evd .tabs button { flex: 1; height: 84px; border: 0; border-radius: 16px; background: #fff7ea; font-size: 25px; font-weight: 900; color: #3b2414; box-shadow: 0 0 0 2px #c79a6a; cursor: pointer; }
+.evd .tabs button.on { background: linear-gradient(180deg, #ffd860, #f3b52a); }
+.evd .tabs .back { flex: .8; border-radius: 42px; }
+
+/* EVT03 result report (13_event_result_report.png) */
+.er-season { border-radius: 23px; overflow: hidden; display: flex; align-items: center; background: #fff8f0; box-shadow: inset 0 0 0 2px #e6c9b0; }
+.er-season b { height: 100%; width: 70px; background: linear-gradient(180deg, #e8608e, #c83a6c); color: #fff; font-size: 30px; font-weight: 900; display: grid; place-items: center; }
+.er-season i { font-style: normal; font-size: 28px; margin: 0 4px; }
+.er-season span { font-size: 22px; font-weight: 900; color: #c83a6c; }
+.er-date { background: #fff8f0; border-radius: 21px; font-size: 26px; font-weight: 900; color: #3b2414; text-align: center; line-height: 42px; box-shadow: inset 0 0 0 2px #e6c9b0; }
+.er-val { color: #fff; font-size: 28px; font-weight: 900; text-align: right; line-height: 40px; white-space: nowrap; }
+.er-val small { font-size: 18px; }
+.er-name { font-size: 70px; font-weight: 900; letter-spacing: -2px; text-align: center; line-height: 96px; text-shadow: 0 4px 0 #fff, 0 0 8px #fff; white-space: nowrap; }
+.er-kind { background: linear-gradient(180deg, #8a2a2a, #6a1a1a); color: #fff; border-radius: 17px; font-size: 20px; font-weight: 900; text-align: center; line-height: 34px; }
+.er-per { font-size: 21px; font-weight: 900; color: #3b2414; line-height: 30px; white-space: nowrap; }
+.er-lead { font-size: 18px; font-weight: 700; color: #3b2414; line-height: 1.45; }
+.er-total { font-size: 52px; font-weight: 900; color: #6a1a22; line-height: 58px; letter-spacing: -1px; white-space: nowrap; }
+.er-total::after { content: " 円"; font-size: 26px; }
+.er-rows div { height: 35px; line-height: 35px; font-size: 21px; font-weight: 900; color: #3b2414; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.er-rows div:first-child { color: #d1304e; }
+.er-rows small { font-size: 15px; color: #d1304e; }
+.er-chart .lg { position: absolute; left: 70px; top: 0; font-size: 13px; font-weight: 700; background: #fff; padding: 3px 8px; border-radius: 6px; line-height: 1.5; }
+.er-chart .lg i { display: inline-block; width: 18px; height: 11px; margin-right: 4px; vertical-align: -1px; }
+.er-chart .lg i.a, .er-chart .col.a { background: linear-gradient(180deg, #f1cf72, #d9a73a); }
+.er-chart .lg i.b, .er-chart .col.b { background: linear-gradient(180deg, #ef6d9a, #d1406f); }
+.er-chart .col { position: absolute; bottom: 30px; border-radius: 2px 2px 0 0; }
+.er-chart .x { position: absolute; bottom: 8px; font-size: 13px; font-weight: 900; text-align: center; }
+.er-chart::before { content: ""; position: absolute; left: 36px; right: 6px; bottom: 30px; height: 1.5px; background: #8a6a4a; }
+.er-bubble { background: #ef5f8f; color: #fff; border-radius: 50%; font-size: 17px; font-weight: 900; text-align: center; line-height: 1.15; padding-top: 12px; box-shadow: 0 2px 0 #b03060; }
+.er-rank .r { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px; border-radius: 12px; margin-bottom: 6px; background: #fff; box-shadow: inset 0 0 0 1.5px #ecd8bc; font-weight: 900; }
+.er-rank .r.first { background: linear-gradient(90deg, #fff1b0, #fff9e2); }
+.er-rank .r b { font-size: 22px; color: #8a5a10; min-width: 44px; }
+.er-rank .r span { flex: 1; font-size: 19px; }
+.er-rank .r:not(.first) span { font-size: 13px; color: #7a6450; }
+.er-rank .r em { font-style: normal; font-size: 22px; }
+.er-ach { color: #fff; font-size: 26px; font-weight: 900; text-align: center; line-height: 46px; text-shadow: 0 2px 0 #8a1a40; }
+.er-card { color: #3b2414; }
+.er-card .ev-art { position: absolute; left: 6px; top: 6px; width: 200px; height: 162px; border-radius: 10px; background: linear-gradient(180deg, #fff3e8, #f6e2cc); }
+.er-card .nm { position: absolute; left: 216px; top: 10px; right: 8px; font-size: 24px; font-weight: 900; line-height: 1.15; height: 84px; display: flex; align-items: center; }
+.er-card .kv { position: absolute; left: 216px; right: 10px; height: 36px; background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 1.5px #ecd8bc; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-weight: 900; }
+.er-card .kv.k1 { top: 92px; } .er-card .kv.k2 { top: 134px; }
+.er-card .kv span { font-size: 15px; } .er-card .kv em { font-style: normal; font-size: 20px; }
+.er-voice { background: #fff; border-radius: 48% 52% 46% 54%; font-size: 20px; font-weight: 900; color: #3b2414; text-align: center; line-height: 1.45; display: flex; align-items: center; justify-content: center; padding: 10px; transform: rotate(-4deg); }
+
+/* EVT02 announcement (12_event_announcement_modal.png panel over the dimmed current screen) */
+#ev-announce { position: absolute; inset: 0; z-index: 70; }
+.eva-dim { position: absolute; inset: 0; background: rgba(20, 12, 8, .62); }
+.eva-plate { position: absolute; left: 70px; top: 48px; width: 1536px; height: 844px; }
+.eva-title { text-align: center; }
+.eva-title b { display: block; font-size: 84px; line-height: 110px; font-weight: 900; color: #a8160e; letter-spacing: -3px; white-space: nowrap; -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-shadow: 0 5px 0 #f6c34a, 0 8px 10px rgba(0, 0, 0, .35); }
+.eva-title em { display: inline-block; margin-top: 2px; font-style: normal; font-size: 46px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #d42a1c, #a3140c); padding: 0 34px; transform: rotate(-2deg); clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); text-shadow: 0 2px 0 #600; }
+.eva-bubble { font-size: 17px; font-weight: 900; color: #3b2414; text-align: center; display: flex; align-items: center; justify-content: center; line-height: 1.4; }
+.eva-hero .ev-art { width: 100%; height: 100%; }
+.eva-per { font-size: 28px; font-weight: 900; color: #3b2414; text-align: center; line-height: 44px; white-space: nowrap; }
+.eva-bonus { font-size: 44px; font-weight: 900; color: #d1201e; line-height: 52px; text-align: center; }
+.eva-vis { font-size: 14px; font-weight: 900; color: #3b2414; line-height: 1.3; padding-top: 4px; }
+.eva-tg { display: flex; }
+.eva-tg > div { flex: 1; text-align: center; border-right: 1.5px solid #ecdcc6; }
+.eva-tg > div:last-child { border: 0; }
+.eva-tg .ev-art { height: 70px; margin: 2px 6px; }
+.eva-tg .ev-art.emoji { font-size: 40px; }
+.eva-tg span { display: block; font-size: 15px; font-weight: 900; line-height: 1.15; color: #3b2414; }
+.eva-tg small { display: block; font-size: 11px; color: #a8302a; }
+.eva-mt { font-size: 21px; font-weight: 900; color: #3b2414; display: flex; align-items: center; line-height: 1.15; }
+.eva-mt em { font-style: normal; color: #d1201e; font-size: 26px; margin: 0 1px; }
+.eva-mt.done { color: #2f8a3c; }
+.eva-rw { font-size: 17px; font-weight: 900; color: #b0201a; display: flex; align-items: center; line-height: 1.2; padding-left: 10px; }
+.eva-prog { text-align: center; color: #3b2414; font-weight: 900; }
+.eva-prog span { display: block; font-size: 18px; }
+.eva-prog b { display: block; font-size: 28px; margin: 4px 0 6px; } .eva-prog b em { font-style: normal; font-size: 40px; color: #c0281e; }
+.eva-prog .bar { height: 22px; border-radius: 12px; margin: 0 6px; box-shadow: inset 0 0 0 2px #7a5a3a; }

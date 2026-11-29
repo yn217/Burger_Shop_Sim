@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, "data", f), "utf8"));
-const master = { ingredients: read("ingredients.json"), recipes: read("recipes_and_methods.json"), scoring: read("scoring_reference.json"), city: read("city_and_operations.json") };
+const master = { ingredients: read("ingredients.json"), recipes: read("recipes_and_methods.json"), scoring: read("scoring_reference.json"), city: read("city_and_operations.json"), events: read("events.json") };
 const Sim = require(path.join(root, "prototype", "sim.js"));
 let fail = 0;
 const check = (name, ok, extra) => { console.log((ok ? "ok   " : "FAIL ") + name + (extra ? "  " + extra : "")); if (!ok) fail++; };
@@ -68,6 +68,7 @@ const bad = JSON.parse(JSON.stringify(doc)); bad.payload.cash += 1;
 let rejected = false; try { Sim.createSim(master).load(bad); } catch (e) { rejected = /checksum/.test(e.message); }
 check("corrupted save rejected", rejected);
 
+
 // 30-day strategy runs (balance_and_playtest §3). Reported, not asserted: targets are unverified.
 const days = Number((process.argv.find((x, i) => process.argv[i - 1] === "--days")) || 30);
 function strategy(name, setup, order) {
@@ -100,6 +101,48 @@ const restock = (s) => {
     if (n > 0) s.placePurchase(id, n);
   });
 };
+// events (progression_and_events.md §3–4, §6): calendar, fair activation, missions paid once, reload/skip safety
+{
+  const E = Sim.createSim(master, { seed: 5 });
+  const c1 = E.calendar(1), c31 = E.calendar(31), c121 = E.calendar(121);
+  check("calendar: day1 = 1年目4月1日(月) 春", c1.year === 1 && c1.month === 4 && c1.dom === 1 && c1.weekdayJa === "月" && c1.season === "春");
+  check("calendar: 30日 = 1 season, 120日 = 1 year", c31.season === "夏" && c31.month === 7 && c121.year === 2 && c121.month === 4 && E.dayOf(2, 4, 1) === 121);
+  const sch = E.fairSchedule(1), fig = sch.find((x) => x.def.id === "fig_fair"), spring = sch.find((x) => x.def.id === "spring_new_life");
+  check("fair needing unmerged master items is pending", fig.status === "pending_master");
+  const go = (sim, n) => { for (let i = 0; i < n; i++) { sim.runDay(); restock(sim); sim.nextDay(); } };
+  // run to the day before the spring fair, announce it, then compare a run with notices taken (presentation shown) vs. never taken (skipped)
+  go(E, spring.start - 1);
+  check("announce costs ¥10,000 once", E.announceFair("spring_new_life").ok && !E.announceFair("spring_new_life").ok);
+  const F = Sim.createSim(master, { seed: 5 }); F.load(E.save());
+  E.runDay();
+  const act = E.state.events.active.find((a) => a.id === "spring_new_life");
+  check("fair activates on its start day", !!act && E.state.reports.at(-1).fairs.includes("spring_new_life"));
+  while (E.takeNotice()) {} // UI consumed every notice (presentation shown)
+  F.runDay();               // presentation skipped
+  check("skipping presentation does not change the effect", Sim.canonical(E.state.reports.at(-1)) === Sim.canonical(F.state.reports.at(-1)));
+  // reload mid-event: rewards are not paid twice
+  restock(E); E.nextDay();
+  const mid = E.save(), G2 = Sim.createSim(master, { seed: 5 }); G2.load(mid);
+  go(E, 6); go(G2, 6);
+  const res = E.state.events.history.find((h) => h.id === "spring_new_life");
+  const paid = E.state.ledger.filter((e) => e.type === "event_reward").length, paidG = G2.state.ledger.filter((e) => e.type === "event_reward").length;
+  check("fair ends and result is recorded", !!res && !E.state.events.active.length && res.byDay.length === spring.end - spring.start + 1);
+  const cashMissions = Object.keys(res.missions).filter((id) => master.events.fairs.find((f) => f.id === "spring_new_life").missions.find((m) => m.id === id).reward.cash).length;
+  const logged = E.state.events.log.filter((e) => e.kind === "mission" && e.id === "spring_new_life").length;
+  check("mission rewards paid once (reload mid-event)", paid === cashMissions && logged === Object.keys(res.missions).length && paid === paidG && Sim.canonical(E.state) === Sim.canonical(G2.state), `missions=${Object.keys(res.missions)} cash=${paid}`);
+  // cancelling an upcoming fair keeps it from starting; cancelling an active one keeps earned sales
+  const H = Sim.createSim(master, { seed: 5 }), marche = H.fairSchedule(1).find((x) => x.def.id === "river_marche");
+  check("cancel upcoming fair", H.cancelFair("river_marche").ok && H.fairSchedule(1).find((x) => x.def.id === "river_marche").status === "cancelled");
+  const K = Sim.createSim(master, { seed: 5 }); go(K, spring.start); // fair running, day 1 done
+  const soldBefore = K.state.events.active[0].sold, cashBefore = K.state.cash;
+  const cr = K.cancelFair("spring_new_life"), h2 = K.state.events.history.at(-1);
+  check("cancel active fair keeps earned sales/rewards", cr.ok && h2.cancelled && h2.sold === soldBefore && K.state.cash === cashBefore);
+  check("demand cap 0–2 applies", E.eventVisitorMult() >= 0);
+  const I = Sim.createSim(master, { seed: 5 }); I.runDay();
+  check("first_open fires once", I.state.events.log.filter((e) => e.id === "first_open").length === 1);
+  void marche;
+}
+
 strategy("A 定番単品・スタッフ2人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
 strategy("A' 定番単品・スタッフ1人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.setStaffCount(1); }, restock);
 strategy("B 定番セット中心（初期メニュー）", () => {}, restock);

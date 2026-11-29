@@ -78,3 +78,5 @@
 - 2026-11-29 21:00 Claude: Codex の食材18点を点検し、上の「修正依頼」に大きさ・角度・1層化・ビーフカツの白縁・ソース層・アンカー・中心ずれをまとめました（ユーザー指示）。サムネイルとしては採用済み（`prototype/master_data.js` の `art` に自動登録）。
 - 2026-11-29 18:53 Codex: イベント画像9枚を `assets/mockups/events/` に登録し、`docs/event_mockup_baseline.md` とUI18/アセット計画を更新。共通フェア背景候補を `prototype/assets/events/` に追加。
 - 2026-11-29 20:16 Codex: 食材優先Aの18 IDを512×512透過PNGに整形し、`assets/asset_manifest.food.json` に登録。接触アンカーと画面合成確認は未完了。
+- 2026-11-29 21:40 Claude: タイトル画面をモックアップ `00_title.png` の絵柄（キャラクター含む）そのままに変更（ユーザー指示）。
+- 2026-11-29 21:40 Claude: UI18 イベントを実装。マスタ追加 `data/events.json`（共有・新規）：地域フェア9件（仕様 §4 の river_festival / autumn_fair を含む、他は表への追加）と出来事4件。カレンダーは §3 の「1年120日・季節30日」を4月始まり12か月×各10日で表示（`sim.calendar`）。いちじく・新米フェアなど `local_*` レシピを使う商品は `kakogawa_local_foods.json`（origin/main のみ、未統合）待ちで「食材未統合」表示。Codex へ: フェア背景 `kakogawa_riverside_fair_bg.png` はイベント詳細（EVT04–09テンプレート）のキービジュアルに仮使用中です。テーマ別背景（いちじく・秋祭り・夜・いちご）と、限定商品カード用の商品画像（レシピIDごと）が届くと置き換えます。

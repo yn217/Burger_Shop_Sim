@@ -106,7 +106,7 @@
       customers: [], orders: [], jobs: [], ledger: [], reports: [], usage: [], schedule: [], dayStats: null,
       next: { customer: 1, order: 1, job: 1, event: 1, lot: 1 },
       rng: { demand: rngSave(pcgNew(seed, 1)), choice: rngSave(pcgNew(seed, 2)), customer: rngSave(pcgNew(seed, 3)), weather: rngSave(pcgNew(seed, 4)) },
-      weather: "晴れ", appliedEvents: {}
+      weather: "晴れ", appliedEvents: {}, events: newEventsState()
     };
     var R = {}; // live rng objects
     function syncRngIn() { Object.keys(S.rng).forEach(function (k) { R[k] = rngLoad(S.rng[k]); }); }
@@ -164,6 +164,148 @@
       var comp = parts.reduce(function (s, p) { return s + p[1] / tw * (p[0].reduce(function (a, b) { return a + b; }, 0) / p[0].length); }, 0);
       return comp * .8 + priceSat(m.price, "set") * .2;
     }
+
+
+    /* ---------- calendar & events (progression_and_events.md §3–4, data/events.json) ---------- */
+    // 1 year = 120 days (4 seasons x 30). Shown as 12 months x 10 days starting in April; day 1 = Monday.
+    var EV = master.events || { fairs: [], incidents: [], announce: { cost_yen: 0, visitors: 0 } };
+    var YEAR = 120, MONTH_DAYS = 10, SEASONS = ["春", "夏", "秋", "冬"], WEEK = "月火水木金土日";
+    function newEventsState() { return { active: [], history: [], last: {}, fired: {}, log: [], decorations: [], notices: [], announced: {}, cancelled: {}, queueSince: null }; }
+    function calendar(day) {
+      var d0 = day - 1, doy = ((d0 % YEAR) + YEAR) % YEAR, mi = Math.floor(doy / MONTH_DAYS);
+      return { year: Math.floor(d0 / YEAR) + 1, month: (mi + 3) % 12 + 1, monthIndex: mi, dom: doy % MONTH_DAYS + 1, season: SEASONS[Math.floor(doy / 30)], weekday: ((d0 % 7) + 7) % 7, weekdayJa: WEEK[((d0 % 7) + 7) % 7], doy: doy };
+    }
+    function dayOf(year, month, dom) { return (year - 1) * YEAR + ((month + 8) % 12) * MONTH_DAYS + dom; }
+    function eventDef(id) { return EV.fairs.filter(function (f) { return f.id === id; })[0] || EV.incidents.filter(function (f) { return f.id === id; })[0] || null; }
+    function knownItem(id) { return !!(recipes[id] || sets[id] || S.extraRecipes[id]); }
+    function fairItems(def) {
+      return def.items.map(function (id) {
+        var r = sets[id] || getRecipe(id), m = S.menu.filter(function (x) { return x.id === id; })[0];
+        return { id: id, known: !!r, name: r ? r.name_ja : null, price: m ? m.price : r ? r.price_yen : null, onMenu: !!m, category: r ? (sets[id] ? "set" : r.category) : null };
+      });
+    }
+    function fairAvailable(def) { return def.items.some(knownItem); }
+    function fairKey(def, year) { return def.id + "@" + year; }
+    function fairSchedule(year) {
+      return EV.fairs.map(function (def) {
+        var c = def.trigger.calendar, start = dayOf(year, c.month, c.day), end = start + c.days - 1;
+        var act = S.events.active.filter(function (a) { return a.id === def.id && a.start === start; })[0];
+        var done = S.events.history.filter(function (h) { return h.id === def.id && h.start === start; })[0];
+        var key = fairKey(def, year), status = act ? "active" : done ? (done.cancelled ? "cancelled" : "done") : S.events.cancelled[key] ? "cancelled" : !fairAvailable(def) ? "pending_master" : S.day > end ? "missed" : "upcoming";
+        return { def: def, start: start, end: end, year: year, key: key, status: status, announced: !!S.events.announced[key], live: act || null, result: done || null };
+      }).sort(function (a, b) { return a.start - b.start; });
+    }
+    function targets(def, menuId) {
+      if (def.items.indexOf(menuId) >= 0) return true;
+      return !!sets[menuId] && components(menuId).some(function (rid) { return def.items.indexOf(rid) >= 0; });
+    }
+    function activeDefs() { return S.events.active.map(function (a) { return eventDef(a.id); }); }
+    function itemBonus(menuId) { return activeDefs().reduce(function (s, d) { return targets(d, menuId) ? s + (d.effect.item_bonus || 0) : s; }, 0); }
+    function itemHype(menuId) { return activeDefs().reduce(function (s, d) { return targets(d, menuId) ? s + (d.effect.hype || 0) : s; }, 0); }
+    function eventVisitorMult() {
+      return S.events.active.reduce(function (m, a) { var d = eventDef(a.id); return m * (1 + (d.effect.visitors || 0) + (S.events.announced[a.key] ? EV.announce.visitors : 0)); }, 1);
+    }
+    function logEvent(kind, id, extra) { var e = { day: S.day, sec: S.sec, kind: kind, id: id }; if (extra) Object.keys(extra).forEach(function (k) { e[k] = extra[k]; }); S.events.log.push(e); if (S.events.log.length > 200) S.events.log.shift(); }
+    function eventsOnStart() {
+      var cal = calendar(S.day);
+      EV.fairs.slice().sort(function (a, b) { return b.priority - a.priority || (a.id < b.id ? -1 : 1); }).forEach(function (def) {
+        var c = def.trigger.calendar, start = dayOf(cal.year, c.month, c.day), key = fairKey(def, cal.year);
+        if (start !== S.day || !fairAvailable(def) || S.events.cancelled[key]) return;
+        if (S.events.active.some(function (a) { return a.id === def.id; })) return;
+        var last = S.events.last[def.id]; if (last != null && S.day - last < (def.cooldown_days || 0)) return;
+        if (def.once && S.events.fired[def.id]) return;
+        var prev = S.reports.slice(-7), base = prev.length ? { revenue: prev.reduce(function (s, r) { return s + r.revenue; }, 0) / prev.length, visitors: prev.reduce(function (s, r) { return s + r.visitors; }, 0) / prev.length, days: prev.length } : null;
+        S.events.active.push({ id: def.id, key: key, start: start, end: start + c.days - 1, baseline: base, sold: 0, soldBy: {}, revenue: 0, visitors: 0, byDay: [], missions: {} });
+        S.events.last[def.id] = S.day; S.events.fired[def.id] = true;
+        S.events.notices.push({ type: "announce", id: def.id, start: start });
+        logEvent("fair_start", def.id);
+      });
+      fireIncidents(["first_open"]);
+    }
+    function grant(a, mis) {
+      if (a.missions[mis.id]) return; // rewards are paid once, also across reloads
+      a.missions[mis.id] = S.day;
+      var r = mis.reward || {};
+      if (r.cash) post("event_reward", r.cash, r.cash, a.id + ":" + mis.id);
+      if (r.reputation) S.reputation = Math.min(100, S.reputation + r.reputation);
+      if (r.decoration && S.events.decorations.indexOf(r.decoration) < 0) S.events.decorations.push(r.decoration);
+      logEvent("mission", a.id, { mission: mis.id });
+    }
+    function missionProgress(a, mis, final) {
+      if (mis.type === "sell") return { value: a.sold, goal: mis.count, done: a.sold >= mis.count };
+      if (mis.type === "visitors") return { value: a.visitors, goal: mis.count, done: a.visitors >= mis.count };
+      if (mis.type === "revenue_ratio") {
+        var days = a.byDay.length, avg = days ? a.revenue / days : 0, ratio = a.baseline && a.baseline.revenue > 0 ? avg / a.baseline.revenue : null;
+        return { value: ratio, goal: mis.ratio, done: !!final && ratio != null && ratio >= mis.ratio, noBaseline: ratio == null };
+      }
+      return { value: 0, goal: 0, done: false };
+    }
+    function dayRevenue() {
+      return S.ledger.reduce(function (s, e) { if (e.day !== S.day || e.type !== "sale") return s; var o = orderById(e.ref); return s + (o ? o.price : 0); }, 0);
+    }
+    function finishFair(a, cancelled) {
+      var def = eventDef(a.id), res = JSON.parse(JSON.stringify(a));
+      res.cancelled = !!cancelled; res.endedDay = S.day;
+      res.missionResults = def.missions.map(function (m) { var p = missionProgress(a, m, true); return { id: m.id, done: !!a.missions[m.id], value: p.value, goal: p.goal }; });
+      S.events.history.push(res);
+      S.events.active = S.events.active.filter(function (x) { return x !== a; });
+      S.events.notices.push({ type: "result", id: a.id, start: a.start });
+      logEvent(cancelled ? "fair_cancel" : "fair_end", a.id);
+    }
+    function eventsOnClose() {
+      var rev = dayRevenue();
+      S.events.active.slice().forEach(function (a) {
+        var def = eventDef(a.id), daySold = a.byDay.reduce(function (s, d) { return s - d.sold; }, a.sold);
+        a.visitors += S.dayStats.arrivals; a.revenue += rev;
+        a.byDay.push({ day: S.day, revenue: rev, visitors: S.dayStats.arrivals, sold: daySold });
+        var final = S.day >= a.end;
+        def.missions.forEach(function (m) { if (missionProgress(a, m, final).done) grant(a, m); });
+        if (final) finishFair(a, false);
+      });
+    }
+    function fireIncidents(cands) {
+      var today = S.events.log.filter(function (e) { return e.kind === "incident" && e.day === S.day; }).length;
+      cands.map(eventDef).filter(function (d) {
+        if (!d) return false;
+        if (d.once && S.events.fired[d.id]) return false;
+        var last = S.events.last[d.id]; return !(last != null && S.day - last < (d.cooldown_days || 1));
+      }).sort(function (a, b) { return b.priority - a.priority || (a.id < b.id ? -1 : 1); }).forEach(function (d) {
+        if (today >= 2) return; today++;
+        S.events.fired[d.id] = true; S.events.last[d.id] = S.day;
+        S.events.notices.push({ type: "incident", id: d.id, day: S.day });
+        logEvent("incident", d.id);
+      });
+    }
+    function incidentsAfterReport(rep) {
+      var c = [];
+      if (rep.profit > 0) c.push("first_profit");
+      if (rep.stockout > 0 && rep.completed > 0) c.push("sellout");
+      fireIncidents(c);
+    }
+    function queueCheck() {
+      var q = EV.incidents.filter(function (d) { return d.id === "queue"; })[0]; if (!q) return;
+      var n = S.customers.filter(function (c) { return c.state === "queue"; }).length;
+      if (n >= q.trigger.count) { if (S.events.queueSince == null) S.events.queueSince = S.sec; else if (S.sec - S.events.queueSince >= q.trigger.sec) { fireIncidents(["queue"]); S.events.queueSince = null; } }
+      else S.events.queueSince = null;
+    }
+    function announceFair(id) {
+      var def = eventDef(id); if (!def || !def.trigger.calendar || S.phase !== "PLANNING") return { ok: false, reason: "phase" };
+      var sch = fairSchedule(calendar(S.day).year).concat(fairSchedule(calendar(S.day).year + 1)).filter(function (x) { return x.def.id === id && (x.status === "upcoming" || x.status === "active"); })[0];
+      if (!sch) return { ok: false, reason: "none" };
+      if (S.events.announced[sch.key]) return { ok: false, reason: "done" };
+      if (S.cash < EV.announce.cost_yen) return { ok: false, reason: "cash" };
+      post("ads", -EV.announce.cost_yen, -EV.announce.cost_yen, "announce:" + sch.key);
+      S.events.announced[sch.key] = S.day; return { ok: true, key: sch.key };
+    }
+    function cancelFair(id) {
+      if (S.phase !== "PLANNING") return { ok: false, reason: "phase" };
+      var a = S.events.active.filter(function (x) { return x.id === id; })[0];
+      if (a) { finishFair(a, true); return { ok: true, ended: true }; } // rewards and sales already earned stay
+      var cal = calendar(S.day), sch = fairSchedule(cal.year).concat(fairSchedule(cal.year + 1)).filter(function (x) { return x.def.id === id && x.status === "upcoming"; })[0];
+      if (!sch) return { ok: false, reason: "none" };
+      S.events.cancelled[sch.key] = S.day; return { ok: true, key: sch.key };
+    }
+    function takeNotice() { return S.events.notices.shift() || null; }
 
     /* ---------- ledger ---------- */
     function post(type, cash, profit, ref) {
@@ -232,7 +374,8 @@
       var weekend = (S.day % 7 === 6 || S.day % 7 === 0);
       var wx = rngFloat(R.weather) < .2 ? .85 : 1; S.weather = wx < 1 ? "雨" : "晴れ";
       var potential = Math.round(district.base_daily_demand * (weekend ? (WEEKEND[district.id] || 1) : 1) * wx);
-      var visitors = Math.round(potential * C.economy.initial_visit_rate);
+      eventsOnStart();
+      var visitors = Math.round(potential * C.economy.initial_visit_rate * Math.max(0, Math.min(2, eventVisitorMult())));
       // integer split over dayparts (largest remainder), then uniform arrival seconds per daypart
       var w = district.daypart_weights, raw = w.map(function (x) { return visitors * x; }), cnt = raw.map(Math.floor);
       var rest = visitors - cnt.reduce(function (a, b) { return a + b; }, 0);
@@ -266,7 +409,7 @@
       var opts2 = S.menu.filter(function (m) { return m.active; }), cand = [], total = 0, soldOut = 0;
       opts2.forEach(function (m) {
         if (!canMake(m.id)) { soldOut++; return; }
-        var a = appealOf(m, c.seg), w = Math.pow(a / 100, 2); cand.push([m, w, a]); total += w;
+        var a = Math.min(100, appealOf(m, c.seg) + itemHype(m.id)), w = Math.pow(a / 100, 2) * (1 + itemBonus(m.id)); cand.push([m, w, a]); total += w;
       });
       var none = .15; total += none;
       var r = rngFloat(R.choice) * total;
@@ -309,6 +452,7 @@
       post("sale", order.price - pack, order.price - order.cost - pack, order.id);
       order.status = "completed"; order.doneSec = S.sec;
       if (m) m.sold++;
+      S.events.active.forEach(function (a) { if (targets(eventDef(a.id), order.menuId)) { a.sold++; a.soldBy[order.menuId] = (a.soldBy[order.menuId] || 0) + 1; } });
       S.dayStats.completed++; S.dayStats.products[order.menuId] = (S.dayStats.products[order.menuId] || 0) + 1;
       var waited = S.sec - c.arrived; S.dayStats.waitTotal += waited;
       var over = Math.max(0, waited - c.waitLimit) / 10, clean = S.cleanliness < 50 ? 10 : 0;
@@ -411,6 +555,7 @@
         if (c.state === "queue" && S.sec - c.arrived > c.waitLimit) { c.state = "left"; S.dayStats.waitLeft++; }
         if (c.state === "waiting") { var o = orderById(c.order); if (o && S.sec - o.placed > c.afterLimit && o.status !== "handing") { cancelOrder(o, "wait"); S.dayStats.waitLeft++; } }
       });
+      queueCheck();
       // 4. staff: finish then pick new work (stable id order)
       S.staff.forEach(function (st) { if (st.task && st.busyUntil <= S.sec) finishTask(st); });
       S.staff.forEach(function (st) { if (!st.task) { var t = assign(st); if (t) { st.task = t; st.busyUntil = t.until; } } });
@@ -428,7 +573,9 @@
       S.staff.forEach(function (st) { post("wages", -st.wage * hours, -st.wage * hours, st.id); });
       // leftover heating/staff state is cleared at close
       S.jobs = []; S.staff.forEach(function (st) { st.task = null; st.busyUntil = 0; });
+      eventsOnClose();
       makeReport();
+      incidentsAfterReport(S.reports[S.reports.length - 1]);
       S.usage.push(S.dayStats.used); if (S.usage.length > 7) S.usage.shift();
       S.customers = []; S.orders = [];
       S.phase = "REPORT";
@@ -446,7 +593,7 @@
         noPurchase: st.noPurchase, waitLeft: st.waitLeft, stockout: st.stockout, cancelled: st.cancelled,
         avgWait: st.completed ? Math.round(st.waitTotal / st.completed) : 0, satisfaction: sat, reputation: S.reputation,
         revenue: revenue, cogs: Math.round(cogs), waste: -(sum("waste", "profit") + sum("expired", "profit")) || 0, rent: -sum("rent", "profit"), wages: -sum("wages", "profit"),
-        utilities: -sum("utilities", "profit"), ads: 0, purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash"),
+        utilities: -sum("utilities", "profit"), ads: -sum("ads", "profit"), eventRewards: sum("event_reward", "profit"), fairs: S.events.active.map(function (a) { return a.id; }).concat(S.events.history.filter(function (h) { return h.endedDay === S.day; }).map(function (h) { return h.id; })), purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash"),
         cashDelta: ev.reduce(function (s, e) { return s + e.cash; }, 0), cashEnd: S.cash, products: st.products, segments: st.segments, heatJobs: st.heatJobs
       };
       rep.profit = ev.reduce(function (s, e) { return s + e.profit; }, 0);
@@ -499,6 +646,7 @@
       var p = JSON.parse(JSON.stringify(doc.payload));
       Object.keys(S).forEach(function (k) { delete S[k]; });
       Object.keys(p).forEach(function (k) { S[k] = p[k]; });
+      if (!S.events) S.events = newEventsState();
       evalCache = {}; syncRngIn();
       return true;
     }
@@ -507,7 +655,8 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK
+      setStaffCount: setStaffCount, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };
   }
 

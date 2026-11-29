@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var stage = document.getElementById("stage");
-  var MOCKUP = { title: "00_title", recipe: "01_burger_development", product: "02_product_development", operation: "03_store_operation", map: "04_city_map", tasting: "05_taste_result", dashboard: "06_store_dashboard", report: "07_daily_report", inventory: "08_inventory", staff: "09_staff_management", research: "10_research_events" };
+  var MOCKUP = { title: "00_title", recipe: "01_burger_development", product: "02_product_development", operation: "03_store_operation", map: "04_city_map", tasting: "05_taste_result", dashboard: "06_store_dashboard", report: "07_daily_report", inventory: "08_inventory", staff: "09_staff_management", research: "10_research_events", events: "events/11_event_festival_calendar", "event-result": "events/13_event_result_report" };
 
   /* Small line icons drawn like the mockup nav glyphs. */
   var ICON = {
@@ -29,7 +29,7 @@
     staff: { logo: "logo_dashboard", items: [["店舗", "home", 268, 118], ["商品開発", "burger", 394, 150], ["スタッフ", "people", 550, 158, 1], ["仕入れ", "basket", 718, 124], ["経営", "trend", 850, 110], ["マップ", "pin", 968, 116], ["システム", "gear", 1092, 144]], date: [1248, 248, "1年目 4月12日（金）"], money: [1504, 160] },
     research: { logo: "logo_dashboard", items: [["店舗", "home", 256, 116], ["商品開発", "burger", 380, 152], ["仕入れ", "basket", 540, 124], ["研究", "flask", 674, 140, 1], ["イベント", "calendar", 822, 130], ["マップ", "pin", 960, 110], ["経営", "chart", 1078, 106], ["システム", "gear", 1192, 130]], date: [1326, 190, "1年目 4月12日（金）"], money: [1520, 146] }
   };
-  var NAV_TARGET = { "店舗": "dashboard", "商品開発": "recipe", "仕入れ": "inventory", "経営": "report", "マップ": "map", "マップ・出店": "map", "研究": "research", "研究開発": "research", "イベント": "research", "スタッフ": "staff", "システム": "@settings" };
+  var NAV_TARGET = { "店舗": "dashboard", "商品開発": "recipe", "仕入れ": "inventory", "経営": "report", "マップ": "map", "マップ・出店": "map", "研究": "research", "研究開発": "research", "イベント": "events", "スタッフ": "staff", "システム": "@settings" };
 
   var state = { view: "title", cash: 2480000, prevView: null };
 
@@ -39,6 +39,10 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
+  // live date from the simulation calendar (falls back to the mockup text before the game starts)
+  function liveDate(fallback) { return App.game && App.game.sim ? App.game.dateLabel() : fallback; }
+  function liveSeason(fallback) { if (!(App.game && App.game.sim)) return fallback; var c = App.game.cal(); return c.year + "年目 " + c.season; }
+  function liveShort(fallback) { return App.game && App.game.sim ? App.game.shortDate() : fallback; }
   function renderTopbar(view) {
     var bar = $("#topbar"), cfg = NAV[view];
     if (!cfg) return;
@@ -47,8 +51,8 @@
       h += '<button class="nav-pill' + (it[4] ? " selected" : "") + '" style="left:' + it[2] + "px;width:" + it[3] + 'px" data-nav="' + esc(it[0]) + '"><span class="ico">' + ICON[it[1]] + "</span>" + esc(it[0]) + "</button>";
     });
     if (cfg.logo) h = h.replace("placeholder/logo_small.png", "placeholder/" + cfg.logo + ".png");
-    if (cfg.date2) h += '<div class="status-pill date2" style="left:' + cfg.date2[0] + "px;width:" + cfg.date2[1] + 'px;top:4px;height:52px;border-radius:12px"><span>📅 ' + esc(cfg.date2[2]) + "</span><span>" + esc(cfg.date2[3]) + "</span></div>";
-    if (cfg.date) h += '<div class="status-pill" style="left:' + cfg.date[0] + "px;width:" + cfg.date[1] + "px" + (cfg.date[1] < 200 ? ";font-size:17px;gap:4px" : "") + '"><span class="sun">☀</span>' + esc(cfg.date[2]) + "</div>";
+    if (cfg.date2) h += '<div class="status-pill date2" style="left:' + cfg.date2[0] + "px;width:" + cfg.date2[1] + 'px;top:4px;height:52px;border-radius:12px"><span>📅 ' + esc(liveSeason(cfg.date2[2])) + "</span><span>" + esc(liveShort(cfg.date2[3])) + "</span></div>";
+    if (cfg.date) h += '<div class="status-pill" style="left:' + cfg.date[0] + "px;width:" + cfg.date[1] + "px" + (cfg.date[1] < 200 ? ";font-size:17px;gap:4px" : "") + '"><span class="sun">☀</span>' + esc(liveDate(cfg.date[2])) + "</div>";
     if (cfg.money) h += '<div class="status-pill" style="left:' + cfg.money[0] + "px;width:" + cfg.money[1] + "px" + (cfg.money[1] < 150 ? ";font-size:16px;gap:4px" : "") + '"><span class="coin">$</span><span data-bind="cash">' + fmtYen(state.cash) + "</span></div>";
     if (cfg.speed) h += '<div class="status-pill speed-pill" style="left:' + cfg.speed[0] + "px;width:" + cfg.speed[1] + 'px"><button data-action="speed-pause" aria-label="一時停止">❚❚</button><button class="play" data-action="speed-play" aria-label="再生">▶</button><b id="speed-label">×1</b></div>';
     bar.innerHTML = h;
@@ -125,7 +129,7 @@
     start: function () {
       fit();
       App.init.forEach(function (f) { f(); });
-      var m = /view=([a-z]+)/.exec(location.hash);
+      var m = /view=([a-z-]+)/.exec(location.hash);
       show(m ? m[1] : "title");
     }
   };

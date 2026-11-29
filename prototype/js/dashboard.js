@@ -80,7 +80,7 @@
     h += tx(1372, 730, 280, 64, '<span id="db-profit"></span>', "c", "font-size:48px;font-weight:900");
     h += '<button class="btn-cream btn-bottom abs" ' + box(24, 852, 232, 68) + ' data-go="operation">' + SVG.cal + "営業詳細</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(278, 852, 230, 68) + ' data-go="report">' + SVG.chart + "売上分析</button>";
-    h += '<button class="btn-cream btn-bottom abs" ' + box(530, 852, 218, 68) + ' data-go="research">' + SVG.mega + "広告・宣伝</button>";
+    h += '<button class="btn-cream btn-bottom abs" ' + box(530, 852, 218, 68) + ' data-go="events">' + SVG.mega + "広告・宣伝</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(770, 852, 228, 68) + ' data-go="staff">' + SVG.people + "スタッフ管理</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(1020, 852, 230, 68) + ' data-db="equipment">' + SVG.tools + "設備・拡張</button>";
     h += '<button class="btn-red btn-end abs" id="db-main" ' + box(1274, 852, 382, 68) + ' data-db="main"></button>';

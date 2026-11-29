@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "master_version": "0.3.0-draft",
+  "status": "draft_ui18_prototype",
+  "notes": [
+    "カレンダーは progression_and_events.md §3 に従う: 1年=120日（季節30日×4）、表示は4月始まりの12か月×各10日。曜日は1日目=月曜の7日周期。",
+    "trigger.calendar は {month(1-12), day(1-10), days}。年1回（cooldown_days 120）。",
+    "items はフェア対象のレシピ/セットID。マスタに無いID（kakogawa_local_foods 拡張の local_*）は未統合として表示のみで、開催判定から除外する。",
+    "effect: visitors=来客数補正（全体0〜2倍に制限）、item_bonus=対象商品の選ばれやすさ補正（画面表記『売上ボーナス』）、hype=対象商品の話題（魅力値に加算）。",
+    "mission.type: sell=対象商品の期間合計販売数、visitors=期間合計来客数、revenue_ratio=期間平均売上÷開催前7日平均（終了時判定）。reward: cash(円)/reputation/decoration。",
+    "画面の日付・価格・進捗・報酬量はこのデータとシミュレーション結果から表示する（モックアップの数値は例示）。地域フェアは仕様 §4 の表への追加（2026-11-29 Claude、UI18試作）。"
+  ],
+  "announce": { "cost_yen": 10000, "visitors": 0.10, "note_ja": "告知（チラシ）は開催前の計画中に1回。開催期間の来客+10%（広告と同じく全体上限内）" },
+  "fairs": [
+    {
+      "id": "spring_new_life", "name_ja": "春の新生活フェア", "short_ja": "春の\n新生活フェア", "icon": "sakura", "theme": "sakura",
+      "trigger": { "calendar": { "month": 4, "day": 3, "days": 5 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "新生活の季節。定番のバーガーとセットで、新しいお客さんをお迎えしましょう！",
+      "items": ["classic_v1", "classic_set_v1", "double_cheese_v1"],
+      "ingredients_ja": ["バンズ", "牛パティ", "チェダー", "レタス"],
+      "effect": { "visitors": 0.10, "item_bonus": 0.15, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 60, "reward": { "cash": 30000 } },
+        { "id": "m2", "type": "visitors", "count": 600, "reward": { "reputation": 2 } },
+        { "id": "m3", "type": "revenue_ratio", "ratio": 1.1, "reward": { "decoration": "桜のガーランド" } }
+      ]
+    },
+    {
+      "id": "river_marche", "name_ja": "加古川河川敷マルシェ連動フェア", "short_ja": "加古川\n河川敷マルシェ\n連動フェア", "icon": "leaf", "theme": "green",
+      "trigger": { "calendar": { "month": 6, "day": 4, "days": 3 } }, "priority": 40, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "河川敷のマルシェに合わせて、野菜たっぷりのメニューを届けましょう！",
+      "items": ["classic_v1", "salad_v1", "teriyaki_chicken_v1"],
+      "ingredients_ja": ["レタス", "トマト", "赤たまねぎ"],
+      "effect": { "visitors": 0.10, "item_bonus": 0.20, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 40, "reward": { "cash": 20000 } },
+        { "id": "m2", "type": "revenue_ratio", "ratio": 1.1, "reward": { "decoration": "マルシェの旗" } }
+      ]
+    },
+    {
+      "id": "summer_burger_fair", "name_ja": "夏のバーガーフェア", "short_ja": "夏の\nバーガーフェア", "icon": "sun", "theme": "sky",
+      "trigger": { "calendar": { "month": 7, "day": 1, "days": 10 } }, "priority": 40, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "暑い夏はボリュームと冷たいドリンクで勝負！",
+      "items": ["double_cheese_v1", "hot_v1", "double_set_v1", "cola_v1"],
+      "ingredients_ja": ["牛パティ", "チェダー", "ホットソース"],
+      "effect": { "visitors": 0.10, "item_bonus": 0.20, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 100, "reward": { "cash": 50000 } },
+        { "id": "m2", "type": "revenue_ratio", "ratio": 1.15, "reward": { "reputation": 3 } }
+      ]
+    },
+    {
+      "id": "river_festival", "name_ja": "加古川河川敷まつり", "short_ja": "河川敷\nまつり", "icon": "fireworks", "theme": "night",
+      "trigger": { "calendar": { "month": 8, "day": 10, "days": 2 } }, "priority": 60, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "河川敷のまつりで人出が増えます。ポテトやナゲットなどのスナックがよく売れます！",
+      "items": ["fries_v1", "nuggets_v1", "onion_rings_v1", "bucket_fries_v1"],
+      "ingredients_ja": ["じゃがいも", "鶏肉", "玉ねぎ"],
+      "effect": { "visitors": 0.30, "item_bonus": 0.30, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 60, "reward": { "cash": 30000 } }
+      ]
+    },
+    {
+      "id": "fig_fair", "name_ja": "いちじくフェア", "sub_ja": "加古川・志方いちじく", "short_ja": "いちじくフェア", "icon": "fig", "theme": "fig",
+      "trigger": { "calendar": { "month": 9, "day": 1, "days": 10 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "加古川が誇る特産「志方いちじく」を主役にした、この季節だけのスペシャルフェア！",
+      "items": ["local_fig_sweet_v1", "local_fig_beef_v1", "local_fig_shake_v1"],
+      "ingredients_ja": ["志方いちじく", "クリームチーズ", "はちみつ", "レタス"],
+      "effect": { "visitors": 0.10, "item_bonus": 0.25, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 50, "reward": { "cash": 40000 } },
+        { "id": "m2", "type": "revenue_ratio", "ratio": 1.2, "reward": { "decoration": "いちじくののぼり" } }
+      ]
+    },
+    {
+      "id": "autumn_fair", "name_ja": "新米フェア", "sub_ja": "加古川産", "short_ja": "新米フェア\n（加古川産）", "icon": "rice", "theme": "harvest",
+      "trigger": { "calendar": { "month": 10, "day": 10, "days": 5 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "加古川の新米を使った、ライスバーガーや和風バーガーが登場！",
+      "items": ["local_shikata_katsu_v1", "local_gyu_burger_v1", "local_blackrice_nori_v1"],
+      "ingredients_ja": ["志方米", "紫黒米", "加古川のり"],
+      "effect": { "visitors": 0.0, "item_bonus": 0.20, "hype": 10 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 40, "reward": { "cash": 30000 } }
+      ]
+    },
+    {
+      "id": "katsumeshi_fes", "name_ja": "かつめし祭り", "short_ja": "かつめし\n祭り", "icon": "katsu", "theme": "festival",
+      "trigger": { "calendar": { "month": 11, "day": 2, "days": 6 } }, "priority": 60, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "加古川のご当地グルメ「かつめし」を、バーガースタイルでアレンジ！",
+      "items": ["katsumeshi_v1", "local_katsu_burger_v1", "local_katsu_fries_v1"],
+      "ingredients_ja": ["ビーフカツ", "デミグラス", "キャベツ"],
+      "effect": { "visitors": 0.15, "item_bonus": 0.30, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 20, "reward": { "cash": 30000 } },
+        { "id": "m2", "type": "sell", "count": 50, "reward": { "decoration": "かつめし祭りののぼり" } },
+        { "id": "m3", "type": "revenue_ratio", "ratio": 1.2, "reward": { "reputation": 3 } }
+      ]
+    },
+    {
+      "id": "strawberry_fair", "name_ja": "イチゴフェア", "short_ja": "イチゴ\nフェア", "icon": "strawberry", "theme": "berry",
+      "trigger": { "calendar": { "month": 2, "day": 2, "days": 8 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "旬のイチゴを使った、デザートバーガー＆スイーツが勢ぞろい！",
+      "items": ["strawberry_cream_v1", "shake_v1", "strawberry_pie_v1", "local_strawberry_shake_v1"],
+      "ingredients_ja": ["イチゴ", "ホイップクリーム", "イチゴソース"],
+      "effect": { "visitors": 0.10, "item_bonus": 0.25, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 40, "reward": { "cash": 30000 } },
+        { "id": "m2", "type": "revenue_ratio", "ratio": 1.15, "reward": { "decoration": "イチゴのガーランド" } }
+      ]
+    },
+    {
+      "id": "spring_gourmet", "name_ja": "春のご当地グルメフェア", "short_ja": "春の\nご当地グルメ\nフェア", "icon": "sakura", "theme": "sakura",
+      "trigger": { "calendar": { "month": 3, "day": 3, "days": 6 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "加古川の食材を使った特別メニューで、地域の魅力を発信しよう！",
+      "items": ["katsumeshi_v1", "local_wagyu_burger_v1", "local_egg_burger_v1"],
+      "ingredients_ja": ["加古川和牛", "かつめしソース", "加古川のこだわり卵"],
+      "effect": { "visitors": 0.20, "item_bonus": 0.10, "hype": 0 },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 30, "reward": { "cash": 30000 } },
+        { "id": "m2", "type": "visitors", "count": 800, "reward": { "reputation": 2 } }
+      ]
+    }
+  ],
+  "incidents": [
+    { "id": "first_open", "name_ja": "はじめての開店", "trigger": { "type": "first_open" }, "priority": 90, "once": true, "message_ja": "いよいよ開店です！最初のお客さんを迎えましょう。" },
+    { "id": "first_profit", "name_ja": "はじめての黒字", "trigger": { "type": "first_profit" }, "priority": 80, "once": true, "message_ja": "初めての営業黒字を達成しました！" },
+    { "id": "sellout", "name_ja": "完売", "trigger": { "type": "sellout" }, "priority": 70, "cooldown_days": 1, "once": false, "message_ja": "売り切れが出ました。仕入れ量を見直しましょう。" },
+    { "id": "queue", "name_ja": "行列", "trigger": { "type": "queue", "count": 8, "sec": 120 }, "priority": 60, "cooldown_days": 3, "once": false, "message_ja": "行列ができています。スタッフの増員を検討しましょう。" }
+  ]
+}
