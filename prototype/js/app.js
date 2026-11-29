@@ -76,6 +76,7 @@
     $("#chrome").classList.toggle("hidden", !dark);
     if (dark) renderTopbar(view);
     if (App.onShow[view]) App.onShow[view]();
+    App.afterShow.forEach(function (f) { try { f(view); } catch (e) { console.error(e); } });
     if (location.hash !== "#view=" + view) history.replaceState(null, "", "#view=" + view + (overlayOn ? "&overlay" : ""));
     updateOverlay();
   }
@@ -138,7 +139,7 @@
   window.App = {
     prefs: prefs, setPref: setPref,
     state: state, show: show, toast: toast, modal: modal, confirm: confirm, closeModal: closeModal, settings: settings,
-    fmtYen: fmtYen, $: $, $all: $all, el: el, esc: esc, ICON: ICON, onShow: {}, init: [],
+    fmtYen: fmtYen, $: $, $all: $all, el: el, esc: esc, ICON: ICON, onShow: {}, afterShow: [], init: [],
     start: function () {
       fit();
       App.init.forEach(function (f) { f(); });

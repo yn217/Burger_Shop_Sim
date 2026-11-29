@@ -357,6 +357,24 @@ const restock = (s) => {
   check("equipment needs cash", /資金/.test(P.canBuyEquipment("grill")) && !P.buyEquipment("grill"));
 }
 
+// save compatibility, shop name, tutorial flag (data_and_persistence_contract.md §3, SAVE-01)
+{
+  const A = Sim.createSim(master, { seed: 4, shopName: "テスト堂", tutorial: true });
+  check("shop name and tutorial step start as chosen", A.state.shopName === "テスト堂" && A.state.tutorial && A.state.tutorial.step === 0);
+  A.setTutorial(3); A.runDay();
+  const B = Sim.createSim(master, { seed: 1 }); B.load(A.save());
+  check("shop name and tutorial step survive save/load", B.state.shopName === "テスト堂" && B.state.tutorial.step === 3);
+  check("skipping the tutorial keeps the same start (menu, cash, staff)", (() => { const T = Sim.createSim(master, { seed: 7, tutorial: true }), N = Sim.createSim(master, { seed: 7 }); T.setTutorial(null); return Sim.canonical(T.save().payload) === Sim.canonical(N.save().payload); })());
+  const doc = A.save();
+  const other = { ...doc, master_version: "older-master" };
+  check("save from another master_version loads when every ID still exists", (() => { try { Sim.createSim(master, { seed: 1 }).load(other); return true; } catch (e) { return false; } })());
+  const badPayload = JSON.parse(JSON.stringify(doc.payload)); badPayload.lots.push({ id: "lot_x", ingredient_id: "dragon_fruit_x", qty: 1, reserved: 0, expiry_day: 99 });
+  const bad = { ...doc, master_version: "older-master", payload: badPayload, checksum: Sim.sha256(Sim.canonical(badPayload)) };
+  check("save with IDs missing from the master is refused with the IDs", (() => { try { Sim.createSim(master, { seed: 1 }).load(bad); return false; } catch (e) { return /dragon_fruit_x/.test(e.message); } })());
+  check("newer schema_version is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: 2 }); return false; } catch (e) { return /newer/.test(e.message); } })());
+  check("older schema_version without a migration is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: 0 }); return false; } catch (e) { return /migration/.test(e.message); } })());
+}
+
 // menu / price / retire / player sets (ui_and_screen_flow UI03/06/14, product_development.md §8)
 {
   const M2 = Sim.createSim(master, { seed: 9 });

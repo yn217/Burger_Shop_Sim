@@ -26,8 +26,19 @@
       var b = e.target.closest("[data-title]"); if (!b) return;
       var k = b.dataset.title;
       if (k === "new") {
-        var start = function (dk) { var go = function () { App.game.newGame(null, dk); App.show("dashboard"); }; if (App.game.hasSave()) App.confirm("新規ゲーム", "新しく始めても、保存枠のデータはそのまま残ります（保存時に上書き確認）。", "はじめる", go); else go(); };
-        App.modal("新規ゲーム", "店名：バーガーショップ加古川\n加古川西・米田方面の空き店舗から開業します（スタッフ2人）。\n\n難易度を選んでください（あとから変更できません）\n・やさしい：資金 ¥4,500,000・来店需要 ×1.15・競合の魅力 ×0.8\n・ふつう：資金 ¥3,000,000\n・むずかしい：資金 ¥2,000,000・来店需要 ×0.9・競合の魅力 ×1.2", [["やさしい", function () { start("easy"); }, "btn-cream"], ["ふつう", function () { start("normal"); }, "btn-red"], ["むずかしい", function () { start("hard"); }, "btn-cream"]]);
+        /* new game: difficulty -> shop name + tutorial choice (ui_and_screen_flow.md §1). Skipping the tutorial gives the same start. */
+        var named = function (dk) {
+          App.modal("店名とチュートリアル", "店名を入力してください（16文字まで）。\n\nチュートリアルでは、定番バーガー開発→試食→価格→サイド→セット→仕入れ→初営業→日報の順に画面を案内します。スキップしても初期資金・メニュー・在庫は同じです。", [
+            ["スキップして開始", function () { begin(dk, false); }, "btn-cream"], ["チュートリアルで開始", function () { begin(dk, true); }, "btn-red"]]);
+          var inp = document.createElement("input"); inp.id = "ng-name"; inp.className = "ng-name"; inp.maxLength = 16; inp.value = "バーガーショップ加古川";
+          App.$("#modal-body").appendChild(inp); inp.focus(); inp.select();
+        };
+        var begin = function (dk, tut) {
+          var nm = (document.getElementById("ng-name") || {}).value;
+          App.game.newGame(null, dk, { shopName: nm, tutorial: tut }); App.show(tut ? "recipe" : "dashboard");
+        };
+        var start = function (dk) { if (App.game.hasSave()) App.confirm("新規ゲーム", "新しく始めても、保存枠のデータはそのまま残ります（保存時に上書き確認）。", "はじめる", function () { named(dk); }); else named(dk); };
+        App.modal("新規ゲーム", "加古川西・米田方面の空き店舗から開業します（スタッフ2人）。\n\n難易度を選んでください（あとから変更できません）\n・やさしい：資金 ¥4,500,000・来店需要 ×1.15・競合の魅力 ×0.8\n・ふつう：資金 ¥3,000,000\n・むずかしい：資金 ¥2,000,000・来店需要 ×0.9・競合の魅力 ×1.2", [["やさしい", function () { start("easy"); }, "btn-cream"], ["ふつう", function () { start("normal"); }, "btn-red"], ["むずかしい", function () { start("hard"); }, "btn-cream"]]);
       }
       else if (k === "continue") App.game.continueGame();
       else if (k === "settings") App.settings();

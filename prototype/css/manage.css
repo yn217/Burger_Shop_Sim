@@ -148,3 +148,20 @@
 .t-intro-in small { font-size: 18px; opacity: .8; }
 @keyframes t-bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 .eq-in { padding-top: 6px; } .eq-in .mg-kv b { font-size: 16px; } .eq-in .mg-note { position: static; margin: 8px 18px 0; }
+
+/* first-day tutorial card (tutorial.js) — bottom centre, above the screens' bottom buttons; foldable */
+.tut { position: absolute; left: 560px; top: 712px; width: 552px; z-index: 40; padding: 12px 16px 12px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #f7e7c8); color: #3b2414; box-shadow: 0 0 0 3px #8c3b17, 0 8px 18px rgba(0, 0, 0, .45); font-weight: 800; }
+.tut.hidden { display: none; }
+.tut.folded { left: 640px; top: 880px; width: auto; padding: 0; background: none; box-shadow: none; }
+.tut-pill { height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #e2563c, #a8231a); color: #fff; font: 900 17px var(--font); box-shadow: 0 0 0 2px #ffe08a, 0 4px 8px rgba(0, 0, 0, .4); cursor: pointer; }
+.tut-hd { display: flex; align-items: center; gap: 12px; }
+.tut-hd b { font-size: 16px; color: #fff; background: linear-gradient(180deg, #7a4220, #4a2410); padding: 3px 12px; border-radius: 10px; }
+.tut-hd span { flex: 1; font-size: 22px; font-weight: 900; color: #a8231a; }
+.tut-x { width: 34px; height: 30px; border: 0; border-radius: 8px; background: #ead2a8; color: #4a2410; font: 900 20px var(--font); cursor: pointer; }
+.tut-d { margin: 8px 0 6px; font-size: 16px; line-height: 1.45; }
+.tut-dots { display: flex; gap: 6px; margin-bottom: 8px; }
+.tut-dots i { width: 26px; height: 8px; border-radius: 4px; background: #e2d4b8; }
+.tut-dots i.ok { background: #6aa84f; } .tut-dots i.on { background: #e2563c; }
+.tut-acts { display: flex; justify-content: flex-end; gap: 10px; }
+.tut-acts button { height: 42px; padding: 0 22px; font-size: 17px; border-radius: 21px; }
+.ng-name { display: block; width: 100%; margin-top: 14px; height: 48px; padding: 0 14px; border: 2px solid #c79a6a; border-radius: 10px; font: 800 22px var(--font); color: #3b2414; background: #fffdf7; box-sizing: border-box; }

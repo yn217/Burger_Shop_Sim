@@ -7,8 +7,9 @@
   var G = { sim: null, speed: 1, listeners: [] };
   App.game = G;
 
-  function newGame(seed, difficulty) {
-    G.sim = Sim.createSim(M, { seed: seed == null ? (Date.now() % 100000) : seed, difficulty: difficulty, now: function () { return Date.now(); } });
+  function newGame(seed, difficulty, extra) {
+    extra = extra || {};
+    G.sim = Sim.createSim(M, { seed: seed == null ? (Date.now() % 100000) : seed, difficulty: difficulty, shopName: extra.shopName, tutorial: !!extra.tutorial, now: function () { return Date.now(); } });
     G.speed = 1; notify();
   }
   G.newGame = newGame;

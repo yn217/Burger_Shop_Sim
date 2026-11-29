@@ -48,7 +48,7 @@
 
   function build() {
     var h = '<img class="plate" style="top:62px;height:879px" src="placeholder/plate_dashboard.jpg" alt="">';
-    h += tx(94, 78, 210, 44, '<span id="db-store"></span>', "w", "font-size:33px;font-weight:900;text-shadow:0 2px 2px rgba(0,0,0,.6)");
+    h += tx(94, 74, 210, 52, '<span id="db-store" style="line-height:1"></span>', "w", "font-size:30px;font-weight:900;text-shadow:0 2px 2px rgba(0,0,0,.6)");
     h += tx(334, 84, 190, 34, '<span id="db-phase" style="font-size:22px"></span><span id="db-phase2" style="font-size:15px"></span>', "w c");
     h += tx(586, 82, 76, 36, '<span id="db-clock"></span>', "w", "font-size:27px");
     h += tx(732, 82, 236, 36, '来店客　<b id="db-visitors" style="font-size:26px">0</b><span style="font-size:20px">人</span><span style="font-size:15px">（予測 <span id="db-forecast">0</span>人）</span>', "w", "font-size:19px");
@@ -127,7 +127,8 @@
     if (!$("#db-clock")) return;
     var G = App.game, sim = G.sim, S = sim.state, planning = S.phase === "PLANNING", report = S.phase === "REPORT";
     var last = S.reports[S.reports.length - 1];
-    $("#db-store").textContent = G.storeName();
+    // shop name chosen at new game (small, above) + this store's district name
+    $("#db-store").innerHTML = '<small style="display:block;font-size:15px;line-height:1.1;font-weight:800;white-space:nowrap">' + App.esc(S.shopName || "") + "</small>" + App.esc(G.storeName());
     var ph = G.phaseLabel(); $("#db-phase").textContent = ph[0]; $("#db-phase2").textContent = ph[1];
     $("#db-clock").textContent = G.clock();
     $("#db-visitors").textContent = planning ? 0 : report ? last.visitors : S.dayStats.arrivals;

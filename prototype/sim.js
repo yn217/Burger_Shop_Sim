@@ -109,7 +109,9 @@
       customers: [], orders: [], jobs: [], ledger: [], reports: [], usage: [], schedule: [], dayStats: null,
       next: { customer: 1, order: 1, job: 1, event: 1, lot: 1 },
       rng: { demand: rngSave(pcgNew(seed, 1)), choice: rngSave(pcgNew(seed, 2)), customer: rngSave(pcgNew(seed, 3)), weather: rngSave(pcgNew(seed, 4)), events: rngSave(pcgNew(seed, 5)) },
-      weather: "晴れ", appliedEvents: {}, events: newEventsState(), chain: null, research: null, ads: []
+      weather: "晴れ", appliedEvents: {}, events: newEventsState(), chain: null, research: null, ads: [],
+      // shop name and tutorial progress (ui_and_screen_flow.md: 新規開始で店名・チュートリアル選択). tutorial: null = off/finished, {step} = guiding
+      shopName: String(opts.shopName || "バーガーショップ加古川").slice(0, 16), tutorial: opts.tutorial ? { step: 0 } : null
     };
     var R = {}; // live rng objects
     function syncRngIn() { Object.keys(S.rng).forEach(function (k) { R[k] = rngLoad(S.rng[k]); }); }
@@ -1092,16 +1094,44 @@
     }
 
     /* ---------- persistence ---------- */
+    function setShopName(name) { name = String(name || "").trim().slice(0, 16); if (!name) return false; S.shopName = name; return true; }
+    function setTutorial(step) { S.tutorial = step == null ? null : { step: step }; }
+    /* save compatibility (data_and_persistence_contract.md §3): older schema versions go through one-step pure migrations
+       on a copy; newer ones are refused. A different master_version is accepted only when every ID the save uses still
+       exists in the loaded master (recipes keep their own snapshot in extraRecipes); otherwise the missing IDs are reported. */
+    var SAVE_SCHEMA = 1, MIGRATIONS = {
+      // 0: function (doc) { ...; doc.schema_version = 1; return doc; }
+    };
+    function migrate(doc) {
+      var d = JSON.parse(JSON.stringify(doc));
+      while (d.schema_version < SAVE_SCHEMA) {
+        if (!MIGRATIONS[d.schema_version]) throw new Error("no migration from schema_version " + d.schema_version);
+        d = MIGRATIONS[d.schema_version](d);
+      }
+      return d;
+    }
+    function missingRefs(p) {
+      var miss = {};
+      function ing(id) { if (!eng.ingredient(id)) miss["ingredient:" + id] = 1; }
+      Object.keys(p.extraRecipes || {}).forEach(function (k) { (p.extraRecipes[k].parts || []).forEach(function (x) { ing(x.ingredient_id); }); });
+      (p.lots || []).forEach(function (l) { ing(l.ingredient_id); });
+      (p.menu || []).forEach(function (m) { if (!(recipes[m.id] || (p.extraRecipes || {})[m.id] || (p.extraSets || {})[m.id] || master.recipes.sets.some(function (x) { return x.id === m.id; }))) miss["menu:" + m.id] = 1; });
+      return Object.keys(miss);
+    }
     function save(slot) {
       syncRngOut();
       var payload = JSON.parse(JSON.stringify(S));
       return { schema_version: 1, master_version: master.ingredients.master_version, game_build: "prototype", slot_id: slot || "manual", save_sequence: S.tick, saved_at: opts.now ? opts.now() : 0, checksum: sha256(canonical(payload)), payload: payload };
     }
     function load(doc) {
-      if (!doc || doc.schema_version !== 1) throw new Error("unsupported schema_version");
-      if (doc.schema_version > 1) throw new Error("newer save");
-      if (doc.master_version !== master.ingredients.master_version) throw new Error("master_version mismatch");
+      if (!doc || typeof doc.schema_version !== "number") throw new Error("unsupported schema_version");
+      if (doc.schema_version > SAVE_SCHEMA) throw new Error("newer save");
       if (sha256(canonical(doc.payload)) !== doc.checksum) throw new Error("checksum mismatch");
+      doc = migrate(doc);
+      if (doc.master_version !== master.ingredients.master_version) {
+        var miss = missingRefs(doc.payload);
+        if (miss.length) throw new Error("master_version mismatch (" + doc.master_version + " → " + master.ingredients.master_version + "): " + miss.slice(0, 5).join(", "));
+      }
       var p = JSON.parse(JSON.stringify(doc.payload));
       Object.keys(S).forEach(function (k) { delete S[k]; });
       Object.keys(p).forEach(function (k) { S[k] = p[k]; });
@@ -1113,6 +1143,8 @@
       if (!S.research) S.research = newResearch();
       if (!S.ads) S.ads = [];
       if (S.unpaidDays == null) S.unpaidDays = 0;
+      if (!S.shopName) S.shopName = "バーガーショップ加古川";
+      if (S.tutorial === undefined) S.tutorial = null;
       if (!S.rng.events) S.rng.events = rngSave(pcgNew(S.seed, 5));
       appealDay = { day: -1, v: 0 };
       Object.keys(sets).forEach(function (k) { if (!master.recipes.sets.some(function (x) { return x.id === k; })) delete sets[k]; });
@@ -1125,7 +1157,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };
