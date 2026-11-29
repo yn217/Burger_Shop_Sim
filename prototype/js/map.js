@@ -1,4 +1,4 @@
-/* UI12 街マップ・出店 — 04_city_map.png (plate + HTML). District values come from data/city_and_operations.json. */
+/* UI12 街マップ・出店 — layout of 04_city_map.png rebuilt in HTML over the clean background prototype/assets/kakogawa_map.png (Codex 07:54). District values come from data/city_and_operations.json. */
 (function () {
   "use strict";
   var esc = App.esc, fmtYen = App.fmtYen, box = App.box, tx = App.tx, bx = App.bx, plate = App.plate;
@@ -6,7 +6,8 @@
   var byId = {}; C.districts.forEach(function (d) { byId[d.id] = d; });
   // List rows as in the mockup (label + sub-label), linked to master district ids.
   var LIST = [["station", "加古川駅前", "商業・通勤・学生"], ["east", "東加古川", "学生・若者・家族"], ["befu", "別府", "大型商業・ファミリー"], ["noguchi", "野口", "住宅・買い物客"], ["onoe", "尾上", "住宅・車利用客"], ["west", "加古川西", "地域住民・長期顧客"], ["shikata", "志方", "郊外・ドライブ"], ["kanno", "神野・両荘", "地域密着・農村"], ["coast", "臨海工業地域", "工場勤務・昼食需要"]];
-  var PILLS = { shikata: [416, 240, 90, 28], kanno: [886, 214, 132, 30], west: [373, 382, 109, 29], station: [660, 389, 143, 32], east: [1040, 402, 118, 31], noguchi: [900, 552, 90, 29], onoe: [676, 631, 85, 28], befu: [1043, 644, 90, 30], coast: [640, 741, 158, 30] };
+  // label positions follow the background geography: river west of the station, farmland north, port south-east
+  var PILLS = { shikata: [318, 152, 90, 28], kanno: [640, 150, 132, 30], noguchi: [1012, 196, 90, 29], west: [300, 446, 109, 29], station: [872, 290, 143, 32], east: [1046, 452, 118, 31], befu: [744, 566, 90, 30], onoe: [866, 772, 85, 28], coast: [1040, 664, 158, 30] };
   var ACCESS = { station: "加古川駅から徒歩2分", east: "東加古川駅から徒歩5分", befu: "別府駅から徒歩6分", noguchi: "県道沿い・住宅地", onoe: "国道2号沿い", west: "加古川大堰の西岸", shikata: "郊外・県道沿い", kanno: "農村部・幹線道路沿い", coast: "工業地帯の入口", bypass: "加古川バイパス出口付近" };
   var SEG_JA = { general: "一般客", commuter: "通勤客", student: "学生", family: "ファミリー", senior: "シニア", factory: "工場勤務", driver: "ドライバー", health: "健康志向", premium: "高級志向", big_eater: "大食い", trend: "流行好き", spicy: "辛党" };
   var TYPE_JA = { standard: "標準店", small: "小型店", roadside: "ロードサイド", large: "大型店" };
@@ -14,17 +15,21 @@
   App.mapState = function () { return sel; };
 
   function build() {
-    var h = plate("map", 54);
+    var h = '<img class="plate" style="top:0;height:941px" src="assets/kakogawa_map.png" alt="">';
+    // panels that the mockup had baked into the plate
+    h += '<div class="abs map-panel dark" ' + box(16, 62, 704, 66) + '></div><div class="abs map-panel" ' + box(10, 136, 266, 692) + '></div><div class="abs map-panel" ' + box(1192, 68, 470, 772) + '></div>';
+    h += '<div class="abs map-band" ' + box(26, 142, 234, 38) + '></div><div class="abs map-band" ' + box(1208, 74, 438, 46) + '></div><div class="abs map-band red" ' + box(1206, 133, 180, 30) + '></div>';
+    h += '<div class="abs map-band" ' + box(1208, 514, 438, 40) + '></div><div class="abs map-band" ' + box(1208, 669, 438, 38) + '></div>';
+    h += '<div class="abs map-panel" ' + box(328, 698, 210, 126) + '></div>';
     h += tx(104, 70, 284, 54, "街マップ・出店", "", "font-size:38px;letter-spacing:-1px;font-weight:900;color:#fff4dc;text-shadow:0 3px 0 #3a2008");
     h += tx(392, 68, 320, 52, "加古川市をモデルにした街で、<br>新しい店舗の出店先を選びましょう。", "col w", "font-size:18px;line-height:1.5;font-weight:700;text-shadow:0 1px 3px #000");
     h += tx(60, 144, 110, 34, "地区一覧", "w", "font-size:23px;font-weight:900");
-    h += tx(388, 150, 230, 40, '加古川市<small style="font-size:14px;margin-left:4px">(ゲーム内マップ)</small>', "", "font-size:25px;font-weight:900");
     h += '<div id="map-list"></div>';
     LIST.forEach(function (r) {
       var p = PILLS[r[0]];
       h += '<button class="abs map-pill" ' + box(p[0] - 8, p[1] - 4, p[2] + 16, p[3] + 8) + ' data-district="' + r[0] + '">' + (r[0] === "coast" ? "臨海工業地域" : r[1]) + "</button>";
     });
-    [["選択中の区画", 718], ["出店可能な区画", 746], ["自社店舗（出店済み）", 776], ["条件達成で解放", 806]].forEach(function (l) { h += tx(342, l[1] - 12, 140, 24, l[0], "", "font-size:14px"); });
+    [["選択中の区画", 718, '<i class="map-sw on"></i>'], ["出店可能な区画", 746, '<i class="map-sw"></i>'], ["自社店舗（出店済み）", 776, '<span class="map-mk own sm">🏠</span>'], ["競合店舗", 806, '<span class="map-mk rv sm">🍔</span>']].forEach(function (l) { h += tx(342, l[1] - 12, 190, 24, l[2] + l[0], "", "font-size:14px;gap:8px;align-items:center"); });
     h += '<div id="map-marks"></div><div id="map-detail"></div>';
     h += '<button class="btn-cream abs" ' + bx(362, 862, 232, 58, "border-radius:28px;font-size:23px;gap:10px") + ' data-mact="report">📋 商圏レポート</button>';
     h += '<button class="btn-cream abs" ' + bx(618, 862, 250, 58, "border-radius:28px;font-size:23px;gap:10px") + ' data-mact="demand">📈 エリアの需要動向</button>';
@@ -97,6 +102,9 @@
     h += tx(1250, 80, 210, 36, "出店候補地の詳細", "w", "font-size:24px;font-weight:900");
     h += tx(1212, 136, 168, 25, d.name_ja.replace(/・.*/, "") + "エリア", "c w", "font-size:16px");
     h += tx(1208, 168, 240, 40, site ? siteName(site) : "空き区画なし", "", "font-size:27px;font-weight:900;text-shadow:0 0 6px #fff,0 0 3px #fff");
+    // "site photo" slot of the mockup: the selected district cut out of the background map at 2x
+    var pp = PILLS[sel] || [836, 470, 0, 0], cx = pp[0] + pp[2] / 2, cy = pp[1] + pp[3] + 40;
+    h += '<div class="abs map-photo" ' + 'style="--x:1210;--y:208;--w:434;--h:92;background-position:' + Math.round(217 - cx * 2) + "px " + Math.round(46 - cy * 2) + 'px"></div>';
     var traffic = Math.max(1, Math.min(6, Math.round(d.base_daily_demand / 40)));
     var rows = [["立地", ACCESS[sel]], ["想定客層", topSegs(d).join("・")], ["賃料（月額）", '<b style="color:#c4301f;font-size:22px">' + fmtYen(est.rent) + "</b>"], ["店舗面積", site ? "約" + Math.round(site.area_tiles * 1.5) + "m²（" + TYPE_JA[site.store_type] + "）" : "—"], ["交通量", '<span class="map-traffic">' + [0, 1, 2, 3, 4, 5].map(function (k) { return "<i" + (k < traffic ? ' class="on"' : "") + "></i>"; }).join("") + '</span><small style="margin-left:8px;font-size:15px">' + ["(少ない)", "(少ない)", "(ふつう)", "(多い)", "(多い)", "(非常に多い)", "(非常に多い)"][traffic] + "</small>"], ["競合状況", "バーガー店 " + rivals + "店舗（" + (rivals ? rivals > 1 ? "多い" : "中" : "なし") + "）" + (mine ? "・自社" + mine : "")]];
     rows.forEach(function (r, i) { var y = 310 + i * 32.8; h += tx(1250, y, 120, 28, r[0], "", "font-size:18px") + tx(1392, y, 254, 28, r[1], "", "font-size:17px;letter-spacing:-.3px"); });

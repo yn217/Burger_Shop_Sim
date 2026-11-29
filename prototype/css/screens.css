@@ -135,6 +135,14 @@
 .map-pill.on { background: linear-gradient(180deg, #d9412c, #9e1c12); box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px #7a1a0c, 0 0 12px rgba(255,200,80,.8); }
 .map-pill:hover { filter: brightness(1.12); }
 .map-selrow { border-radius: 8px; background: linear-gradient(180deg, #ffe7a0, #fbd36a); box-shadow: 0 0 0 2px #e0a83c; mix-blend-mode: multiply; pointer-events: none; }
+.map-panel { border-radius: 16px; background: rgba(255, 247, 230, .93); box-shadow: 0 0 0 3px #6e3a1c, 0 6px 14px rgba(0, 0, 0, .35); }
+.map-panel.dark { background: linear-gradient(180deg, rgba(58, 30, 10, .86), rgba(40, 20, 6, .78)); box-shadow: 0 0 0 2px #c79a5a, 0 6px 14px rgba(0, 0, 0, .35); }
+.map-band { border-radius: 10px; background: linear-gradient(180deg, #7a4220, #4a2410); box-shadow: inset 0 0 0 1.5px #c79a5a; }
+.map-band.red { border-radius: 15px; background: linear-gradient(180deg, #c8402c, #8e1c12); }
+.map-sw { display: inline-block; width: 30px; height: 16px; border-radius: 8px; background: linear-gradient(180deg, #6e3a1c, #4a2410); box-shadow: 0 0 0 1.5px #f2dcb4, 0 0 0 2.5px #4a2410; }
+.map-sw.on { background: linear-gradient(180deg, #d9412c, #9e1c12); }
+.map-mk.sm { height: 20px; padding: 0 4px; font-size: 12px; }
+.map-photo { border-radius: 10px; background-image: url("../assets/kakogawa_map.png"); background-size: 3344px 1882px; box-shadow: 0 0 0 2px #c79a5a, inset 0 0 0 1px rgba(0,0,0,.2); }
 .map-traffic { display: inline-flex; gap: 3px; }
 .map-traffic i { width: 17px; height: 17px; border-radius: 3px; background: #e2dccb; box-shadow: inset 0 0 0 1px #c9c1a8; }
 .map-traffic i.on { background: linear-gradient(180deg, #8ad35a, #4ea52a); box-shadow: inset 0 0 0 1px #3c8a1e; }
