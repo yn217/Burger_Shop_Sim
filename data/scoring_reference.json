@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "master_version": "0.3.0-draft",
+  "status": "reference_calculations_not_game_execution",
+  "targets": {
+    "savory_burger": [
+      20,
+      30,
+      15,
+      55,
+      5,
+      10,
+      40,
+      45
+    ],
+    "sweet_burger": [
+      65,
+      12,
+      15,
+      12,
+      5,
+      0,
+      35,
+      40
+    ],
+    "dessert": [
+      65,
+      12,
+      15,
+      12,
+      5,
+      0,
+      35,
+      40
+    ],
+    "fried_side": [
+      18,
+      35,
+      8,
+      40,
+      4,
+      8,
+      40,
+      45
+    ],
+    "salad": [
+      20,
+      15,
+      20,
+      20,
+      4,
+      0,
+      10,
+      25
+    ],
+    "soup": [
+      25,
+      30,
+      10,
+      50,
+      4,
+      5,
+      20,
+      40
+    ],
+    "drink": [
+      50,
+      5,
+      20,
+      5,
+      10,
+      0,
+      5,
+      25
+    ]
+  },
+  "synergies": [
+    {
+      "a": [
+        "beef_patty",
+        "wagyu"
+      ],
+      "b": [
+        "cheddar"
+      ],
+      "delta": 8
+    },
+    {
+      "a": [
+        "chicken_patty",
+        "chicken_cutlet"
+      ],
+      "b": [
+        "teriyaki"
+      ],
+      "delta": 8
+    },
+    {
+      "a": [
+        "white_fish",
+        "shrimp_cutlet"
+      ],
+      "b": [
+        "tartar"
+      ],
+      "delta": 8
+    },
+    {
+      "a": [
+        "beef_cutlet"
+      ],
+      "b": [
+        "demi"
+      ],
+      "delta": 10
+    },
+    {
+      "a": [
+        "pork_patty",
+        "bacon"
+      ],
+      "b": [
+        "pineapple"
+      ],
+      "delta": 6
+    },
+    {
+      "a": [
+        "bacon"
+      ],
+      "b": [
+        "egg"
+      ],
+      "delta": 6
+    },
+    {
+      "a": [
+        "beef_patty",
+        "wagyu"
+      ],
+      "b": [
+        "chocolate"
+      ],
+      "delta": -8
+    },
+    {
+      "a": [
+        "natto"
+      ],
+      "b": [
+        "blue_cheese"
+      ],
+      "delta": -8
+    }
+  ],
+  "axis_order": [
+    "taste",
+    "texture",
+    "aroma",
+    "appearance",
+    "volume",
+    "health",
+    "ease",
+    "novelty"
+  ],
+  "weights": [
+    0.35,
+    0.15,
+    0.1,
+    0.1,
+    0.1,
+    0.05,
+    0.1,
+    0.05
+  ],
+  "cases": [
+    {
+      "recipe_version_id": "classic_v1",
+      "cost_yen": 123,
+      "mass_g": 158.75,
+      "height_mm": 67,
+      "tags": [],
+      "axes": [
+        87.23951,
+        74.879921,
+        99.538462,
+        85,
+        51.59375,
+        61.375819,
+        100,
+        15
+      ],
+      "score": 79.197829,
+      "display_score": 79,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "double_cheese_v1",
+      "cost_yen": 211,
+      "mass_g": 223.5,
+      "height_mm": 76,
+      "tags": [],
+      "axes": [
+        90.384228,
+        73.068792,
+        84.174497,
+        75,
+        72.6375,
+        42.572148,
+        97,
+        15
+      ],
+      "score": 78.354606,
+      "display_score": 78,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "teriyaki_chicken_v1",
+      "cost_yen": 108,
+      "mass_g": 158.75,
+      "height_mm": 64,
+      "tags": [],
+      "axes": [
+        97.580189,
+        74.454724,
+        98.075472,
+        80,
+        51.59375,
+        51.698997,
+        100,
+        15
+      ],
+      "score": 81.623147,
+      "display_score": 82,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "katsumeshi_v1",
+      "cost_yen": 178,
+      "mass_g": 176.5,
+      "height_mm": 62,
+      "tags": [
+        "local"
+      ],
+      "axes": [
+        99.317552,
+        77.405807,
+        96.86836,
+        75,
+        57.3625,
+        53.015887,
+        100,
+        30
+      ],
+      "score": 83.445895,
+      "display_score": 83,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "tower10_v1",
+      "cost_yen": 757,
+      "mass_g": 761.5,
+      "height_mm": 201,
+      "tags": [
+        "giant"
+      ],
+      "axes": [
+        83.589731,
+        60.076001,
+        75.850288,
+        62.85,
+        100,
+        39.267274,
+        0,
+        76.1
+      ],
+      "score": 67.906199,
+      "display_score": 68,
+      "rank": "B"
+    },
+    {
+      "recipe_version_id": "donut_bacon_v1",
+      "cost_yen": 168,
+      "mass_g": 160.75,
+      "height_mm": 72,
+      "tags": [
+        "sweet_savory",
+        "unusual_bun"
+      ],
+      "axes": [
+        86.010719,
+        72.610809,
+        96.887967,
+        70,
+        52.24375,
+        43.456086,
+        99,
+        45
+      ],
+      "score": 77.231349,
+      "display_score": 77,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "strawberry_cream_v1",
+      "cost_yen": 130,
+      "mass_g": 135,
+      "height_mm": 64,
+      "tags": [],
+      "axes": [
+        92.555556,
+        71.083333,
+        98.666667,
+        80,
+        43.875,
+        62.777778,
+        100,
+        15
+      ],
+      "score": 79.2,
+      "display_score": 79,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "hot_v1",
+      "cost_yen": 143,
+      "mass_g": 161.75,
+      "height_mm": 62,
+      "tags": [
+        "extreme_spicy"
+      ],
+      "axes": [
+        90.026952,
+        72.8466,
+        78.743494,
+        80,
+        52.56875,
+        51.729554,
+        100,
+        30
+      ],
+      "score": 77.654125,
+      "display_score": 78,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "empty_v1",
+      "cost_yen": 40,
+      "mass_g": 60,
+      "height_mm": 40,
+      "tags": [],
+      "axes": [
+        69,
+        70.25,
+        88,
+        70,
+        19.5,
+        66.8,
+        100,
+        15
+      ],
+      "score": 66.5275,
+      "display_score": 67,
+      "rank": "B"
+    },
+    {
+      "recipe_version_id": "fries_v1",
+      "cost_yen": 44,
+      "mass_g": 91,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        82.892857,
+        77.60989,
+        73.55102,
+        75,
+        59.15,
+        55.790816,
+        100,
+        15
+      ],
+      "score": 74.963626,
+      "display_score": 75,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "bucket_fries_v1",
+      "cost_yen": 150,
+      "mass_g": 362,
+      "height_mm": 0,
+      "tags": [
+        "giant"
+      ],
+      "axes": [
+        82.824468,
+        77.679558,
+        74.723404,
+        75,
+        100,
+        56.25,
+        76.3,
+        30
+      ],
+      "score": 77.555338,
+      "display_score": 78,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "choco_fries_v1",
+      "cost_yen": 58,
+      "mass_g": 105,
+      "height_mm": 0,
+      "tags": [
+        "unusual_pair"
+      ],
+      "axes": [
+        79.642857,
+        76.25,
+        78.571429,
+        75,
+        68.25,
+        55.385714,
+        100,
+        30
+      ],
+      "score": 75.763929,
+      "display_score": 76,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "nuggets_v1",
+      "cost_yen": 106,
+      "mass_g": 100,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        85.3125,
+        77.525,
+        80.5,
+        75,
+        65,
+        53.8125,
+        100,
+        15
+      ],
+      "score": 76.97875,
+      "display_score": 77,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "onion_rings_v1",
+      "cost_yen": 83,
+      "mass_g": 90,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        82.75,
+        77.75,
+        76,
+        70,
+        58.5,
+        56.75,
+        100,
+        15
+      ],
+      "score": 74.6625,
+      "display_score": 75,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "salad_v1",
+      "cost_yen": 67,
+      "mass_g": 100,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        90.4375,
+        81.575,
+        97,
+        80,
+        65,
+        83.7125,
+        100,
+        15
+      ],
+      "score": 83.025,
+      "display_score": 83,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "corn_soup_v1",
+      "cost_yen": 48,
+      "mass_g": 150,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        91.5,
+        77,
+        94,
+        70,
+        97.5,
+        52.75,
+        97.5,
+        15
+      ],
+      "score": 82.8625,
+      "display_score": 83,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "cola_v1",
+      "cost_yen": 35,
+      "mass_g": 250,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        95,
+        80,
+        94,
+        70,
+        65,
+        77.75,
+        100,
+        15
+      ],
+      "score": 82.7875,
+      "display_score": 83,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "orange_v1",
+      "cost_yen": 50,
+      "mass_g": 250,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        95,
+        80,
+        94,
+        70,
+        65,
+        77.75,
+        100,
+        15
+      ],
+      "score": 82.7875,
+      "display_score": 83,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "melon_v1",
+      "cost_yen": 40,
+      "mass_g": 250,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        95,
+        80,
+        94,
+        70,
+        65,
+        77.75,
+        100,
+        15
+      ],
+      "score": 82.7875,
+      "display_score": 83,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "coffee_v1",
+      "cost_yen": 45,
+      "mass_g": 200,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        68.75,
+        80,
+        94,
+        70,
+        52,
+        77.75,
+        100,
+        15
+      ],
+      "score": 72.3,
+      "display_score": 72,
+      "rank": "B"
+    },
+    {
+      "recipe_version_id": "shake_v1",
+      "cost_yen": 123,
+      "mass_g": 310,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        92.258065,
+        77.145161,
+        98.451613,
+        80,
+        80.6,
+        70.493548,
+        100,
+        15
+      ],
+      "score": 84.041935,
+      "display_score": 84,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "sundae_v1",
+      "cost_yen": 65,
+      "mass_g": 95,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        88.315789,
+        69.144737,
+        94.947368,
+        75,
+        41.166667,
+        49.136842,
+        100,
+        15
+      ],
+      "score": 75.600482,
+      "display_score": 76,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "donut_sweet_v1",
+      "cost_yen": 65,
+      "mass_g": 75,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        87.8,
+        69.05,
+        95.2,
+        75,
+        32.5,
+        49.04,
+        100,
+        15
+      ],
+      "score": 74.5595,
+      "display_score": 75,
+      "rank": "A"
+    },
+    {
+      "recipe_version_id": "strawberry_pie_v1",
+      "cost_yen": 82,
+      "mass_g": 80,
+      "height_mm": 0,
+      "tags": [],
+      "axes": [
+        81.163043,
+        72.59375,
+        82.521739,
+        80,
+        34.666667,
+        67.569565,
+        100,
+        15
+      ],
+      "score": 73.143447,
+      "display_score": 73,
+      "rank": "B"
+    }
+  ]
+}
