@@ -439,7 +439,7 @@
     h += '<div class="er-date abs" ' + box(548, 12, 238, 42) + ">📅 " + c.month + "月" + c.dom + "日（" + c.weekdayJa + "）</div>";
     h += '<div class="er-val abs" ' + box(948, 14, 200, 40) + ">" + yen(st.cash) + "<small>円</small></div>";
     h += '<div class="er-val abs" ' + box(1272, 14, 160, 40) + ">" + Math.round(st.reputation) + "<small> 評判</small></div>";
-    h += '<div class="er-val abs" ' + box(1556, 14, 100, 40) + ">1<small>店舗</small></div>";
+    h += '<div class="er-val abs" ' + box(1556, 14, 100, 40) + ">" + (1 + st.chain.branches.length) + "<small>店舗</small></div>";
     h += '<div class="er-name abs" ' + box(440, 200, 520, 96) + ' style="color:' + theme(def).ink + '">' + esc(def.name_ja) + "</div>";
     h += '<div class="er-kind abs" ' + box(286, 196, 220, 34) + ">地域イベント（" + (res.cancelled ? "中止" : "終了") + "）</div>";
     h += '<div class="er-per abs" ' + box(1084, 198, 350, 30) + ">" + range(res) + "（" + res.byDay.length + "日間）</div>";
@@ -464,8 +464,20 @@
     });
     h += "</div>";
     if (res.baseline) h += '<div class="er-bubble abs" ' + box(1146, 344, 92, 62) + ">売上<br>" + pct(res.revenue / res.byDay.length / res.baseline.revenue - 1) + "</div>";
-    // contribution ranking: own store only until competitors are simulated (M3)
-    h += '<div class="er-rank abs" ' + box(1290, 366, 350, 150) + '><div class="r first"><b>1位</b><span>' + esc(G.storeName()) + "</span><em>" + yen(contrib) + ' pt</em></div><div class="r"><b>—</b><span>競合店の集計はM3（複数店舗・競合）で対応</span></div></div>';
+    /* contribution ranking with competitors (M3): a rival earns 10 pt per order it completed during the fair, scaled by the
+       share of our own orders that were fair items (rivals sell the same kinds of items); missions are ours only */
+    var hist = st.chain.history.filter(function (x) { return x.day >= res.start && x.day <= res.endedDay; }), ownDone = 0, rivDone = {};
+    hist.forEach(function (x) { x.stores.forEach(function (p) { if (p[0].indexOf("rival_") === 0) rivDone[p[0]] = (rivDone[p[0]] || 0) + p[1]; else ownDone += p[1]; }); });
+    var fairShare = ownDone >= 20 ? Math.min(1, res.sold / ownDone) : .25; // too few own orders to measure: assume a quarter are fair items
+    var rank = [{ name: G.storeName() + (st.chain.branches.length ? "ほか自社" + (1 + st.chain.branches.length) + "店" : ""), pt: contrib, own: true }].concat(st.chain.rivals.filter(function (r) { return rivDone[r.id]; }).map(function (r) {
+      return { name: r.name_ja, pt: Math.round(rivDone[r.id] * fairShare) * 10 };
+    })).sort(function (x, y) { return y.pt - x.pt; });
+    var ownAt = rank.findIndex(function (x) { return x.own; }), shown = rank.slice(0, 2);
+    if (ownAt >= 2) shown = [rank[0], rank[ownAt]];
+    h += '<div class="er-rank abs" ' + box(1290, 366, 350, 150) + ">" + shown.map(function (x) {
+      var at = rank.indexOf(x) + 1;
+      return '<div class="r' + (x.own ? " first" : "") + '"><b>' + at + "位</b><span>" + esc(x.name) + "</span><em>" + yen(x.pt) + " pt</em></div>";
+    }).join("") + "</div>";
     h += '<div class="er-ach abs" ' + box(1296, 524, 334, 46) + ">ミッション達成 " + res.missionResults.filter(function (m) { return m.done; }).length + " / " + res.missionResults.length + "</div>";
     // top 3 event menu
     [[330, 640], [784, 640], [1190, 640]].forEach(function (p, i) {
