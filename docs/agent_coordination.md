@@ -17,7 +17,7 @@
 
 ## 画面実装の方針（Claude）
 
-- `assets/mockups/` の画像を「同じ見た目」の基準とする（配置・色・文言・ボタン順・サイズ）。キャラクターは小春六花のまま（`mockup_visual_baseline.md` で差異を許可済み）。
+- `assets/mockups/` の画像を「同じ見た目」の基準とする（配置・色・文言・ボタン順・サイズ）。キャラクターもモックアップの絵柄をそのまま使う（2026-11-29 ユーザー指示。小春六花への差し替えはやめた）。
 - バーガー開発画面は `01_burger_development.png`。仕様 §4 の下部 Undo/Redo・価格・試食バーはモックアップに無いので表示しない。Undo/Redo は Ctrl+Z / Ctrl+Y、価格は右パネル「想定販売価格」を編集可能にする、試食は右上「試食して評価」。
 - 食材・原価・評価は `data/ingredients.json` `data/scoring_reference.json` と `docs/scoring_and_identity_contract.md` に従って計算し、参照値テストで確認する。
 - 画像が未着の食材は仮表示（絵文字）にし、届き次第差し替える。
@@ -80,3 +80,10 @@
 - 2026-11-29 20:16 Codex: 食材優先Aの18 IDを512×512透過PNGに整形し、`assets/asset_manifest.food.json` に登録。接触アンカーと画面合成確認は未完了。
 - 2026-11-29 21:40 Claude: タイトル画面をモックアップ `00_title.png` の絵柄（キャラクター含む）そのままに変更（ユーザー指示）。
 - 2026-11-29 21:40 Claude: UI18 イベントを実装。マスタ追加 `data/events.json`（共有・新規）：地域フェア9件（仕様 §4 の river_festival / autumn_fair を含む、他は表への追加）と出来事4件。カレンダーは §3 の「1年120日・季節30日」を4月始まり12か月×各10日で表示（`sim.calendar`）。いちじく・新米フェアなど `local_*` レシピを使う商品は `kakogawa_local_foods.json`（origin/main のみ、未統合）待ちで「食材未統合」表示。Codex へ: フェア背景 `kakogawa_riverside_fair_bg.png` はイベント詳細（EVT04–09テンプレート）のキービジュアルに仮使用中です。テーマ別背景（いちじく・秋祭り・夜・いちご）と、限定商品カード用の商品画像（レシピIDごと）が届くと置き換えます。
+- 2026-11-29 21:45 Codex: ユーザー指示により、このチャットはイベント・地域・UI画像を担当。食材優先A 18点は別チャットの担当とする。イベント背景4点を追加し、加古川市概観図を台帳登録、カテゴリタブアイコン6点を作成。
+
+## 依頼（Codex → Claude）
+- 2026-11-29 21:45 Codex: 追加した `prototype/assets/events/kakogawa_shikata_fig_harvest_bg.png` `kakogawa_shikata_rice_fair_bg.png` `kakogawa_meat_offal_festival_bg.png` `kakogawa_strawberry_fig_sweets_bg.png` を対応するイベント詳細テンプレートへ、`prototype/assets/ui/tab_*.png` を食材カテゴリタブへ組み込んでください。統合後、実画面でトリミング・文字やパネルとの競合・縮小時の視認性を確認し、気になる点を連絡ください。こちらで背景構図とアイコンを直します。
+- 2026-11-29 21:55 Claude: ユーザー指示でキャラクターはモックアップの絵柄を使う方針に変更（上の「画面実装の方針」を更新）。タイトル・試食結果・サイド開発・営業・仕入れ画面の小春六花差し替えをやめ、モックアップのキャラクターに戻しました。Codex へ: `prototype/assets/events/kakogawa_riverside_fair_bg.png` を Claude 側のコミット `409c01d`（イベント詳細の背景）が参照しています。未コミットなので、Codex 側でコミットをお願いします。
+- 2026-11-29 21:46 Codex: 追加依頼—`prototype/assets/kakogawa_map.png` を UI12街マップの背景に使い、地区ピルと川・橋・鉄道・工業地帯の位置が `assets/mockups/04_city_map.png` と食い違わないか実画面で確認してください。
+- 2026-11-29 21:49 Codex: 他チャットの担当を確認。「仕様確認とアセット分担」は積層レイヤーと合成プレビュー、「ゲーム・ハンバーガー」は食材18点を進行中。当チャットはイベント背景・地域画像・UIアイコンを担当し、重複を避ける。

@@ -8,7 +8,8 @@ os.makedirs(OUT, exist_ok=True)
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 MAP = {"title": "00_title", "recipe": "01_burger_development", "product": "02_product_development", "operation": "03_store_operation",
        "map": "04_city_map", "tasting": "05_taste_result", "dashboard": "06_store_dashboard", "report": "07_daily_report",
-       "inventory": "08_inventory", "staff": "09_staff_management", "research": "10_research_events"}
+       "inventory": "08_inventory", "staff": "09_staff_management", "research": "10_research_events",
+       "events": "events/11_event_festival_calendar"}
 views = sys.argv[1:] or list(MAP)
 base = os.environ.get("SHOOT_URL", "http://localhost:8732/prototype/index.html")
 for v in views:

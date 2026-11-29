@@ -75,7 +75,6 @@
     h += tx(1420, 726, 224, 44, '<span id="inv-total"></span>', "r", "font-size:31px;font-weight:900;color:#c4301f");
     h += tx(1226, 778, 380, 28, "納品予定：　4月13日（土）　朝（翌日納品）", "", "font-size:18px;font-weight:900");
     h += '<button class="btn-red abs" ' + bx(1190, 822, 438, 68, "border-radius:34px;font-size:31px") + ' data-inv="order">🛒 この内容で発注する</button>';
-    h += '<img class="abs" ' + bx(-10, 800, 210, 330, "object-fit:cover;object-position:50% 0") + ' src="assets/character/koharu_rikka_staff_cutout.png" alt="店長 小春六花">';
     h += tx(232, 850, 168, 28, "💡 仕入れのポイント", "", "font-size:18px;font-weight:900;color:#fff4dc");
     h += tx(218, 880, 486, 50, "食材は鮮度が下がると品質が落ち、商品の評価に影響します。<br>売上予測を見ながら、適切な量を仕入れましょう！", "col", "font-size:15.5px;line-height:1.5;font-weight:700");
     h += '<button class="btn-cream abs" ' + bx(732, 864, 198, 60, "border-radius:14px;font-size:21px;gap:8px") + ' data-inv="forecast">' + SVG.chart.replace("<svg", '<svg width="28" height="28"') + "売上予測を確認</button>";

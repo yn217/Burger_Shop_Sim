@@ -137,7 +137,10 @@ const restock = (s) => {
   const soldBefore = K.state.events.active[0].sold, cashBefore = K.state.cash;
   const cr = K.cancelFair("spring_new_life"), h2 = K.state.events.history.at(-1);
   check("cancel active fair keeps earned sales/rewards", cr.ok && h2.cancelled && h2.sold === soldBefore && K.state.cash === cashBefore);
-  check("demand cap 0–2 applies", E.eventVisitorMult() >= 0);
+  const hot = JSON.parse(JSON.stringify(master)); hot.events.fairs.forEach((f) => { f.effect.visitors = 5; f.trigger.calendar = { month: 4, day: 1, days: 3 }; });
+  const Hot = Sim.createSim(hot, { seed: 5 }); Hot.runDay();
+  const cap = Math.round(Hot.district.base_daily_demand * 2 * master.city.economy.initial_visit_rate);
+  check("overall demand modifier capped at 2x", Hot.eventVisitorMult() > 2 && Hot.state.reports[0].visitors <= cap && Hot.state.reports[0].visitors >= cap - 2, `visitors=${Hot.state.reports[0].visitors} cap=${cap}`);
   const I = Sim.createSim(master, { seed: 5 }); I.runDay();
   check("first_open fires once", I.state.events.log.filter((e) => e.id === "first_open").length === 1);
   void marche;

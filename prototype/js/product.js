@@ -48,7 +48,6 @@
 
   function build() {
     var h = plate("product", 0);
-    h += '<img class="abs" ' + box(-40, 150, 300, 900) + ' src="assets/character/koharu_rikka_staff_cutout.png" alt="店長 小春六花" style="object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))">';
     h += '<img class="abs" ' + box(40, 12, 306, 114) + ' src="placeholder/cut_logo_corner.png" alt="Burger Shop Sim">';
     h += tx(464, 34, 176, 50, "商品開発", "", "font-size:42px;font-weight:900;color:#fff4dc;text-shadow:0 3px 0 #6a0d08");
     h += tx(690, 34, 248, 54, "サイド・ドリンク・デザートの<br>新メニューを開発しよう！", "col c", "font-size:19px;line-height:1.35;font-weight:900;color:#fff4dc;align-items:center;text-shadow:0 2px 0 #6a0d08");

@@ -28,7 +28,6 @@
     h += '<div id="op-stock"></div>';
     h += tx(1386, 598, 258, 50, '<span id="op-alert3"></span>', "col", "font-size:16px;font-weight:900;color:#1f4a9a;line-height:1.35");
     h += tx(1386, 660, 262, 50, '<span id="op-alert4"></span>', "col", "font-size:16px;font-weight:900;line-height:1.35");
-    h += '<div class="abs op-portrait" ' + box(8, 586, 236, 236) + '><img src="assets/character/koharu_rikka_staff_cutout.png" alt="店長 小春六花"></div>';
     h += tx(306, 650, 200, 30, "店長からのアドバイス！", "w", "font-size:18px;font-weight:900");
     h += tx(302, 690, 346, 118, '<span id="op-advice">ランチタイムで注文が増えてるよ！<br>グリルの調理を優先して、<br>提供スピードを落とさないようにしよう！<br>あと、パンズの在庫が少ないから、<br>早めに発注しておくと安心だね！</span>', "col", "font-size:16.5px;line-height:1.45;font-weight:800");
     [["メニュー", "(商品開発・価格)", 150, "recipe"], ["在庫", "(仕入れ・管理)", 378, "inventory"], ["スタッフ", "(配置・育成)", 603, "staff"], ["設備", "(購入・強化)", 828, "@equip"], ["マップ", "(店舗・エリア)", 1058, "map"], ["研究", "(新メニュー・改良)", 1288, "research"], ["日報", "(売上・分析)", 1513, "report"]].forEach(function (b, i) {

@@ -373,9 +373,12 @@
       S.dayStats = { arrivals: 0, purchased: 0, completed: 0, noPurchase: 0, waitLeft: 0, cancelled: 0, stockout: 0, waitTotal: 0, satisfaction: [], segments: {}, products: {}, used: {}, heatJobs: 0 };
       var weekend = (S.day % 7 === 6 || S.day % 7 === 0);
       var wx = rngFloat(R.weather) < .2 ? .85 : 1; S.weather = wx < 1 ? "雨" : "晴れ";
-      var potential = Math.round(district.base_daily_demand * (weekend ? (WEEKEND[district.id] || 1) : 1) * wx);
+      var dayMod = (weekend ? (WEEKEND[district.id] || 1) : 1) * wx;
+      var potential = Math.round(district.base_daily_demand * dayMod);
       eventsOnStart();
-      var visitors = Math.round(potential * C.economy.initial_visit_rate * Math.max(0, Math.min(2, eventVisitorMult())));
+      // overall demand modifier (weekend x weather x events) is limited to 0..2 (progression_and_events.md §4)
+      var mod = Math.max(0, Math.min(2, dayMod * eventVisitorMult()));
+      var visitors = Math.round(district.base_daily_demand * mod * C.economy.initial_visit_rate);
       // integer split over dayparts (largest remainder), then uniform arrival seconds per daypart
       var w = district.daypart_weights, raw = w.map(function (x) { return visitors * x; }), cnt = raw.map(Math.floor);
       var rest = visitors - cnt.reduce(function (a, b) { return a + b; }, 0);

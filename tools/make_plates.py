@@ -107,7 +107,7 @@ def _inventory_ops():
             ("ring", (1220, 493, 1344, 530)), ("ring", (1476, 490, 1650, 530)), ("ring", (1204, 536, 1654, 716)),
             ("ring", (1183, 728, 1648, 772)), ("ring", (1222, 776, 1604, 807)), ("ring", (1183, 816, 1634, 896)),
             ("ring", (228, 848, 400, 880)), ("ring", (212, 880, 704, 932)), ("ring", (726, 858, 934, 928)), ("ring", (938, 858, 1144, 928)),
-            ("ring", (0, 790, 196, 941))]
+            ]  # bottom-left character stays (mockup character, user instruction 2026-11-29)
     return ops
 
 PLATES["inventory"] = ("08_inventory", 54, _inventory_ops())
@@ -165,8 +165,7 @@ def _map_ops():
 PLATES["map"] = ("04_city_map", 54, _map_ops())
 
 def _product_ops():
-    ops = [("patch", (0, 118, 190, 830), "prototype/assets/title_riverside.png", (0, 120, 238, 941)),
-           ("ring", (462, 33, 640, 84)), ("ring", (688, 33, 938, 88)), ("ring", (1222, 54, 1368, 87)), ("ring", (1432, 54, 1532, 87)),
+    ops = [("ring", (462, 33, 640, 84)), ("ring", (688, 33, 938, 88)), ("ring", (1222, 54, 1368, 87)), ("ring", (1432, 54, 1532, 87)),
            ("ring", (452, 120, 545, 160)), ("ring", (676, 120, 785, 160)), ("ring", (902, 120, 1020, 160)), ("ring", (1162, 120, 1250, 160)),
            ("ring", (203, 138, 348, 228)), ("ring", (243, 276, 358, 324))]
     for c in (357, 409, 457, 505, 553, 601, 649, 697, 745, 791):
@@ -197,8 +196,7 @@ def _operation_ops():
         ops += [("ring", (1398, top + 2, 1562, top + 27)), ("ring", (1588, top + 8, 1660, top + 34)), ("ring", (1488, top + 35, 1657, top + 51))]
     ops += [("ring", (1383, 438, 1484, 472)), ("ring", (1488, 438, 1528, 472)), ("ring", (1383, 486, 1592, 514)),
             ("ring", (1404, 520, 1657, 552)), ("ring", (1404, 555, 1657, 587)), ("ring", (1383, 598, 1644, 647)), ("ring", (1383, 660, 1648, 710)),
-            ("ring", (303, 650, 508, 680)), ("ring", (298, 688, 648, 810)),
-            ("patch", (0, 572, 262, 836), "prototype/assets/store_interior.png", (0, 560, 330, 900))]
+            ("ring", (303, 650, 508, 680)), ("ring", (298, 688, 648, 810))]
     for x0, x1 in ((150, 268), (378, 508), (603, 715), (828, 938), (1058, 1163), (1288, 1391), (1513, 1618)):
         ops.append(("ring", (x0, 850, x1, 912)))
     return ops
@@ -261,6 +259,12 @@ def build_announce():
     out.save(os.path.join(OUT, "plate_event_announce.png"), optimize=True)
     print("plate event_announce")
 
+# UI07 試食結果 (05): the mockup illustration as-is (character, burger, banner, laurels, frame, footer);
+# rank letters and stars are painted out (drawn per result). Panel, bubble and buttons are covered by HTML.
+def _tasting_ops():
+    return [("ffill", (636, 212, 1044, 388), (255, 236, 170)), ("ring", (740, 392, 940, 420))]
+PLATES["tasting"] = ("05_taste_result", 0, _tasting_ops())
+
 def build(view):
     src, top, ops = PLATES[view]
     im = Image.open(os.path.join(ROOT, "assets", "mockups", src + ".png")).convert("RGB")
@@ -270,6 +274,14 @@ def build(view):
         elif op[0] == "blur": blur_box(im, op[1], op[2] if len(op) > 2 else 9)
         elif op[0] == "patch": patch(im, op[1], op[2], op[3])
         elif op[0] == "flat": flat_fill(im, op[1], op[2] if len(op) > 2 else None)
+        elif op[0] == "feather":
+            from PIL import ImageDraw as D
+            soft = im.filter(ImageFilter.GaussianBlur(op[2])); m = Image.new("L", im.size, 0)
+            D.Draw(m).rounded_rectangle(op[1], 50, fill=255); im.paste(soft, (0, 0), m.filter(ImageFilter.GaussianBlur(22)))
+        elif op[0] == "ffill":  # soft-edged colour fill (glow areas)
+            from PIL import ImageDraw as D
+            m = Image.new("L", im.size, 0); D.Draw(m).rounded_rectangle(op[1], 60, fill=255)
+            im.paste(Image.new("RGB", im.size, op[2]), (0, 0), m.filter(ImageFilter.GaussianBlur(18)))
     im.crop((0, top, im.size[0], im.size[1])).save(os.path.join(OUT, "plate_" + view + ".jpg"), quality=88)
     print("plate", view)
 

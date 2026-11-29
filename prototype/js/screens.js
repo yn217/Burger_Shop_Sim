@@ -46,25 +46,13 @@
       rows += '<div class="t-row" style="top:' + (106 + i * 46) + 'px"><span class="ic">' + r[1] + '</span><span class="lb">' + r[0] + '</span><span class="bar"><i data-axis="' + i + '"></i></span><span class="v" data-axisv="' + i + '">0</span></div>';
     });
     $("#view-tasting").innerHTML =
-      '<div class="bg"></div><div class="glow"></div>' +
-      '<img class="abs" ' + box(14, 10, 336, 122) + ' src="placeholder/cut_logo_corner.png" alt="Burger Shop Sim">' +
-      '<img class="abs" ' + box(-110, 60, 820, 1230) + ' src="assets/character/koharu_rikka_staff_cutout.png" alt="店長 小春六花" style="object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))">' +
-      '<div class="abs" ' + box(512, 18, 110, 130) + ">" + laurel(false) + "</div>" +
-      '<div class="abs" ' + box(1052, 18, 110, 130) + ">" + laurel(true) + "</div>" +
-      '<div class="t-banner abs" ' + box(574, 40, 520, 92) + '><span><small>✕</small>試食結果<small>★</small></span></div>' +
-      '<img class="abs" ' + box(800, 124, 95, 48) + ' src="placeholder/taste_crown.png" alt="">' +
-      '<div class="abs" ' + box(590, 150, 120, 300) + ">" + laurel(false) + "</div>" +
-      '<div class="abs" ' + box(968, 150, 120, 300) + ">" + laurel(true) + "</div>" +
-      '<div class="t-rank-ribbon abs" ' + box(730, 172, 212, 46) + ">総合ランク</div>" +
+      '<div class="bg"></div>' +
       '<div class="t-rank abs" id="t-rank" ' + box(640, 205, 400, 190) + ">SSS</div>" +
       '<div class="t-stars abs" id="t-stars" ' + box(726, 384, 222, 50) + ">★★★★★</div>" +
-      '<img class="abs" ' + box(560, 460, 625, 368) + ' src="placeholder/feather_taste_food.png" alt="試食したバーガー" id="t-food">' +
       '<div class="t-bubble abs" ' + box(24, 632, 448, 168) + '><div class="main" id="t-say">これは<br><em>大ヒット</em>の予感!</div><div class="sub" id="t-reason"></div></div>' +
       '<div class="t-panel abs" ' + box(1148, 92, 488, 568) + ">" +
       '<div class="t-panel-head abs" ' + box(92, 28, 304, 52) + ">★ 評価詳細 ★</div>" + rows +
       '<div class="t-total abs" ' + box(22, 486, 444, 66) + '>👑 総合評価 <b id="t-total">0</b><small>/100</small></div></div>' +
-      '<div class="t-footer"></div><div class="title-check" style="top:830px;opacity:.9"></div>' +
-      '<img class="abs" ' + box(1478, 718, 176, 166) + ' src="placeholder/cut_mascot.png" alt="">' +
       '<button class="btn-cream btn-taste abs" ' + box(192, 842, 366, 76) + ' data-taste="edit"><span style="color:#c4301f;font-size:34px">⟳</span>レシピを編集し直す</button>' +
       '<button class="btn-cream btn-taste abs" ' + box(584, 842, 360, 76) + ' data-taste="save"><svg width="30" height="30" viewBox="0 0 28 28"><path fill="#3b2414" d="M3 3h18l4 4v18H3zM7 3v7h12V3M8 16h12v9H8z"/></svg>レシピを保存</button>' +
       '<button class="btn-red btn-taste-red abs" ' + box(1012, 818, 462, 106) + ' data-taste="register"><img src="placeholder/tab_buns.png" alt="" style="height:52px">メニュー登録</button>';
