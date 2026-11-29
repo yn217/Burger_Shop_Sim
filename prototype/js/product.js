@@ -8,8 +8,10 @@
   var RECIPES = {}; M.recipes.recipes.forEach(function (r) { RECIPES[r.id] = r; });
 
   var TEMPLATES = {
-    side: [["フライドポテト", "fries_v1"], ["ナゲット", "nuggets_v1"], ["サラダ", "salad_v1"], ["スープ", "corn_soup_v1"], ["ソーダ", "cola_v1"], ["コーヒー", "coffee_v1"], ["シェイク", "shake_v1"], ["サンデー", "sundae_v1"], ["ドーナツ", "donut_sweet_v1"], ["パイ", "strawberry_pie_v1"]]
+    side: [["フライドポテト", "fries_v1"], ["ナゲット", "nuggets_v1", ["nuggets_v1", "onion_rings_v1", "bucket_fries_v1", "choco_fries_v1"]], ["サラダ", "salad_v1"], ["スープ", "corn_soup_v1"], ["ソーダ", "cola_v1", ["cola_v1", "orange_v1", "melon_v1"]], ["コーヒー", "coffee_v1"], ["シェイク", "shake_v1"], ["サンデー", "sundae_v1"], ["ドーナツ", "donut_sweet_v1"], ["パイ", "strawberry_pie_v1"]]
   };
+  /* rows with variants (no extra rows in the mockup): clicking the selected row again cycles them */
+  function tplId() { var t = TEMPLATES.side[P.tpl]; return t[2] ? t[2][(P.var || 0) % t[2].length] : t[1]; }
   /* Side (fries) options. Labels follow the mockup; each maps onto master ingredients. */
   var FRIES = {
     cut: [["ウェッジ", "(皮付き)", "thick"], ["細切り", "(ストレート)", "thin"]],
@@ -49,8 +51,8 @@
       if (P.fr.sauce !== 4) fryLabel += "・" + FRIES.sauce[P.fr.sauce][0];
       return { name: defaultCombo ? "ストロベリーシェイク＆\nスパイシーウェッジポテト" : shakeLabel + "＆\n" + fryLabel + "ポテト", items: [a, b], cost: a.cost_yen + b.cost_yen, score: (a.score + b.score) / 2, combo: true };
     }
-    var r = eng.evaluate(RECIPES[tpl[1]]);
-    return { name: RECIPES[tpl[1]].name_ja, items: [r], cost: r.cost_yen, score: r.score, combo: false, price: RECIPES[tpl[1]].price_yen };
+    var rid = tplId(), r = eng.evaluate(RECIPES[rid]);
+    return { name: RECIPES[rid].name_ja, items: [r], cost: r.cost_yen, score: r.score, combo: false, price: RECIPES[rid].price_yen };
   }
 
   function build() {
@@ -103,7 +105,7 @@
       var t = e.target.closest("[data-pcat],[data-ptpl],[data-psub],[data-popt],[data-pthumb],[data-pact]"); if (!t) return;
       var d = t.dataset;
       if (d.pcat) { var c = Number(d.pcat); if (c === 3) return act("set"); P.cat = c; P.tpl = [0, 4, 7][c]; render(); }
-      else if (d.ptpl) { P.tpl = Number(d.ptpl); P.cat = P.tpl >= 7 ? 2 : P.tpl >= 4 ? 1 : 0; render(); }
+      else if (d.ptpl) { var nt = Number(d.ptpl), vs = TEMPLATES.side[nt][2]; if (nt === P.tpl && vs) { P.var = ((P.var || 0) + 1) % vs.length; App.toast(RECIPES[tplId()].name_ja + "（" + (P.var + 1) + "/" + vs.length + "）"); } else P.var = 0; P.tpl = nt; P.cat = P.tpl >= 7 ? 2 : P.tpl >= 4 ? 1 : 0; render(); }
       else if (d.psub) { P.sub = Number(d.psub); render(); }
       else if (d.popt) { cycle(d.popt, Number(d.dir)); }
       else if (d.pthumb) { var k = Number(d.pthumb); var map = [0, 1, 1, 3, 7, 6]; if (k >= 0) { P.tpl = map[k]; App.$all(".pd-thumb").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.pthumb) === k); }); render(); } else App.toast("候補リストを切り替えます"); }
@@ -126,7 +128,7 @@
         var n = Object.keys(sim.state.extraRecipes).length + 1;
         var fr = friesRecipe(); recs.push(Object.assign({ id: "custom_" + n + "_v1", recipe_id: "custom_" + n, version: 1, name_ja: "スパイシーウェッジポテト", template_id: "side_fries", price_yen: 300 }, fr));
         var sh = shakeRecipe(); recs.push(Object.assign({ id: "custom_" + (n + 1) + "_v1", recipe_id: "custom_" + (n + 1), version: 1, name_ja: "ストロベリーシェイク", template_id: "drink_shake", price_yen: 380 }, sh));
-      } else { var base = RECIPES[TEMPLATES.side[P.tpl][1]]; recs.push(base); }
+      } else { var base = RECIPES[tplId()]; recs.push(base); }
       App.confirm("メニューに登録", recs.map(function (r) { return r.name_ja + "　" + fmtYen(r.price_yen) + "　原価 " + fmtYen(eng.cost(r)); }).join("\n"), "登録する", function () {
         var msg = recs.map(function (r) { var res = RECIPES[r.id] ? sim.addToMenu(r.id) : sim.registerRecipe(r); return r.name_ja + "：" + (res.ok ? "登録しました" : res.reason === "equipment" ? "設備不足（" + res.missing.map(function (e) { return App.JA_EQ[e] || e; }).join("・") + "）" : "登録できません"); });
         App.game.notify(); App.modal("メニュー登録の結果", msg.join("\n"));
@@ -153,13 +155,18 @@
       // The base shake_v1 recipe has strawberry and vanilla ice, but no whipped cream.
       items.push({ src: "assets/products/shake_strawberry_plain.png", alt: "ホイップクリームなしのストロベリーシェイク", icon: "🥤", label: "シェイク" });
     } else if (P.tpl === 1) {
-      items.push({ src: "assets/products/nuggets_bbq.png", alt: "BBQディップ付きチキンナゲット5個", icon: "🍗", label: "ナゲット" });
+      items.push({ nuggets_v1: { src: "assets/products/nuggets_bbq.png", alt: "BBQディップ付きチキンナゲット5個", icon: "🍗", label: "ナゲット" },
+        onion_rings_v1: { src: "assets/products/onion_rings.png", alt: "オニオンリング5個", icon: "🧅", label: "オニオンリング" },
+        bucket_fries_v1: { src: "assets/products/fries_bucket.png", alt: "赤いバケツに入った大盛りフライドポテト", icon: "🍟", label: "バケツポテト" },
+        choco_fries_v1: { src: "assets/products/fries_chocolate.png", alt: "チョコソースをかけたフライドポテト", icon: "🍟", label: "チョコポテト" } }[tplId()]);
     } else if (P.tpl === 2) {
       items.push({ src: "assets/products/salad_mayo.png", alt: "レタス、キャベツ、トマト、マヨネーズのサラダ", icon: "🥗", label: "サラダ" });
     } else if (P.tpl === 3) {
       items.push({ src: "assets/products/corn_soup.png", alt: "赤いマグに入った150mlコーンスープ", icon: "🥣", label: "コーンスープ" });
     } else if (P.tpl === 4) {
-      items.push({ src: "assets/products/cola.png", alt: "氷入りコーラ250ml", icon: "🥤", label: "コーラ" });
+      items.push({ cola_v1: { src: "assets/products/cola.png", alt: "氷入りコーラ250ml", icon: "🥤", label: "コーラ" },
+        orange_v1: { src: "assets/products/orange_juice.png", alt: "オレンジジュース250ml", icon: "🍊", label: "オレンジジュース" },
+        melon_v1: { src: "assets/products/melon_soda.png", alt: "メロンソーダ250ml", icon: "🥤", label: "メロンソーダ" } }[tplId()]);
     } else if (P.tpl === 5) {
       items.push({ src: "assets/products/coffee.png", alt: "ブラックコーヒー200ml", icon: "☕", label: "コーヒー" });
     } else if (P.tpl === 7) {
@@ -169,7 +176,7 @@
     } else if (P.tpl === 9) {
       items.push({ src: "assets/products/strawberry_pie.png", alt: "いちご入りハンドパイ1個", icon: "🥧", label: "イチゴパイ" });
     } else {
-      var rec = RECIPES[TEMPLATES.side[P.tpl][1]], cat = rec && rec.category;
+      var rec = RECIPES[tplId()], cat = rec && rec.category;
       items.push({ src: null, alt: "", icon: ({ side: "🍗", drink: "🥤", dessert: "🍨" }[cat] || "🍽️"), label: "商品画像準備中" });
     }
     host.innerHTML = items.map(function (it) {
@@ -186,10 +193,10 @@
     App.$("#pd-tpl").innerHTML = h;
     var cur = current();
     // long generated names (set + side + drink) must stay inside the 322×82 hero title box (Codex 08:05)
-    var tEl = App.$("#pd-title"), box = tEl.parentNode, fs = 31; tEl.textContent = cur.name; box.style.fontSize = fs + "px";
-    while (fs > 15 && (tEl.offsetHeight > 82 || tEl.offsetWidth > 322)) { fs -= 1; box.style.fontSize = fs + "px"; }
+    var tEl = App.$("#pd-title"), tBox = tEl.parentNode, fs = 31; tEl.textContent = cur.name; tBox.style.fontSize = fs + "px";
+    while (fs > 15 && (tEl.offsetHeight > 82 || tEl.offsetWidth > 322)) { fs -= 1; tBox.style.fontSize = fs + "px"; }
     renderHero();
-    App.$("#pd-badge").textContent = cur.combo ? "サイド＋ドリンク" : ({ side: "サイド", drink: "ドリンク", dessert: "デザート" }[RECIPES[TEMPLATES.side[P.tpl][1]].category]);
+    App.$("#pd-badge").textContent = cur.combo ? "サイド＋ドリンク" : ({ side: "サイド", drink: "ドリンク", dessert: "デザート" }[RECIPES[tplId()].category]);
     App.$all("[data-pcat]").forEach(function (b, i) { b.style.color = i === 0 ? "#fff4dc" : "#5a1f0e"; });
     // options
     var o = "";
