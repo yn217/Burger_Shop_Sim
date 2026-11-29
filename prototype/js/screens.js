@@ -16,11 +16,6 @@
   function buildTitle() {
     $("#view-title").innerHTML =
       '<div class="bg"></div>' +
-      '<img class="title-rikka abs" ' + box(-150, 40, 900, 1350) + ' src="assets/character/koharu_rikka_staff_cutout.png" alt="店長 小春六花" style="object-fit:contain;object-position:50% 0">' +
-      '<img class="abs" ' + box(515, 395, 710, 480) + ' src="placeholder/feather_title_food.png" alt="看板バーガーとポテト・ドリンク">' +
-      '<img class="abs" ' + box(626, 14, 822, 336) + ' src="placeholder/cut_logo_title.png" alt="Burger Shop Sim バーガーショップストーリー">' +
-      '<div class="title-check"></div>' +
-      '<img class="abs" ' + box(1478, 718, 176, 166) + ' src="placeholder/cut_mascot.png" alt="">' +
       '<button class="title-btn primary abs" ' + box(1133, 406, 446, 92) + ' data-title="new">' + ICON_TITLE.burger + "New Game</button>" +
       '<button class="title-btn abs" ' + box(1163, 520, 390, 70) + ' data-title="continue">' + ICON_TITLE.folder + "Continue</button>" +
       '<button class="title-btn abs" ' + box(1163, 606, 390, 70) + ' data-title="settings">' + ICON_TITLE.gear + "Settings</button>" +

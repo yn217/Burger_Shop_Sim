@@ -205,6 +205,12 @@ def _operation_ops():
 
 PLATES["operation"] = ("03_store_operation", 0, _operation_ops())
 
+# UI01: the mockup illustration as-is (character, burger, logo, mascot); only buttons and footer text are painted out.
+PLATES["title"] = ("00_title", 0, [
+    ("ring", (1124, 396, 1590, 506)), ("ring", (1154, 512, 1562, 598)), ("ring", (1154, 598, 1562, 684)), ("ring", (1154, 684, 1562, 772)),
+    ("ring", (26, 892, 850, 930)), ("ring", (1226, 890, 1640, 932)),
+])
+
 def build(view):
     src, top, ops = PLATES[view]
     im = Image.open(os.path.join(ROOT, "assets", "mockups", src + ".png")).convert("RGB")

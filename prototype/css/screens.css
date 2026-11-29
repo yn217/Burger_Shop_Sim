@@ -1,5 +1,5 @@
 /* ---------- UI01 タイトル — 00_title.png ---------- */
-#view-title .bg { position: absolute; inset: 0; background: url("../assets/title_riverside.png") center / cover; }
+#view-title .bg { position: absolute; inset: 0; background: url("../placeholder/plate_title.jpg") 0 0 / 1672px 941px; } /* 00_title.png の絵柄をそのまま使用（キャラクター含む） */
 .title-btn { display: flex; align-items: center; justify-content: flex-start; padding-left: 58px; gap: 30px; border-radius: 40px; font-size: 36px; font-weight: 900; color: #5a1f0e; letter-spacing: .5px;
   background: linear-gradient(180deg, #fffaf0 0%, #fbeccd 55%, #f2d9a8 100%); box-shadow: 0 0 0 3px #e9b85e, 0 0 0 6px #8c3b17, 0 5px 8px rgba(0,0,0,.35), inset 0 3px 0 #fff; font-family: "Arial Rounded MT Bold", var(--font); }
 .title-btn svg { width: 46px; height: 46px; flex: none; }
