@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8f1719">
+  <title>Burger Shop Sim — UI Prototype</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <section id="title-screen" class="title-screen">
+    <div class="title-shade"></div>
+    <div class="title-logo"><div class="burger-mark">🍔</div><div class="logo-words">Burger Shop <span>Sim</span></div><div class="logo-ribbon">★ バーガーショップストーリー ★</div></div>
+    <img class="title-character" src="assets/character/koharu_rikka_staff_cutout.png" alt="店長キャラクター">
+    <img class="title-burger" src="assets/signature_burger.png" alt="看板バーガー">
+    <div class="title-shop-sign">🍔　BURGER SHOP</div>
+    <div class="title-menu">
+      <button class="game-button primary" data-action="new-game"><span>🍔</span> New Game</button>
+      <button class="game-button" data-action="continue"><span>📂</span> Continue</button>
+      <button class="game-button" data-action="settings"><span>⚙</span> Settings</button>
+      <button class="game-button" data-action="exit"><span>⇥</span> Exit</button>
+    </div>
+    <div class="title-mascot">🍔</div>
+    <div class="title-footer"><span>© 2025 Burger Shop Sim Project / KAKOGAWA GAMES Co., Ltd.　All Rights Reserved.</span><span>Ver. 1.0.0　│　Ⓐ 決定　Ⓑ 戻る</span></div>
+  </section>
+
+  <div id="game-shell" class="game-shell hidden">
+    <header class="topbar">
+      <button class="mini-logo" data-screen="operation"><span>🍔</span><b>Burger Shop Sim</b></button>
+      <nav class="main-nav">
+        <button data-screen="dashboard"><i>⌂</i>店舗</button>
+        <button data-screen="recipe"><i>🍔</i>商品開発</button>
+        <button data-screen="inventory"><i>▣</i>仕入れ</button>
+        <button data-screen="staff"><i>♟</i>スタッフ</button>
+        <button data-screen="research"><i>⚗</i>研究</button>
+        <button data-screen="map"><i>♥</i>マップ</button>
+        <button data-screen="report"><i>▥</i>経営</button>
+        <button data-action="settings"><i>⚙</i>システム</button>
+      </nav>
+      <div class="wallet"><span>☀　1年目　4月12日（金）</span><span>🪙 <b id="wallet">¥2,480,000</b></span></div>
+    </header>
+
+    <main id="screen" class="screen">
+      <section id="view-recipe" class="view recipe-view hidden">
+        <div class="page-head recipe-head"><div><h1>🍔 バーガー開発</h1><span>食材を組み合わせて、オリジナルのバーガーを開発しましょう。</span></div><div class="store-badge">📍 加古川シティ店 <small>Kakogawa City</small></div><button class="taste-head" data-screen="tasting">🍴 試食して評価</button></div>
+        <div class="recipe-body">
+          <aside class="ingredient-panel parchment">
+            <div class="panel-title">🍔 食材ライブラリ</div>
+            <div class="category-tabs">
+              <button class="selected">バンズ</button><button>パティ</button><button>野菜</button><button>トッピング</button><button>ソース</button><button>その他</button>
+            </div>
+            <div class="ingredient-grid" id="ingredient-grid"></div>
+            <div class="ingredient-hint">食材を選んでバーガーに追加しましょう。</div>
+          </aside>
+          <section class="burger-stage">
+            <div class="product-name-ribbon"><input id="recipe-name" value="加古川かつめしバーガー" aria-label="商品名"><span>✎</span></div>
+            <div class="trial-ribbon">試作中</div>
+            <div class="spark spark-a">✦</div><div class="spark spark-b">✧</div>
+            <img src="assets/signature_burger.png" alt="開発中バーガー" class="burger-product">
+            <div class="composition-title">積み上げ構成（上 → 下）</div>
+            <div id="layer-list" class="composition-strip"></div>
+            <div class="stage-arrows"><button aria-label="回転左">‹</button><span>◀ L　回転　R ▶</span><button aria-label="回転右">›</button></div>
+          </section>
+          <aside class="product-info-panel parchment">
+            <div class="info-tabs"><button class="selected" data-info="product">商品情報</button><button data-info="synergy">相性</button><button data-info="segments">客層適性</button></div>
+            <div class="product-description"><b>レシピ名</b><p id="description-text">加古川名物「かつめし」をイメージした、ビーフカツと特製デミソースのご当地バーガー。</p><div class="tag-row"><span>#ご当地</span><span>#肉系</span><span>#ボリューム</span></div></div>
+            <div class="score-summary"><div class="rank-box"><small>評価予測</small><strong>A</strong><b>83<span>/100</span></b></div><div class="stat-bars"><div>🍅 うま味 <i><em style="width:88%"></em></i><b>88</b></div><div>🥘 コク <i><em style="width:85%"></em></i><b>85</b></div><div>🥬 食べ応え <i><em style="width:90%"></em></i><b>90</b></div><div>🍃 バランス <i><em style="width:78%"></em></i><b>78</b></div></div></div>
+            <div class="economic-stats"><div>想定販売価格 <b>¥<input id="recipe-price" value="680" aria-label="販売価格">円</b></div><div>原価（1個あたり） <b id="recipe-cost">¥261</b></div><div>粗利益 <b id="recipe-margin">¥419 (61.6%)</b></div></div>
+            <div class="customer-fit"><b>主な客層の適性（予測）</b><div><span>🎒<small>学生</small><i>○</i></span><span>👪<small>ファミリー</small><i>○</i></span><span>👔<small>会社員</small><i>○</i></span><span>📷<small>ご当地好き</small><i>◎</i></span></div></div>
+          </aside>
+        </div>
+        <div class="bottom-actions recipe-actions"><button data-screen="operation">‹ 戻る</button><button data-action="compare-recipe">⚖ レシピ比較</button><button data-action="save-recipe">▣ 名前をつけて保存</button><button class="action-strong" data-action="register-recipe">🍔 販売メニューに登録</button></div>
+      </section>
+      <section id="view-product" class="view product-view hidden">
+        <div class="page-head compact-head"><div><h1>✿ 商品開発</h1><span>サイド・ドリンク・デザートの新メニューを開発しよう！</span></div><div class="currency"><span>🪙 246,800</span><span>💎 1,250　⊕</span></div></div>
+        <div class="product-tabs"><button class="selected">🍟 サイド</button><button>🥤 ドリンク</button><button>🍨 デザート</button><button>☕ セット</button></div>
+        <div class="product-body">
+          <aside class="template-list parchment"><div class="panel-title">🍴 テンプレート</div><button class="selected">🍟 フライドポテト</button><button>🍗 ナゲット</button><button>🥗 サラダ</button><button>🍲 スープ</button><button>🥤 ソーダ</button><button>☕ コーヒー</button><button>🥛 シェイク</button><button>🍨 サンデー</button><button>🍩 ドーナツ</button><button>🥧 パイ</button></aside>
+          <section class="product-showcase parchment"><div class="ribbon-small">✿ 開発中のメニュー</div><h2 id="product-title">ストロベリーシェイク＆<br>スパイシーウェッジポテト</h2><div class="stars">★★★★★</div><img class="side-food" src="assets/fries_strawberry_shake.png" alt="スパイシーウェッジポテトとストロベリーシェイク"><div class="combo-badge">サイド＋ドリンク</div><div class="carousel"><button>‹</button><button class="selected">🍟🥤</button><button>🍗</button><button>🧅</button><button>🍲</button><button>🍨</button><button>›</button></div></section>
+          <section class="customize-panel parchment"><div class="panel-title">⚒ レシピカスタマイズ</div><div class="custom-tabs"><button class="selected">🍟 フライドポテト <small>（サイド）</small></button><button>🥤 シェイク <small>（ドリンク）</small></button></div><div class="custom-grid">
+            <div class="custom-card"><b>ポテトの種類</b><button data-choice="ウェッジ（皮付き）">‹　ウェッジ　›</button></div><div class="custom-card"><b>トッピング</b><button data-choice="いちご">🍓　いちご　›</button></div>
+            <div class="custom-card"><b>シーズニング</b><button data-choice="スパイシー">🌶　スパイシー　›</button></div><div class="custom-card"><b>ホイップクリーム</b><button data-choice="あり">🍦　あり　›</button></div>
+            <div class="custom-card"><b>ソース</b><button data-choice="チーズソース">🧀　チーズソース　›</button></div><div class="custom-card"><b>甘さ</b><button data-choice="やや甘め">🔴🔴⚪⚪　やや甘め</button></div>
+            <div class="custom-card"><b>サイズ</b><button data-choice="Mサイズ（420ml）">Mサイズ（420ml）</button></div><div class="custom-card"><b>容器</b><button data-choice="クリアカップ">クリアカップ（ロゴ入り）</button></div>
+          </div><div class="quantity-control"><button>−</button><span>標準サイズ　1人前</span><button>＋</button></div></section>
+          <aside class="result-panel parchment"><div class="panel-title">📋 開発結果</div><div class="result-row">🪙 原価（1食あたり） <b id="product-cost">¥170</b></div><div class="result-row">🏷 販売価格 <b id="product-price">¥480</b></div><div class="result-row">♥ 人気度 <b>⭐ 4.6 / 5.0</b></div><div class="result-row">▥ 販売見込み（1日） <b>約128食</b></div><div class="result-row">🍔 カテゴリ <b>サイド　ドリンク</b></div><div class="recommended"><div class="panel-title">👥 おすすめ客層</div><p>👪 ファミリー　⭐⭐⭐⭐☆ <small>お子さまも喜ぶ、定番の組み合わせ！</small></p><p>🎒 学生　⭐⭐⭐⭐☆ <small>ボリュームと満足感が◎</small></p><p>👭 女性グループ　⭐⭐⭐⭐☆ <small>いちごの甘さと見た目が人気！</small></p></div></aside>
+        </div>
+        <div class="bottom-actions"><button data-action="product-preview">◉ プレビュー</button><button data-screen="tasting">🍴 試食 <small>（テイストテスト）</small></button><button class="action-green" data-action="register-product">＋ メニューに登録</button><button class="action-strong" data-action="create-set">🍔🥤 セットを作成</button></div>
+      </section>
+
+      <section id="view-operation" class="view operation-view hidden">
+        <div class="operation-bg"></div>
+        <div class="operation-hud"><div class="open-sign">🍔 営業中</div><div class="date-chip">▣ 1年目　春 4月17日（水）　☀ 昼 <b id="clock">13:24</b></div><div class="money-chip">🪙 所持金 <b id="cash">¥2,698,400</b></div><div class="sales-chip">▥ 本日の売上 <b id="sales">¥467,280</b></div><div class="rating-chip">★ 評価 <b>★★★★☆ 4.3</b></div><div class="speed-control"><button data-speed="0">Ⅱ</button><button data-speed="1">×1</button><button data-speed="2" class="selected">×2</button><button data-speed="4">×4</button></div></div>
+        <img class="operation-character" src="assets/character/koharu_rikka_staff_cutout.png" alt="店長">
+        <div class="scene-advice"><div>🍔 店長からのアドバイス！</div><p>ランチタイムで注文が増えてるよ！<br>グリルの調理を優先して、提供スピードを落とさないようにしよう！</p></div>
+        <aside class="order-panel parchment"><h2>📋 注文（進行中） <b>6件</b></h2><div class="order-item">🙂 クラシックバーガーセット <small>あと2分</small><span>🍔🍟🥤 ▰▰▰▰▱</span></div><div class="order-item">👨 チーズバーガーセット <small>あと3分</small><span>🍔🍟🥤 ▰▰▱▱▱</span></div><div class="order-item">👩 ダブルバーガーセット <small>あと5分</small><span>🍔🍟🥤 ▰▰▰▱▱</span></div><div class="order-item">🧢 てりやきバーガーセット <small>あと6分</small><span>🍔🍟🥤 ▰▰▱▱▱</span></div><div class="alert-box"><h3>🔔 アラート <b>3</b></h3><p>⚠ 在庫が少なくなっています</p><p>🍞 バンズ <b>あと18個</b></p><p>🥬 レタス <b>あと12個</b></p><p>ℹ グリル2号機のメンテナンス推奨<br>（稼働率92%）</p><p>🗓 14:00に学生グループ（6名）の予約</p></div></aside>
+        <nav class="bottom-nav"><button data-screen="recipe">🍔 メニュー <small>（商品開発・価格）</small></button><button>📦 在庫 <small>（仕入れ・管理）</small></button><button>👥 スタッフ <small>（配置・育成）</small></button><button>🔧 設備 <small>（購入・強化）</small></button><button data-screen="map">📍 マップ <small>（店舗・エリア）</small></button><button>⚗ 研究 <small>（新メニュー・改良）</small></button><button data-action="day-report">📋 日報 <small>（売上・分析）</small></button></nav>
+      </section>
+
+      <section id="view-map" class="view map-view hidden">
+        <img class="map-art" src="assets/kakogawa_map.png" alt="加古川モデルの街マップ">
+        <div class="map-top"><h1>📍 マップ — 出店（店舗拡張）</h1><b>加古川の街を広げて、バーガーショップをもっと増やそう！</b></div>
+        <aside class="district-list parchment"><h2>🏙 地区一覧</h2><div class="filter-pills"><button class="selected">すべて</button><button>需要↑</button><button>候補地</button><button>イベント</button></div><button class="district selected" data-district="駅前商業エリア">🚉 駅前商業エリア <b>★★★★★</b></button><button class="district" data-district="加古川バイパスSCエリア">🛒 加古川バイパスSCエリア <b>★★★★☆</b></button><button class="district" data-district="住宅街エリア">🏠 住宅街エリア <b>★★★☆☆</b></button><button class="district" data-district="リバーサイドエリア">🌊 リバーサイドエリア <b>★★★★☆</b></button><button class="district" data-district="臨海工業エリア">🏭 臨海工業エリア <b>★★★☆☆</b></button><button class="district" data-district="農村・丘陵エリア">⛰ 農村・丘陵エリア <b>★★☆☆☆</b></button></aside>
+        <div class="map-label label-station">🚉 駅前商業エリア</div><div class="map-label label-river">🌊 リバーサイド</div><div class="map-label label-home">🏠 住宅街</div><div class="map-label label-bypass">🛒 加古川バイパスSC</div><div class="map-label label-industrial">🏭 臨海工業エリア</div><div class="map-pin">🍔<small>OWN</small></div><div class="site-pin a">🏬<small>候補地 A</small></div><div class="site-pin b">🏬<small>候補地 B</small></div><div class="site-pin c">🏬<small>候補地 C</small></div>
+        <aside class="district-detail parchment"><h2>🧾 地区詳細</h2><div class="district-photo"></div><h3 id="district-name">🚉 駅前商業エリア</h3><p>駅を中心に人が集まる、加古川の一番にぎやかな商業エリア！</p><div class="detail-row">需要　基礎需要 <b>★★★★★（非常に高い）</b></div><div class="detail-row">客層　🟢 通勤・通学客　👪 ファミリー</div><div class="detail-row">家賃 <b>¥2,800,000 / 月</b></div><div class="detail-row">開店費用 <b>¥18,000,000</b></div><div class="competitors">競合　周辺の主な競合店舗（2店舗）<p>🍔 リバーズバーガー 加古川駅前店　<span>売上: 高</span></p><p>🍔 グッドバーガー 駅南店　<span>売上: 中</span></p></div><div class="detail-note">💡 エリア特性・メモ<br>✓ 人通り・回遊性が非常に高い！<br>✓ ブランド認知を広げるのに最適！<br>✓ 家賃は高めだが、売上の伸びが期待できる！</div><button class="action-strong launch-store">🍔 出店する</button></aside>
+        <div class="map-legend"><b>凡例</b><span>🍔 自店</span><span>🍆 競合</span><span>🏬 候補地</span><span>📈 需要高</span><span>⭐ イベント</span><span>◌ 地区の範囲</span></div>
+        <div class="map-advice">🍔 店長（土主人公）<p>駅前は需要がとっても高いよ！家賃は高めだけど、ブランドの看板店舗として出店すれば、街の評判もグッと上がりそう！</p></div>
+      </section>
+
+      <section id="view-tasting" class="view tasting-view hidden">
+        <div class="tasting-bg"></div><div class="tasting-top"><div class="mini-logo">🍔 BurgerShop<span>Sim</span></div><h1>🍴 試食結果 ⭐</h1></div>
+        <img class="tasting-character" src="assets/character/koharu_rikka_staff_cutout.png" alt="試食する店長">
+        <div class="taste-rank"><div>👑 総合ランク</div><strong>SSS</strong><span>★★★★★</span></div>
+        <img class="tasting-burger" src="assets/signature_burger.png" alt="試食するバーガー">
+        <div class="taste-callout">これは<br><strong>大ヒット</strong>の予感！</div>
+        <aside class="score-card parchment"><h2>📋 評価詳細</h2><div class="score-row">🍔 味 <i><em style="width:100%"></em></i><b>100</b></div><div class="score-row">〰 食感 <i><em style="width:98%"></em></i><b>98</b></div><div class="score-row">♨ 香り <i><em style="width:97%"></em></i><b>97</b></div><div class="score-row">▣ 見た目 <i><em style="width:100%"></em></i><b>100</b></div><div class="score-row">🍔 ボリューム <i><em style="width:99%"></em></i><b>99</b></div><div class="score-row">🍃 ヘルシーさ <i><em style="width:92%"></em></i><b>92</b></div><div class="score-row">◷ 手軽さ <i><em style="width:95%"></em></i><b>95</b></div><div class="score-row">✧ 話題性 <i><em style="width:100%"></em></i><b>100</b></div><div class="overall-score">👑 総合評価　<strong>98.8</strong> / 100</div></aside>
+        <div class="taste-actions"><button data-screen="recipe">⟳ レシピを編集し直す</button><button data-action="save-recipe">▣ レシピを保存</button><button class="action-strong" data-action="register-recipe">🍔 メニュー登録</button></div>
+      </section>
+          <section id="view-dashboard" class="view dashboard-view hidden">
+        <div class="dashboard-bg"></div>
+        <div class="dashboard-status"><b>🏪 加古川駅前店</b><span class="open-pill">営業中（ランチタイム）</span><span>◷ <b id="dashboard-clock">12:34</b></span><span>♟ 来店客 <b>58人</b>（予測120人）</span><span>👍 評判 <b>78</b><i class="tiny-meter"></i></span><span>★ 店舗ランク <b>B</b></span><span>🪙 資金 <b>¥2,480,000</b></span><button data-speed="0">Ⅱ</button><button data-speed="1">▶ ×1</button></div>
+        <aside class="sales-menu parchment"><h2>🍔 販売メニュー <button data-screen="recipe">✎ 編集</button></h2><div class="sales-product"><img src="assets/signature_burger.png"><b>ハンバーガー<br>¥350</b><span>🏅 32個</span></div><div class="sales-product"><img src="assets/signature_burger.png"><b>チーズバーガー<br>¥450</b><span>🏅 28個</span></div><div class="sales-product"><img src="assets/signature_burger.png"><b>加古川かつめしバーガー<br>¥740</b><span>🏅 18個</span></div><div class="sales-product"><img src="assets/signature_burger.png"><b>ダブルチーズバーガー<br>¥690</b><span>14個</span></div><div class="sales-product"><b>🍟 フライドポテト<br>¥280</b><span>27個</span></div><div class="sales-product"><b>🍔 セットA（バーガー＋ポテト＋ドリンク）<br>¥700</b><span>20セット</span></div><button class="add-menu" data-screen="product">＋ メニューを追加</button></aside>
+        <img class="dashboard-character" src="assets/character/koharu_rikka_staff_cutout.png" alt="店長スタッフ">
+        <aside class="today-stats parchment"><h2>📈 本日の営業成績</h2><div class="sales-big">売上高<strong>¥85,760</strong><small>▲ 前日比 +12.4%</small></div><div class="today-row">販売数 <b>139個（セット含む）</b></div><div class="today-row">客単価 <b>¥617</b></div><h3>🪙 経費（本日）</h3><div class="today-row">食材仕入れ <b>¥19,420</b></div><div class="today-row">人件費 <b>¥26,400</b></div><div class="today-row">賃料 <b>¥2,667</b></div><div class="today-row">光熱費 <b>¥1,080</b></div><div class="today-row">その他 <b>¥1,600</b></div><div class="today-row">経費合計 <b>¥51,167</b></div><div class="profit-card">営業利益<strong>¥34,593</strong></div></aside>
+        <div class="dashboard-lower"><section class="parchment lower-card"><h3>📦 在庫（主要食材） <button data-screen="inventory">仕入れへ</button></h3><p>🥩 ビーフパティ <b>92個（2.3日分）</b></p><p>🥬 レタス <b>3.8kg（3.1日分）</b></p><p>🍅 トマト <b>4.5kg（3.0日分）</b></p><p>🧀 チーズ <b>48枚（3.2日分）</b></p><p>🍞 バンズ <b>120個（2.7日分）</b></p></section><section class="parchment lower-card"><h3>👥 スタッフ配置（6/6）</h3><p>👩 店長　Lv.5 <b>🟩🟩🟩🟩</b></p><p>👨 調理　2名　平均Lv.4</p><p>👩 接客　2名　平均Lv.3</p><p>👨 レジ　1名　Lv.4</p></section><section class="parchment lower-card"><h3>🏪 店舗状況</h3><p>混雑度　🟨🟨🟨🟨</p><p>提供速度　🟩🟩🟩🟩</p><p>満足度　🟩🟩🟩🟩</p><p>清潔度　🟩🟩🟩🟩</p></section></div>
+        <div class="dashboard-actions"><button data-screen="operation">▣ 営業詳細</button><button data-screen="report">▥ 売上分析</button><button data-action="advice">📣 広告・宣伝</button><button data-screen="staff">👥 スタッフ管理</button><button data-action="equipment">🔧 設備・拡張</button><button class="action-strong" data-screen="report">🍴 営業終了（1日の結果へ）</button></div>
+      </section>
+
+      <section id="view-report" class="view report-view hidden">
+        <div class="report-bg"></div><div class="report-title">🍔　営業結果</div><div class="report-intro">本日の営業が終了しました。売上や費用、店舗の状況を確認しましょう。</div>
+        <div class="report-summary">🏪 加古川駅前店　　第42日目（1年目 4月12日・金）　　☀ 天気：晴れ　　♟ 来店客数：356人</div>
+        <section class="parchment finances"><h2>🪙 本日の収支</h2><div class="report-row">売上高 <b class="green">¥247,380</b></div><div class="report-row">🍅 食材費（原価） <b class="red">−¥71,640</b></div><div class="report-row">♟ 人件費 <b class="red">−¥52,800</b></div><div class="report-row">🏪 賃料 <b class="red">−¥8,000</b></div><div class="report-row">⚡ 光熱費 <b class="red">−¥4,320</b></div><div class="report-row">📦 その他経費 <b class="red">−¥6,480</b></div><div class="operating-profit">営業利益 <strong>¥104,140</strong></div><div class="report-kpis"><span>利益率 <b>42.1%</b></span><span>1人あたり売上 <b>¥695</b></span><span>客単価 <b>¥742</b></span></div></section>
+        <section class="parchment satisfaction"><h2>♟ 顧客満足度</h2><div class="satisfaction-score"><strong>A</strong><b>86<small>/100</small></b></div><div class="report-bars"><p>♛ 味 <i><em style="width:88%"></em></i> 88</p><p>♥ サービス <i><em style="width:84%"></em></i> 84</p><p>✦ 商品ラインナップ <i><em style="width:82%"></em></i> 82</p><p>🏪 店舗の清潔さ <i><em style="width:91%"></em></i> 91</p><p>◷ 提供スピード <i><em style="width:85%"></em></i> 85</p></div></section>
+        <section class="parchment hourly-sales"><h2>▥ 時間帯別の売上</h2><div class="chart-bars"><span style="height:18%"><i>9時</i></span><span style="height:35%"><i>10時</i></span><span style="height:74%"><i>11時</i></span><span style="height:45%"><i>12時</i></span><span style="height:33%"><i>13時</i></span><span style="height:25%"><i>14時</i></span><span style="height:34%"><i>15時</i></span><span style="height:52%"><i>16時</i></span><span style="height:70%"><i>17時</i></span><span style="height:43%"><i>18時</i></span><span style="height:25%"><i>19時</i></span><span style="height:20%"><i>20時</i></span></div></section>
+        <section class="parchment popular-items"><h2>👑 本日の人気メニュー TOP5</h2><p>🥇 🍔 加古川かつめしバーガー <b>68個</b></p><p>🥈 🍔 ダブルチーズバーガー <b>52個</b></p><p>🥉 🍔🥤 ポテトセット <b>48セット</b></p><p>④ 🍔 チキンバーガー <b>36個</b></p><p>⑤ 🍟 フライドポテト（L） <b>29個</b></p></section>
+        <section class="parchment guest-voices"><h2>💬 本日の主な感想</h2><p>🙂 「かつめしバーガー、めっちゃ美味しかった！また食べたいです！」</p><p>👩 「セットのコスパが良くて大満足です♪」</p><p>👨 「お店がきれいで、提供も早かったです。」</p></section>
+        <div class="report-actions"><button data-screen="dashboard">‹ 日報一覧へ</button><button data-screen="report">▥ 月間レポート</button><button data-action="advice">☑ 経営アドバイス</button><button class="action-green" data-screen="dashboard">▣ 次の日へ進む　»</button></div>
+      </section>
+
+      <section id="view-inventory" class="view inventory-view hidden">
+        <div class="inventory-bg"></div><div class="inventory-head"><h1>🚚 仕入れ・在庫管理</h1><p>食材の仕入れと在庫の管理を行います。価格・鮮度・在庫量を確認し、適切に発注しましょう。</p></div>
+        <aside class="stock-categories parchment"><h2>食材カテゴリ</h2><button class="selected">▦ すべて</button><button>🍔 バンズ</button><button>🥩 パティ（肉類）</button><button>🧀 チーズ・乳製品</button><button>🥬 野菜</button><button>🥚 卵・加工品</button><button>🧂 ソース・調味料</button><button>🍟 揚げ物・サイド用</button><button>🍦 デザート素材</button><button>📦 その他</button></aside>
+        <div class="stock-main"><div class="stock-tabs"><button class="selected">▣ 在庫一覧</button><button>🛒 仕入れ発注</button><button>◷ 仕入れ履歴</button><button>▥ 価格動向</button></div><div class="stock-toolbar">表示： <select><option>在庫あり</option><option>すべて</option><option>在庫不足</option></select>　並び替え： <select><option>カテゴリ順</option><option>在庫が少ない順</option></select>　全58種類中 44種類を表示</div><div class="stock-grid" id="stock-grid"></div></div>
+        <aside class="supplier-panel parchment"><h2>🏠 倉庫の状況</h2><p>使用容量　<b>1,820 / 2,400</b></p><div class="capacity-meter"><i></i></div><small>常温 1,200　冷蔵 800　冷凍 400</small><h2>🤝 仕入れ先の選択</h2><label>🔘 播磨フードサプライ</label><label>◯ 兵庫青果</label><label>◯ 播磨畜産センター</label><label>◯ 播磨水産</label><h2>🛒 発注リスト</h2><div id="order-list"><p>🍞 プレーンバンズ　−　200個　¥46　¥9,200</p><p>🥩 ビーフパティ　−　300枚　¥118　¥35,400</p><p>🧀 チェダーチーズ　−　300枚　¥24　¥7,200</p><p>🥬 レタス　−　30玉　¥98　¥2,940</p></div><div class="order-total">発注合計金額 <strong>¥54,740</strong></div><p>🚚 納品予定：4月13日（土）朝</p><button class="action-strong" data-action="place-order">🛒 この内容で発注する</button></aside>
+        <div class="stock-advice">💡 仕入れのポイント　食材は鮮度が下がると品質に影響します。売上予測を見ながら、適切な量を仕入れましょう！ <button data-screen="dashboard">売上予測を確認</button><button>自動発注の設定</button></div>
+      </section>
+
+      <section id="view-staff" class="view staff-view hidden">
+        <div class="staff-bg"></div><div class="staff-head"><h1>♟ スタッフ管理</h1><p>スタッフの採用・育成・配置・シフトを管理します。</p></div>
+        <div class="staff-tabs"><button class="selected">♟ スタッフ一覧</button><button>▦ シフト設定</button><button>🎓 育成・研修</button><button>⌕ 採用</button></div>
+        <aside class="staff-list parchment"><h2>スタッフ一覧 <small>在籍 8 / 12人</small></h2><button class="selected">👩 山内 かなで　Lv.5　🟢</button><button>👨 藤原 たくみ　Lv.4　🟢</button><button>👩 大西 みなみ　Lv.4　🟡</button><button>👓 中村 けいすけ　Lv.3　🟡</button><button>👩 田中 あや　Lv.3　🟢</button><button>👨 松本 ゆうた　Lv.2　🟡</button><button>👩 森 さくら　Lv.2　🟢</button><button>👓 小林 しんじ　Lv.6　🟢</button></aside>
+        <section class="staff-profile parchment"><img src="assets/character/koharu_rikka_staff_cutout.png" alt="店長スタッフ"><h2>山内 かなで　Lv.5</h2><span class="job-pill">調理スタッフ</span><p>調理が得意で、スピードも速い。新メニューにも意欲的。</p><div class="staff-metrics"><span>時給 <b>¥1,250</b></span><span>疲労度 <b>28%</b></span><span>雇用形態 <b>アルバイト</b></span><span>やる気 <b>86%</b></span><span>勤続日数 <b>98日</b></span></div><h3>スキル</h3><p>調理スキル　Lv5　85</p><p>作業スピード　Lv5　83</p><p>品質安定　Lv4　76</p><p>新メニュー対応　Lv4　73</p><p>チームワーク　Lv4　78</p></section>
+        <section class="shift-panel parchment"><h2>▦ シフト設定（加古川駅前店） <small>今週の人件費見込　¥184,800</small></h2><div class="week-bar">‹ 前の週　　4月8日（月）〜4月14日（日）　次の週 ›</div><div class="shift-grid"><b>スタッフ</b><b>8（月）</b><b>9（火）</b><b>10（水）</b><b>11（木）</b><b>12（金）</b><b>13（土）</b><b>14（日）</b><span>👩 山内 かなで</span><i>早</i><i>中</i><i>中</i><i>休</i><i>早</i><i>遅</i><i>遅</i><span>👨 藤原 たくみ</span><i>中</i><i>中</i><i>休</i><i>早</i><i>中</i><i>中</i><i>休</i><span>👩 大西 みなみ</span><i>早</i><i>休</i><i>中</i><i>中</i><i>中</i><i>早</i><i>中</i><span>👓 中村 けいすけ</span><i>遅</i><i>遅</i><i>中</i><i>早</i><i>休</i><i>中</i><i>遅</i></div><div class="shift-legend">早 早番（8:00–16:00）　中 中番（11:00–19:00）　遅 遅番（15:00–23:00）　休 休み</div><div class="staffing-status">店舗の人員状況（今日：4月12日）　　調理 2/2 ✓　接客 1/1 ✓　レジ 1/1 ✓　店長 1/1 ✓　　🟢 シフトは適正です</div><button class="action-strong" data-action="save-shift">▦ シフトを確定する</button></section>
+        <div class="staff-actions"><button data-screen="dashboard">‹ 戻る</button><button class="action-green" data-action="hire">♟ スタッフを採用</button><button data-action="training">🎓 育成・研修</button><button data-action="auto-schedule">⟳ 配置の自動調整</button></div>
+      </section>
+
+      <section id="view-research" class="view research-view hidden">
+        <div class="research-bg"></div><div class="research-head"><h1>⚗ 研究・イベント</h1><p>新しい食材・調理法・設備を研究し、期間限定イベントに参加してお店を成長させましょう。</p></div>
+        <aside class="research-side"><button class="selected">⚗ 研究開発</button><button>▦ イベント</button><button>🏆 目標・実績</button></aside>
+        <section class="research-tree parchment"><h2>技術研究ツリー <div>すべて　食材　調理法　設備　経営</div></h2><div class="tree-nodes"><div>🍔 バンズの改良<br><small>✓ 研究済み</small></div><div>🥩 パティの研究<br><small>✓ 研究済み</small></div><div>🧀 チーズの開発<br><small>✓ 研究済み</small></div><div class="researching">🥬 新鮮野菜の調達<br><small>研究中… 60%</small><i></i></div><div>🥣 ソースのブレンド<br><small>✓ 研究済み</small></div><div>🍳 グリル強化<br><small>費用 ¥300,000　30日</small></div><div>🍟 揚げ調理の研究<br><small>費用 ¥280,000　30日</small></div><div>🧊 食材の保存技術<br><small>費用 ¥280,000　30日</small></div><div>🥩 播磨牛の仕入れ<br><small>🔒 解放条件あり</small></div></div><div class="research-focus"><b>🥬 新鮮野菜の調達</b><p>地元の農家と契約し、レタス・トマト・玉ねぎなどの野菜の品質と安定供給を実現する。</p><span>進捗 60%　　残り12日　　費用 ¥250,000</span></div></section>
+        <div class="event-column"><section class="parchment goal-card"><h2>🎯 現在の目標（メイン）</h2><b>加古川駅前店の売上を月間800万円以上にする</b><div class="goal-meter"><i></i></div><small>5,320,000 / 8,000,000円　　達成報酬：研究ポイント+500　資金 ¥1,000,000</small></section><section class="parchment events-card"><h2>▦ 開催中のイベント</h2><div class="event-item"><img src="assets/signature_burger.png"><b>加古川さくらフェア</b><p>春のおでかけシーズンに合わせて「春の限定バーガー」で集客を狙いましょう！</p><small>開催期間：4/10〜4/20　残り8日</small></div><div class="event-item"><img src="assets/signature_burger.png"><b>デカ盛りチャレンジ</b><p>特大バーガーで話題を集め、SNSでバズらせましょう！</p><small>開催期間：4/12〜4/30　残り18日</small></div></section><section class="parchment notices-card"><h2>🔔 お知らせ</h2><p>📺 テレビ取材のオファー！</p><p>📈 研究が進捗！</p><p>🤝 食材業者からの提案</p></section></div>
+        <div class="research-actions"><button data-screen="dashboard">‹ 戻る</button><button data-action="research">⚗ 研究を開始</button><button data-screen="dashboard">📅 イベントに参加</button></div>
+      </section>
+      </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal hidden"><div class="modal-card parchment"><button class="modal-close" data-action="close-modal">×</button><h2 id="modal-title">設定</h2><p id="modal-body">音量や解像度を変更できます。</p><label>音量 <input type="range" value="70"></label><label>解像度 <select><option>1920 × 1080</option><option>1280 × 720</option></select></label><button class="game-button primary" data-action="close-modal">決定</button></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -34,4 +34,10 @@
 | [scoring_reference.json](data/scoring_reference.json) | 24参照評価、味目標、相性 |
 | [city_and_operations.json](data/city_and_operations.json) | 10地区、30区画、13設備、初期店舗 |
 
-現在は仕様設計・初期マスタ整備段階。ゲーム本体、モックアップ、アセット、実行テストは未完成。エンジン、画風、正式タイトル、経済バランス、地図の実地確認は未確定。
+仕様設計・初期マスタに加えて、ユーザー承認モックアップを登録し、11画面のUIプロトタイプを実装中。全18画面、完全な営業シミュレーション、経済バランス、最終エンジン選定は未完了。
+
+## Mockup UI prototype
+
+- [Mockup visual baseline](docs/mockup_visual_baseline.md) maps each registered screenshot to its prototype view.
+- The prototype entry point is [prototype/index.html](prototype/index.html).
+- Reference screenshots are retained in assets/mockups/. Non-character illustrations use ChatGPT ImageGen; the manager character uses a ComfyUI Anima render.
