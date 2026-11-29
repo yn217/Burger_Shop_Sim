@@ -7,11 +7,13 @@
   var G = { sim: null, speed: 1, listeners: [] };
   App.game = G;
 
-  function newGame(seed) {
-    G.sim = Sim.createSim(M, { seed: seed == null ? (Date.now() % 100000) : seed, now: function () { return Date.now(); } });
+  function newGame(seed, difficulty) {
+    G.sim = Sim.createSim(M, { seed: seed == null ? (Date.now() % 100000) : seed, difficulty: difficulty, now: function () { return Date.now(); } });
     G.speed = 1; notify();
   }
   G.newGame = newGame;
+  /* research locks (R1–R3): an ingredient with unlock_id is usable once that research is done */
+  App.locked = function (ing) { return !!ing.unlock_id && !(G.sim && G.sim.isUnlocked(ing.id)); };
   G.on = function (f) { G.listeners.push(f); };
   function notify() { G.listeners.forEach(function (f) { try { f(G.sim); } catch (e) { console.error(e); } }); App.$all('[data-bind="cash"]').forEach(function (n) { n.textContent = fmtYen(G.sim.state.cash); }); }
   G.notify = notify;

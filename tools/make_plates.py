@@ -2,7 +2,7 @@
 # number, bar and button area listed below is painted out so the prototype can draw it in HTML.
 # Plates are temporary placeholders until Codex delivers final art (prototype/assets/).
 # Usage: python tools/make_plates.py [view ...]
-import os, sys
+import io, os, sys
 from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -265,6 +265,26 @@ def _tasting_ops():
     return [("ffill", (636, 212, 1044, 388), (255, 236, 170)), ("ring", (740, 392, 940, 420))]
 PLATES["tasting"] = ("05_taste_result", 0, _tasting_ops())
 
+# EVT04–09 イベント詳細 (14–19): boxes come from prototype/js/event_slots.js, shared with the overlay code.
+def evt_slots():
+    import json, re
+    t = io.open(os.path.join(ROOT, "prototype", "js", "event_slots.js"), encoding="utf-8").read()
+    t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+    return json.loads(t[t.index("{"):t.rindex("}") + 1])
+
+def build_evt(fid):
+    spec = evt_slots()[fid]
+    im = Image.open(os.path.join(ROOT, "assets", "mockups", spec["src"] + ".png")).convert("RGB")
+    for sl in spec["slots"]:
+        if sl.get("keep"): continue
+        box = tuple(sl["box"])
+        if sl.get("fill") == "ring": ring_fill(im, box)
+        elif sl.get("fill") == "copy":  # same-size strip from a clean spot of the mockup
+            fx, fy = sl["from"]; im.paste(im.crop((fx, fy, fx + box[2] - box[0], fy + box[3] - box[1])), box[:2])
+        else: flat_fill(im, box, tuple(sl["color"]) if sl.get("color") else None)
+    im.save(os.path.join(OUT, "plate_evt_" + fid + ".jpg"), quality=90)
+    print("plate evt", fid)
+
 def build(view):
     src, top, ops = PLATES[view]
     im = Image.open(os.path.join(ROOT, "assets", "mockups", src + ".png")).convert("RGB")
@@ -286,5 +306,7 @@ def build(view):
     print("plate", view)
 
 if __name__ == "__main__":
-    for v in (sys.argv[1:] or list(PLATES) + ["event_announce"]):
-        build_announce() if v == "event_announce" else build(v)
+    for v in (sys.argv[1:] or list(PLATES) + ["event_announce"] + ["evt:" + k for k in evt_slots()]):
+        if v == "event_announce": build_announce()
+        elif v.startswith("evt:"): build_evt(v[4:])
+        else: build(v)

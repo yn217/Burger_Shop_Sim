@@ -98,6 +98,8 @@
 .inv-row-art { grid-column: 1; grid-row: 1 / span 3; width: 192px; height: 192px; object-fit: contain; justify-self: center; align-self: center; }
 .inv-row-fallback { width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
 .inv-row b { grid-column: 2; grid-row: 1; font-size: 20px; font-weight: 900; }
+.inv-row b.inv-row-title-tight { font-size: 18px; letter-spacing: -.55px; white-space: nowrap; }
+.inv-row b.inv-row-title-soup { min-width: 0; font-size: 15px; letter-spacing: -.2px; white-space: nowrap; }
 .inv-row span { grid-column: 2; font-size: 15px; font-weight: 700; color: #5c3b22; }
 .inv-row em { grid-column: 3; grid-row: 1 / span 3; align-self: center; font-style: normal; font-size: 16px; font-weight: 900; color: #b3231c; white-space: nowrap; }
 .inv-row.locked { opacity: .55; }

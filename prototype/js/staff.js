@@ -21,8 +21,14 @@
   App.staffData = ST;
   var ROWS = [[287, 353], [360, 425], [430, 492], [498, 562], [568, 632], [636, 700], [703, 765], [770, 830]];
   var COLS = [1112, 1189, 1266, 1343, 1420, 1497, 1574], CW = 74;
-  var SHIFT_STYLE = { 早: "#8fd06a", 中: "#f7c45a", 遅: "#c4a2ea", 休: "#e0dcd2" };
-  var SHIFT_HOURS = { 早: 8, 中: 8, 遅: 8, 休: 0 };
+  var SHIFT_STYLE = { 早: "#8fd06a", 中: "#f7c45a", 遅: "#c4a2ea", 通: "#f19a6a", 休: "#e0dcd2" };
+  var ORDER = "早中遅通休";
+  function hhmm(sec) { return Math.floor(sec / 3600) + ":" + String(Math.floor(sec % 3600 / 60)).padStart(2, "0"); }
+  function shiftLabel(k) { var r = App.game && App.game.sim.SHIFTS[k]; return r ? hhmm(r[0]) + "–" + hhmm(r[1]) : "休み"; }
+  /* hired staff (first N rows) use the sim's weekly shifts; the other mockup rows stay as 採用候補 */
+  function hiredN() { return App.game ? App.game.sim.state.staff.length : 2; }
+  function codeAt(r, c) { var st = App.game && App.game.sim.state.staff[r]; return st ? (st.shifts || [])[c] || "通" : ST.shift[r][c]; }
+  function weekDays() { var sim = App.game.sim, d = sim.state.day, wd = sim.calendar(d).weekday; return [0, 1, 2, 3, 4, 5, 6].map(function (i) { return sim.calendar(d - wd + i); }); }
 
   function build() {
     var h = plate("staff", 54);
@@ -36,14 +42,14 @@
     h += tx(986, 184, 310, 40, 'シフト設定 <small style="font-size:21px;margin-left:6px">(加古川駅前店)</small>', "w", "font-size:29px;font-weight:900");
     h += tx(1390, 190, 128, 28, "今週の人件費見込", "", "font-size:15px") + tx(1520, 188, 124, 32, '<span id="st-cost"></span>', "r", "font-size:22px;font-weight:900");
     h += '<button class="pill-btn abs" ' + bx(950, 239, 112, 31, "border-radius:16px") + ' data-week="-1">‹ 前の週</button>';
-    h += tx(1150, 238, 256, 32, "4月8日 (月) 〜 4月14日 (日)", "c", "font-size:19px;font-weight:900");
+    h += tx(1150, 238, 256, 32, '<span id="st-week"></span>', "c", "font-size:19px;font-weight:900");
     h += '<button class="pill-btn abs" ' + bx(1516, 239, 112, 31, "border-radius:16px") + ' data-week="1">次の週 ›</button>';
     h += tx(978, 284, 128, 28, "スタッフ", "c w", "font-size:17px");
-    ["8 (月)", "9 (火)", "10 (水)", "11 (木)", "12 (金)", "13 (土)", "14 (日)"].forEach(function (d, i) { h += tx(COLS[i], 284, CW, 28, d, "c " + (i === 4 ? "" : "w"), "font-size:17px;font-weight:900"); });
+    COLS.forEach(function (x, i) { h += tx(x, 284, CW, 28, '<span data-wd="' + i + '"></span>', "c w", "font-size:17px;font-weight:900"); });
     h += '<div id="st-grid"></div>';
     h += tx(938, 618, 90, 30, "シフト凡例", "", "font-size:17px");
-    [["早", "早番 (8:00–16:00)", 1044], ["中", "中番 (11:00–19:00)", 1208], ["遅", "遅番 (15:00–23:00)", 1380], ["休", "休み", 1562]].forEach(function (l) { h += '<span class="abs st-cell" ' + bx(l[2], 622, 30, 22, "background:" + SHIFT_STYLE[l[0]] + ";font-size:14px") + ">" + l[0] + "</span>" + tx(l[2] + 36, 620, 160, 26, l[1], "", "font-size:13.5px"); });
-    h += tx(936, 688, 290, 26, '店舗の人員状況 <small style="font-size:15px">(今日：4月12日)</small>', "", "font-size:18px;font-weight:900");
+    [["早", "早番", 1040], ["中", "中番", 1168], ["遅", "遅番", 1296], ["通", "通し", 1424], ["休", "", 1552]].forEach(function (l) { h += '<span class="abs st-cell" ' + bx(l[2], 622, 30, 22, "background:" + SHIFT_STYLE[l[0]] + ";font-size:14px") + ">" + l[0] + "</span>" + tx(l[2] + 34, 612, 96, 40, l[1] + (l[1] ? "<br>" : "") + '<span data-lg="' + l[0] + '"></span>', "", "font-size:12.5px;line-height:1.25"); });
+    h += tx(936, 688, 290, 26, '店舗の人員状況 <small style="font-size:15px" id="st-today"></small>', "", "font-size:18px;font-weight:900");
     [["調理", "✂", 948], ["接客", "👥", 1066], ["レジ", "🖨", 1182], ["店長", "👑", 1298]].forEach(function (c, i) {
       h += tx(c[2], 730, 100, 28, '<span style="margin-right:6px;font-size:18px">' + c[1] + "</span>" + c[0], "", "font-size:17px");
       h += tx(c[2] + 10, 762, 90, 34, '<span data-need="' + i + '"></span>', "", "font-size:24px;font-weight:900");
@@ -62,9 +68,15 @@
       var t = e.target.closest("[data-st],[data-cell],[data-sact],[data-stab],[data-week]"); if (!t) return;
       var d = t.dataset;
       if (d.st) { ST.sel = Number(d.st); renderList(); renderProfile(); }
-      else if (d.cell) { var p = d.cell.split(","), r = Number(p[0]), c = Number(p[1]); var order = "早中遅休"; ST.shift[r][c] = order[(order.indexOf(ST.shift[r][c]) + 1) % 4]; renderGrid(); }
-      else if (d.week) App.toast(d.week > 0 ? "次の週は未作成です（試作）" : "前の週のシフトは確定済みです");
-      else if (d.stab) { var k = Number(d.stab); if (k === 2) act("train"); else if (k === 3) act("hire"); else if (k === 1) App.toast("右のシフト表をクリックすると 早→中→遅→休 の順に変わります"); }
+      else if (d.cell) {
+        var p = d.cell.split(","), r = Number(p[0]), c = Number(p[1]);
+        if (r >= hiredN()) return App.toast("採用候補のスタッフです。採用するとシフトを組めます");
+        var next = ORDER[(ORDER.indexOf(codeAt(r, c)) + 1) % ORDER.length];
+        if (!App.game.sim.setShift(r, c, next)) return App.toast("今日のシフトは営業開始後は変更できません");
+        App.game.notify(); renderGrid();
+      }
+      else if (d.week) App.toast("シフトは毎週同じ曜日の設定がくり返されます");
+      else if (d.stab) { var k = Number(d.stab); if (k === 2) act("train"); else if (k === 3) act("hire"); else if (k === 1) App.toast("右のシフト表をクリックすると 早→中→遅→通→休 の順に変わります"); }
       else act(d.sact);
     });
   }
@@ -76,8 +88,13 @@
       return App.modal("スタッフ数（M2：1〜4人）", "現在 " + n + "人・人件費 " + fmtYen(n * 1100 * 12) + "/日\n1人：固定費は半減しますが、混雑時に待ち時間が増えます。", [["1人減らす", function () { sim.setStaffCount(n - 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }, "btn-cream"], ["1人増やす", function () { App.confirm("採用の確認", "時給 ¥1,100 × 12時間 = ¥13,200/日 の人件費が増えます。", "採用する", function () { sim.setStaffCount(n + 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }); }, "btn-red"]]);
     }
     else if (k === "train") App.modal("育成・研修", "選択中：" + ST.staff[ST.sel].name + "\n調理研修（3日・¥15,000）でスキル経験値を得ます（試作）。");
-    else if (k === "auto") { ST.shift.forEach(function (row, r) { row.forEach(function (v, c) { row[c] = (r + c) % 4 === 3 ? "休" : "早中遅"[(r + c) % 3]; }); }); renderGrid(); App.toast("人員配置を自動調整しました"); }
-    else if (k === "save") App.confirm("シフトを確定", "4月8日〜14日のシフトを確定します。\n人件費見込：" + App.$("#st-cost").textContent, "確定する", function () { App.toast("今週のシフトを確定しました"); });
+    else if (k === "auto") {
+      // staff 1 covers the whole day, the others alternate 早/遅 so that the lunch and dinner peaks overlap
+      var today = sim.calendar(sim.state.day).weekday, skipped = 0;
+      sim.state.staff.forEach(function (st, r) { for (var c = 0; c < 7; c++) { var code = r === 0 ? "通" : "早遅"[(r + c) % 2]; if (st.shifts[c] !== code && !sim.setShift(r, c, code)) skipped++; } });
+      App.game.notify(); renderGrid(); App.toast("人員配置を自動調整しました" + (skipped ? "（今日の分は営業後のため据え置き）" : ""));
+    }
+    else if (k === "save") App.confirm("シフトを確定", document.getElementById("st-week").textContent + " のシフトを確定します。\n人件費見込：" + App.$("#st-cost").textContent, "確定する", function () { App.toast("今週のシフトを確定しました"); });
   }
   function renderList() {
     var h = "", hired = App.game ? App.game.sim.state.staff.length : 2;
@@ -116,27 +133,36 @@
     App.$("#st-profile").innerHTML = h;
   }
   function renderGrid() {
-    var h = "", hours = 0;
+    if (!App.game || !App.game.sim) return;
+    var sim = App.game.sim, h = "", cost = 0, hired = hiredN(), days = weekDays(), today = sim.calendar(sim.state.day).weekday;
+    App.$("#st-week").textContent = days[0].month + "月" + days[0].dom + "日 (月) 〜 " + days[6].month + "月" + days[6].dom + "日 (日)";
+    days.forEach(function (c, i) { var el = App.$('[data-wd="' + i + '"]'); el.textContent = c.dom + " (" + c.weekdayJa + ")"; el.parentNode.style.color = i === today ? "#3b2414" : ""; });
+    Object.keys(SHIFT_STYLE).forEach(function (k) { App.$('[data-lg="' + k + '"]').textContent = k === "休" ? "休み" : shiftLabel(k); });
+    App.$("#st-today").textContent = "(今日：" + days[today].month + "月" + days[today].dom + "日)";
     ST.staff.forEach(function (s, r) {
-      var y = 320 + r * 35.2;
-      h += tx(980, y, 126, 30, s.name, "", "font-size:18px;font-weight:900");
-      ST.shift[r].forEach(function (v, c) {
-        hours += SHIFT_HOURS[v] * (s.wage);
-        h += '<button class="abs st-cell" ' + bx(COLS[c] + 3, y + 2, CW - 6, 27, "background:" + SHIFT_STYLE[v]) + ' data-cell="' + r + "," + c + '" title="クリックで変更">' + v + "</button>";
-      });
+      var y = 320 + r * 35.2, on = r < hired;
+      h += tx(980, y, 126, 30, s.name, "", "font-size:18px;font-weight:900;" + (on ? "" : "opacity:.45"));
+      for (var c = 0; c < 7; c++) {
+        var v = codeAt(r, c), r2 = sim.SHIFTS[v];
+        if (on && r2) cost += (r2[1] - r2[0]) / 3600 * sim.state.staff[r].wage;
+        h += '<button class="abs st-cell" ' + bx(COLS[c] + 3, y + 2, CW - 6, 27, "background:" + SHIFT_STYLE[v] + (on ? "" : ";opacity:.35") + (on && c === today && sim.state.phase !== "PLANNING" ? ";outline:2px solid #3b2414" : "")) + ' data-cell="' + r + "," + c + '" title="' + (on ? shiftLabel(v) + "（クリックで変更）" : "採用候補") + '">' + v + "</button>";
+      }
     });
     App.$("#st-grid").innerHTML = h;
-    App.$("#st-cost").textContent = fmtYen(hours);
-    // today = column 4 (12日)
-    var need = [["調理", 2], ["接客", 1], ["レジ", 1], ["店長", 1]], ok = true;
+    App.$("#st-cost").textContent = fmtYen(cost);
+    // today's coverage: every open hour needs at least one person; roles come from the roster
+    var o = sim.store.open_sec, cl = sim.store.close_sec, gap = null;
+    for (var t = o; t < cl; t += 1800) { var any = sim.state.staff.some(function (st, r) { var q = sim.SHIFTS[codeAt(r, today)]; return q && t >= q[0] && t < q[1]; }); if (!any) { gap = t; break; } }
+    var need = [["調理", 2], ["接客", 1], ["レジ", 1], ["店長", 1]], ok = gap == null;
     need.forEach(function (n, i) {
-      var have = ST.staff.filter(function (s, r) { return s.role === n[0] && ST.shift[r][4] !== "休"; }).length;
-      var good = have >= n[1]; if (!good) ok = false;
+      var have = ST.staff.filter(function (s, r) { return r < hired && s.role === n[0] && codeAt(r, today) !== "休"; }).length;
+      var good = have >= n[1]; // roles are advisory (M2 staff have no roles); only an uncovered hour fails the check
       App.$('[data-need="' + i + '"]').innerHTML = Math.min(have, 9) + "/" + n[1] + ' <span class="st-ok ' + (good ? "" : "ng") + '">' + (good ? "✓" : "!") + "</span>";
     });
-    App.$("#st-ok").textContent = ok ? "シフトは適正です" : "人員が不足しています";
+    App.$("#st-ok").textContent = ok ? "シフトは適正です" : gap != null ? hhmm(gap) + " に人がいません" : "人員が不足しています";
     App.$("#st-ok").parentNode.style.color = ok ? "#2e7a14" : "#c4301f";
     App.$("#st-ok2").innerHTML = ok ? "現在の人員で、想定来客数<br>に対応できます。" : "不足している担当の<br>シフトを追加してください。";
   }
   App.init.push(build);
+  App.onShow.staff = function () { renderList(); renderGrid(); };
 })();

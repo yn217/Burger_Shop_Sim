@@ -25,7 +25,10 @@
     $("#view-title").addEventListener("click", function (e) {
       var b = e.target.closest("[data-title]"); if (!b) return;
       var k = b.dataset.title;
-      if (k === "new") App.modal("新規ゲーム", "店名：バーガーショップ加古川\n難易度：ふつう　チュートリアル：あり\n\n加古川西・米田方面の空き店舗から開業します（資金 ¥3,000,000・スタッフ2人）。", [["戻る", null, "btn-cream"], ["はじめる", function () { var go = function () { App.game.newGame(); App.show("dashboard"); }; if (App.game.hasSave()) App.confirm("新規ゲーム", "新しく始めても、保存枠のデータはそのまま残ります（保存時に上書き確認）。", "はじめる", go); else go(); }, "btn-red"]]);
+      if (k === "new") {
+        var start = function (dk) { var go = function () { App.game.newGame(null, dk); App.show("dashboard"); }; if (App.game.hasSave()) App.confirm("新規ゲーム", "新しく始めても、保存枠のデータはそのまま残ります（保存時に上書き確認）。", "はじめる", go); else go(); };
+        App.modal("新規ゲーム", "店名：バーガーショップ加古川\n加古川西・米田方面の空き店舗から開業します（スタッフ2人）。\n\n難易度を選んでください（あとから変更できません）\n・やさしい：資金 ¥4,500,000・来店需要 ×1.15・競合の魅力 ×0.8\n・ふつう：資金 ¥3,000,000\n・むずかしい：資金 ¥2,000,000・来店需要 ×0.9・競合の魅力 ×1.2", [["やさしい", function () { start("easy"); }, "btn-cream"], ["ふつう", function () { start("normal"); }, "btn-red"], ["むずかしい", function () { start("hard"); }, "btn-cream"]]);
+      }
       else if (k === "continue") App.game.continueGame();
       else if (k === "settings") App.settings();
       else App.modal("ゲーム終了", "試作画面のため、ウィンドウは閉じません。");

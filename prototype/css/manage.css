@@ -108,6 +108,18 @@
 .mg-store { position: absolute; inset: 56px 18px 10px; }
 .mg-store .r { display: flex; gap: 20px; align-items: baseline; padding: 10px 6px; border-bottom: 1px solid #e2cfa8; font-size: 18px; }
 .mg-store .r b { font-size: 20px; }
+.mg-store { overflow-y: auto; }
+.mg-store .r { padding: 6px; font-size: 16px; gap: 14px; }
+.mg-store .r b { font-size: 17px; min-width: 150px; }
+.mg-store .r small { margin-left: auto; font-size: 13px; color: #8a6a42; }
+.mg-store .r.rv { color: #6b5238; }
+.mg-mini { border: 1px solid #b98a52; background: #fff4dc; color: #7a3a14; border-radius: 12px; padding: 1px 10px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mg-store .r.rv b { font-weight: 700; }
 .mg-trio .ev-art.emoji { display: flex; align-items: center; justify-content: center; font-size: 130px; }
 .mg-big .ev-art.emoji { display: flex; align-items: center; justify-content: center; font-size: 120px; }
 .c-img .ev-art.emoji { display: flex; align-items: center; justify-content: center; font-size: 50px; }
+/* UI12 map: own-store / rival markers beside district labels (kept here so screens.css, which has Codex edits, stays untouched) */
+.map-mks { display: flex; gap: 4px; pointer-events: none; }
+.map-mk { display: inline-flex; align-items: center; height: 28px; padding: 0 7px; border-radius: 14px; font-size: 16px; font-weight: 900; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.map-mk.own { background: #fff4dc; color: #2e7a14; border: 2px solid #2e7a14; }
+.map-mk.rv { background: #3b2414; color: #ffd27a; border: 2px solid #ffd27a; }

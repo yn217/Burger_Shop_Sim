@@ -22,8 +22,14 @@
     tomato: { file: "tomato_layer.png", h: 46, top: 16, bottom: 30 },
     onion: { file: "onion_layer.png", h: 63, top: 25, bottom: 38 },
     cabbage: { file: "cabbage_layer.png", h: 48, top: 17, bottom: 31 },
-    demi: { file: "demi_layer.png", h: 53, top: 21, bottom: 32, drips: { file: "demi_drips.png", h: 66, top: 8 } }
+    demi: { file: "demi_layer.png", h: 53, top: 21, bottom: 32, drips: { file: "demi_drips.png", h: 66, top: 8 } },
+    pickle: { file: "pickle_layer.png", h: 63, top: 26, bottom: 39 },
+    ketchup: { file: "ketchup_layer.png", h: 66, top: 29, bottom: 36 },
+    mayo: { file: "mayo_layer.png", h: 66, top: 29, bottom: 36 }
   };
+  /* stage fit (01_burger_development.png): the classic bun is ~435px wide, the whole burger ~418px tall,
+     bottom of the bun at y≈438 of the 640×500 stage. Sprites have an 8px transparent margin; bun body = 360 of 512px. */
+  var STAGE_FIT = { bunW: 435, maxH: 418, bottom: 438, margin: 8, bunPx: 360 };
   var EMOJI = { protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", sweet: "🍫", special: "⭐", sauce: "🥫", seasoning: "🧂", bun_top: "🍔", bun_bottom: "🍔" };
   var SPECIFIC_EMOJI = { chicken_patty: "🍗", bacon: "🥓", egg: "🍳", white_fish: "🐟", shrimp_cutlet: "🍤", pickle: "🥒", avocado: "🥑", pineapple: "🍍", strawberry: "🍓", anko: "🫘", whipped_cream: "🍦", chocolate: "🍫", natto: "🫘", takoyaki: "🐙", ketchup: "🍅", mayo: "🥚", tartar: "🥚", hot_sauce: "🌶", salt: "🧂", nori_salt: "🧂", mozzarella: "🧀", blue_cheese: "🧀" };
   var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放" };
@@ -77,7 +83,7 @@
 
   function addIngredient(id) {
     var ing = eng.ingredient(id);
-    if (ing.unlock_id) return App.toast("「" + ing.name_ja + "」は" + UNLOCK_JA[ing.unlock_id] + "されます");
+    if (App.locked(ing)) return App.toast("「" + ing.name_ja + "」は" + UNLOCK_JA[ing.unlock_id] + "されます");
     if (fillings() >= MAX_FILLINGS) return App.toast("具材は24層までです。どれかを外してください");
     snapshot();
     R.layers.splice(1, 0, part(id));   // directly under the top bun (spec §4)
@@ -87,7 +93,7 @@
   function setBun(fam) {
     var top = "bun_" + fam + "_top", bottom = "bun_" + fam + "_bottom";
     var ing = eng.ingredient(top);
-    if (ing.unlock_id) return App.toast(BUNS.filter(function (b) { return b.key === fam; })[0].name + "は" + UNLOCK_JA[ing.unlock_id] + "されます");
+    if (App.locked(ing)) return App.toast(BUNS.filter(function (b) { return b.key === fam; })[0].name + "は" + UNLOCK_JA[ing.unlock_id] + "されます");
     if (bunFamily() === fam) return;
     snapshot();
     R.layers[0] = part(top); R.layers[R.layers.length - 1] = part(bottom);
@@ -153,7 +159,7 @@
       BUNS.forEach(function (b) {
         var top = eng.ingredient("bun_" + b.key + "_top"), bot = eng.ingredient("bun_" + b.key + "_bottom");
         var diff = top.portion_cost_yen + bot.portion_cost_yen - base;
-        var sel = bunFamily() === b.key, locked = !!top.unlock_id;
+        var sel = bunFamily() === b.key, locked = App.locked(top);
         var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
         var bart = art("bun_" + b.key + "_top");
         row.innerHTML = (bart ? '<img src="' + bart + '" alt="">' : '<span class="emoji">' + b.emoji + "</span>") +
@@ -165,7 +171,7 @@
     } else {
       var tab = TABS.filter(function (t) { return t.key === R.tab; })[0];
       M.ingredients.ingredients.filter(function (i) { return tab.cats.indexOf(i.category) >= 0; }).forEach(function (ing) {
-        var locked = !!ing.unlock_id, sel = present[ing.id];
+        var locked = App.locked(ing), sel = present[ing.id];
         var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
         row.innerHTML = pic(ing.id) + '<span class="name">' + esc(LIST_NAME[ing.id] || ing.name_ja) + "</span>" +
           '<span class="price">' + (locked ? "🔒 " + UNLOCK_JA[ing.unlock_id] : "+¥" + ing.portion_cost_yen) + "</span>";
@@ -321,12 +327,13 @@
         for (var n = 0; n < count; n++) expanded.push({ id: p.ingredient_id, art: LAYER_ART[p.ingredient_id] || null, ing: ing });
       });
       var rawHeight = expanded.reduce(function (sum, x) { return sum + (x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5)); }, 0);
-      var scale = Math.min(360 / 512, 330 / rawHeight), canvasW = 512 * scale, currentAnchor = 0;
+      var head = expanded[0].art ? expanded[0].art.top - STAGE_FIT.margin : 0; // visible part of the top bun above its anchor
+      var scale = Math.min(STAGE_FIT.bunW / STAGE_FIT.bunPx, STAGE_FIT.maxH / (rawHeight + head)), canvasW = 512 * scale, currentAnchor = 0;
       expanded.forEach(function (x, i) {
         x.top = currentAnchor - (x.art ? x.art.top : 0) * scale;
         currentAnchor += (x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5)) * scale;
       });
-      var yOffset = 430 - currentAnchor, xOffset = (640 - canvasW) / 2;
+      var yOffset = STAGE_FIT.bottom - currentAnchor, xOffset = (640 - canvasW) / 2;
       // Paint from the bottom bun upward so each upper ingredient covers only its contact seam.
       for (var j = expanded.length - 1; j >= 0; j--) {
         var layer = expanded[j], node;
@@ -410,7 +417,7 @@
       if (!e.target.closest("#layer-strip,#layer-tools") && R.selected >= 0) { R.selected = -1; renderStrip(); }
       var a = e.target.closest("[data-action]"); if (!a) return;
       var act = a.dataset.action;
-      if (act === "taste") { App.tasting(R.result, $("#recipe-name").value, "recipe"); }
+      if (act === "taste") { var gotRp = App.game.sim.recordTasting(recipe().parts); App.tasting(R.result, $("#recipe-name").value, "recipe"); if (gotRp) setTimeout(function () { App.toast("新しい組み合わせを試食：研究ポイント +1"); }, 600); }
       else if (act === "save-recipe") saveRecipe();
       else if (act === "register-recipe") register();
       else if (act === "compare-recipe") compare();

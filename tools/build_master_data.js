@@ -13,7 +13,12 @@ const master = {
 // Ingredient art delivered by Codex (assets/asset_manifest*.json): id -> path relative to prototype/
 master.art = {};
 for (const f of fs.readdirSync(path.join(root, "assets")).filter((n) => /^asset_manifest.*\.json$/.test(n))) {
-  const m = JSON.parse(fs.readFileSync(path.join(root, "assets", f), "utf8"));
+  let m;
+  const text = fs.readFileSync(path.join(root, "assets", f), "utf8");
+  try { m = JSON.parse(text); } catch (e) {
+    try { m = JSON.parse(text.slice(0, text.lastIndexOf("}") + 1)); console.warn("warn " + f + ": ignored text after the last }"); }
+    catch (e2) { console.warn("skip " + f + ": " + e.message); continue; }
+  }
   for (const a of m.assets || []) {
     if (a.category !== "ingredient" || a.status === "rejected" || !a.path) continue;
     if (path.basename(a.path, ".png") !== a.ingredient_or_equipment_id) continue;

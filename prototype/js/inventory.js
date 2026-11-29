@@ -27,7 +27,7 @@
     CARD_ID.forEach(function (id, i) {
       var c = INV.cards[i]; if (!id) { c[2] = "未登録"; c[3] = 0; return; }
       var ing = sim.engine.ingredient(id);
-      if (ing.unlock_id) { c[2] = "研究" + ing.unlock_id; c[3] = 0; c[4] = App.fmtYen(ing.portion_cost_yen) + "/" + (ing.portion_quantity > 1 ? ing.portion_quantity + unitJa(ing) : unitJa(ing)); return; }
+      if (App.locked(ing)) { c[2] = "研究" + ing.unlock_id; c[3] = 0; c[4] = App.fmtYen(ing.portion_cost_yen) + "/" + (ing.portion_quantity > 1 ? ing.portion_quantity + unitJa(ing) : unitJa(ing)); return; }
       var lots = sim.state.lots.filter(function (l) { return l.ingredient_id === id; }), units = sim.available(id);
       c[2] = (ing.unit === "piece" ? units : Math.floor(units / ing.portion_quantity)) + (ing.unit === "piece" ? "個" : "食");
       c[3] = lots.length ? Math.max(0, Math.min.apply(null, lots.map(function (l) { return l.expiry_day; })) - sim.state.day) : 0;
@@ -141,9 +141,10 @@
       var items = M.ingredients.ingredients.filter(function (i) { return cats.indexOf(i.category) >= 0; });
       list.classList.remove("hidden");
       list.innerHTML = items.map(function (ing) {
-        var locked = !!ing.unlock_id;
-        var prep = ing.category === "side_base" && (ing.allowed_methods || []).indexOf("fry") >= 0 ? "未調理・冷凍" : (({ ambient: "常温", chilled: "冷蔵", frozen: "冷凍" }[ing.storage] || ing.storage) + "・期限" + ing.expiry_days + "日");
-        return '<button class="inv-row' + (locked ? " locked" : "") + '" data-add="' + esc(ing.name_ja) + '">' + rowThumb(ing) + '<b>' + esc(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : "＋ 発注") + "</em></button>";
+        var locked = App.locked(ing);
+        var prep = ing.category === "side_base" && (ing.allowed_methods || []).indexOf("fry") >= 0 ? "未調理・冷凍" : ing.category === "soup_base" && (ing.allowed_methods || []).indexOf("steam") >= 0 ? "加熱前・冷蔵" : (({ ambient: "常温", chilled: "冷蔵", frozen: "冷凍" }[ing.storage] || ing.storage) + "・期限" + ing.expiry_days + "日");
+        var titleClass = ing.id === "onion_ring" ? " inv-row-title-tight" : ing.id === "corn_soup" ? " inv-row-title-soup" : "";
+        return '<button class="inv-row' + (locked ? " locked" : "") + '" data-add="' + esc(ing.name_ja) + '">' + rowThumb(ing) + '<b class="inv-row-title' + titleClass + '">' + esc(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : "＋ 発注") + "</em></button>";
       }).join("") || '<p class="inv-empty">このカテゴリの食材はありません</p>';
       App.$("#inv-count").textContent = "全58種類中 " + items.length + "種類を表示";
     }
@@ -153,7 +154,7 @@
     var ing = idx >= 0 && CARD_ID[idx] ? M.ingredients.ingredients.filter(function (i) { return i.id === CARD_ID[idx]; })[0] : M.ingredients.ingredients.filter(function (i) { return i.name_ja === name; })[0];
     if (!ing) return App.toast(name + "は食材マスタ未登録のため発注できません");
     name = ing.name_ja;
-    if (ing && ing.unlock_id) return App.toast(name + "は研究" + ing.unlock_id + "で解放されます");
+    if (ing && App.locked(ing)) return App.toast(name + "は研究" + ing.unlock_id + "で解放されます");
     var o = INV.order.filter(function (r) { return r[0] === name; })[0];
     if (o) o[1] += 10;
     else INV.order.push([name, 10, "食", ing.portion_cost_yen, ing.id]);

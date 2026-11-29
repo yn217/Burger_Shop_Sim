@@ -61,26 +61,30 @@
       ]
     },
     {
-      "id": "fig_fair", "name_ja": "いちじくフェア", "sub_ja": "加古川・志方いちじく", "short_ja": "いちじくフェア", "icon": "fig", "theme": "fig",
+      "id": "fig_fair", "name_ja": "加古川 志方いちじく収穫祭", "sub_ja": "加古川・志方いちじく", "short_ja": "志方いちじく\n収穫祭", "icon": "fig", "theme": "fig",
       "trigger": { "calendar": { "month": 9, "day": 1, "days": 10 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "加古川が誇る特産「志方いちじく」を主役にした、この季節だけのスペシャルフェア！",
-      "items": ["local_fig_sweet_v1", "local_fig_beef_v1", "local_fig_shake_v1"],
+      "items": ["local_fig_sweet_v1", "local_fig_shake_v1", "local_fig_sundae_v1"],
       "ingredients_ja": ["志方いちじく", "クリームチーズ", "はちみつ", "レタス"],
-      "effect": { "visitors": 0.10, "item_bonus": 0.25, "hype": 0 },
+      "effect": { "visitors": 0.10, "item_bonus": 0.25, "hype": 0, "purchase_discount": 0.20, "discount_ingredients": ["shikata_fig", "shikata_fig_jam"] },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 50, "reward": { "cash": 40000 } },
-        { "id": "m2", "type": "revenue_ratio", "ratio": 1.2, "reward": { "decoration": "いちじくののぼり" } }
+        { "id": "m1", "type": "purchase", "ingredient_id": "shikata_fig", "label_ja": "いちじく", "count": 30, "reward": { "cash": 10000 } },
+        { "id": "m2", "type": "sell", "items": ["local_fig_sweet_v1"], "count": 60, "reward": { "cash": 20000 } },
+        { "id": "m3", "type": "visitors", "count": 1200, "reward": { "cash": 30000 } },
+        { "id": "m4", "type": "research", "label_ja": "いちじくソース", "reward": { "recipe_ja": "志方いちじく和牛バーガー" } }
       ]
     },
     {
-      "id": "autumn_fair", "name_ja": "新米フェア", "sub_ja": "加古川産", "short_ja": "新米フェア\n（加古川産）", "icon": "rice", "theme": "harvest",
+      "id": "autumn_fair", "name_ja": "加古川 新米フェア", "sub_ja": "志方米と紫黒米の収穫祭", "short_ja": "新米フェア\n（加古川産）", "icon": "rice", "theme": "harvest",
       "trigger": { "calendar": { "month": 10, "day": 10, "days": 5 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "加古川の新米を使った、ライスバーガーや和風バーガーが登場！",
-      "items": ["local_shikata_katsu_v1", "local_gyu_burger_v1", "local_blackrice_nori_v1"],
+      "items": ["local_gyu_burger_v1", "local_blackrice_nori_v1", "local_shikata_katsu_v1"],
       "ingredients_ja": ["志方米", "紫黒米", "加古川のり"],
       "effect": { "visitors": 0.0, "item_bonus": 0.20, "hype": 10 },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 40, "reward": { "cash": 30000 } }
+        { "id": "m1", "type": "purchase", "ingredient_id": "shikata_rice_bottom", "label_ja": "志方米", "count": 30, "reward": { "reputation": 1 } },
+        { "id": "m2", "type": "sell", "count": 50, "reward": { "cash": 30000 } },
+        { "id": "m3", "type": "revenue", "count": 400000, "reward": { "decoration": "新米のぼり" } }
       ]
     },
     {
@@ -97,27 +101,29 @@
       ]
     },
     {
-      "id": "strawberry_fair", "name_ja": "イチゴフェア", "short_ja": "イチゴ\nフェア", "icon": "strawberry", "theme": "berry",
+      "id": "strawberry_fair", "name_ja": "加古川スイーツ&いちごフェア", "short_ja": "スイーツ&\nいちごフェア", "icon": "strawberry", "theme": "berry",
       "trigger": { "calendar": { "month": 2, "day": 2, "days": 8 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "旬のイチゴを使った、デザートバーガー＆スイーツが勢ぞろい！",
-      "items": ["strawberry_cream_v1", "shake_v1", "strawberry_pie_v1", "local_strawberry_shake_v1"],
+      "items": ["local_fig_sweet_v1", "local_strawberry_shake_v1", "local_chestnut_donut_v1", "strawberry_cream_v1"],
       "ingredients_ja": ["イチゴ", "ホイップクリーム", "イチゴソース"],
       "effect": { "visitors": 0.10, "item_bonus": 0.25, "hype": 0 },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 40, "reward": { "cash": 30000 } },
-        { "id": "m2", "type": "revenue_ratio", "ratio": 1.15, "reward": { "decoration": "イチゴのガーランド" } }
+        { "id": "m1", "type": "sell_kinds", "count": 3, "reward": { "cash": 10000 } },
+        { "id": "m2", "type": "purchase", "ingredient_id": "strawberry", "label_ja": "いちご", "count": 50, "reward": { "cash": 20000 } },
+        { "id": "m3", "type": "revenue", "count": 600000, "reward": { "decoration": "いちごフェアセット" } }
       ]
     },
     {
-      "id": "spring_gourmet", "name_ja": "春のご当地グルメフェア", "short_ja": "春の\nご当地グルメ\nフェア", "icon": "sakura", "theme": "sakura",
+      "id": "spring_gourmet", "name_ja": "加古川ご当地グルメフェア", "short_ja": "加古川\nご当地グルメ\nフェア", "icon": "sakura", "theme": "sakura",
       "trigger": { "calendar": { "month": 3, "day": 3, "days": 6 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "加古川の食材を使った特別メニューで、地域の魅力を発信しよう！",
-      "items": ["katsumeshi_v1", "local_wagyu_burger_v1", "local_egg_burger_v1"],
+      "items": ["katsumeshi_v1", "local_wagyu_burger_v1", "local_fig_sweet_v1"],
       "ingredients_ja": ["加古川和牛", "かつめしソース", "加古川のこだわり卵"],
-      "effect": { "visitors": 0.20, "item_bonus": 0.10, "hype": 0 },
+      "effect": { "visitors": 0.20, "item_bonus": 0.10, "hype": 15 },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 30, "reward": { "cash": 30000 } },
-        { "id": "m2", "type": "visitors", "count": 800, "reward": { "reputation": 2 } }
+        { "id": "m1", "type": "sell", "count": 5, "reward": { "cash": 10000 } },
+        { "id": "m2", "type": "sell", "count": 30, "reward": { "cash": 30000 } },
+        { "id": "m3", "type": "purchase", "ingredient_id": "shikata_fig", "label_ja": "志方いちじく", "unit": "times", "count": 3, "reward": { "reputation": 2 } }
       ]
     }
   ],

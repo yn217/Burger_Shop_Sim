@@ -144,6 +144,140 @@ const restock = (s) => {
   const I = Sim.createSim(master, { seed: 5 }); I.runDay();
   check("first_open fires once", I.state.events.log.filter((e) => e.id === "first_open").length === 1);
   void marche;
+  // mission types from the event mockups 14–19: purchase / revenue / sell_kinds, and the fair purchase discount
+  const sb = JSON.parse(JSON.stringify(master)), sf = sb.events.fairs.find((f) => f.id === "strawberry_fair");
+  sf.trigger.calendar = { month: 4, day: 1, days: 3 }; sf.effect.purchase_discount = 0.5; sf.effect.discount_ingredients = ["strawberry"];
+  const T = Sim.createSim(sb, { seed: 5 }); T.runDay();
+  const ta = T.state.events.active.find((a) => a.id === "strawberry_fair"), ing = T.engine.ingredient("strawberry");
+  const pc = T.placePurchase("strawberry", 10);
+  check("fair purchase discount applies to listed ingredients", ta && pc.ok && pc.cost === Math.round(ing.portion_cost_yen * 10 * 0.5), `cost=${pc.cost}`);
+  const mp = (type) => T.missionProgress(ta, sf.missions.find((m) => m.type === type), false);
+  check("purchase mission counts portions bought during the fair", mp("purchase").value === 10);
+  check("revenue mission tracks fair revenue", mp("revenue").value === ta.revenue);
+  check("sell_kinds counts distinct target items sold", mp("sell_kinds").value === Object.keys(ta.soldBy).filter((k) => ta.soldBy[k] > 0).length);
+}
+
+// M3: catchment allocation, rivals, second store (map_and_store_layout.md §2, §4)
+{
+  const M = Sim.createSim(master, { seed: 5 });
+  const al = M.allocate("now"), sumBy = {};
+  Object.keys(al).forEach((id) => Object.keys(al[id].from).forEach((d) => { sumBy[d] = (sumBy[d] || 0) + al[id].from[d]; }));
+  check("allocation never exceeds a district's potential", master.city.districts.every((d) => (sumBy[d.id] || 0) <= d.base_daily_demand * 1.25 + 1e-9));
+  check("all 10 districts are reachable", master.city.districts.every((d) => master.city.districts.every((e) => isFinite(M.ROUTE[d.id][e.id]))));
+  const near = M.forecastSite("west_02").visitors, far = M.forecastSite("shikata_01").visitors;
+  check("a nearer equal site forecasts more than a farther one", M.forecastSite("noguchi_01").visitors > far, `noguchi=${M.forecastSite("noguchi_01").visitors} shikata=${far} west_02=${near}`);
+  check("cannot open before G3 (7 profitable days)", /黒字日/.test(M.canOpen("noguchi_01")) && !M.openStore("noguchi_01").ok);
+  check("an occupied site is refused", /使用中/.test(M.canOpen("station_02")));
+  // force G3 to test the opening itself
+  for (let d = 1; d <= 7; d++) M.state.reports.push({ day: -d, profit: 1 });
+  M.state.reputation = 70;
+  const before = M.allocate("now").main.total, cash0 = M.state.cash, r = M.openStore("west_02");
+  check("second store opens and pays the opening cost", r.ok && M.state.cash === cash0 - 1050000 && M.state.chain.branches.length === 1, JSON.stringify(r) + " cash=" + (cash0 - M.state.cash));
+  const after = M.allocate("now").main.total;
+  check("a second store nearby takes some of the main store's demand", after < before, `${before.toFixed(1)} → ${after.toFixed(1)}`);
+  M.state.reports = M.state.reports.filter((x) => x.day > 0);
+  M.runDay();
+  const rep = M.state.reports[M.state.reports.length - 1];
+  check("branch is settled at close and its money is in the day's profit", rep.branchRevenue > 0 && M.state.ledger.some((e) => e.type === "branch_wages" && e.day === 1), `branchRevenue=${rep.branchRevenue}`);
+  check("market share is recorded", rep.share > 0 && rep.share < 1, `share=${rep.share}`);
+  const M2 = Sim.createSim(master, { seed: 5 }); M2.load(M.save());
+  check("chain state survives save/load", M2.state.chain.branches[0].site_id === "west_02" && M2.state.chain.rivals.length === M.state.chain.rivals.length);
+  // rivals expand every 14 days, up to 8, and never add demand
+  const X = Sim.createSim(master, { seed: 2 }), totalBefore = Object.values(X.allocate("now")).reduce((s, a) => s + a.total, 0);
+  for (let d = 1; d <= 14; d++) { X.runDay(); X.nextDay(); }
+  check("a rival opens on day 14", X.state.chain.rivals.length === 4 && X.state.events.notices.some((n) => n.type === "rival"), `rivals=${X.state.chain.rivals.length}`);
+  X.state.weather = "晴れ"; X.state.day = 1;
+  const totalAfter = Object.values(X.allocate("now")).reduce((s, a) => s + a.total, 0);
+  check("served demand grows with a rival but stays under the total potential", totalAfter >= totalBefore - 1e-9 && totalAfter <= master.city.districts.reduce((s, d) => s + d.base_daily_demand, 0));
+  const Y = Sim.createSim(master, { seed: 2 }); for (let d = 1; d <= 14; d++) { Y.runDay(); Y.nextDay(); }
+  check("same seed → same rivals", JSON.stringify(Y.state.chain.rivals) === JSON.stringify(X.state.chain.rivals), Y.state.chain.rivals.map((r) => r.site_id).join(","));
+}
+
+// M4: research R1–R5 and goals G1–G4 (progression_and_events.md §1–2)
+{
+  const Q = Sim.createSim(master, { seed: 8 });
+  const rice = master.ingredients.ingredients.filter((i) => i.unlock_id === "R1")[0];
+  check("R1 ingredients start locked", !Q.isUnlocked(rice.id));
+  check("research needs its goal first", /G1/.test(Q.startResearch("R1").reason || ""));
+  const parts = [{ ingredient_id: "bun_plain_top", quantity: 1, method_id: "none" }];
+  check("tasting a new composition gives 1 RP once", Q.recordTasting(parts) && !Q.recordTasting(parts) && Q.state.research.rp === 1);
+  [2, 3, 4].forEach((n) => Q.recordTasting([{ ingredient_id: "bun_plain_top", quantity: n, method_id: "none" }]));
+  check("tasting RP is capped at 3 a day", Q.state.research.rp === 3, `rp=${Q.state.research.rp}`);
+  Q.state.research.goals.G1 = 1; Q.state.research.rp = 5;
+  const cash0 = Q.state.cash, st = Q.startResearch("R1");
+  check("starting pays money and RP up front", st.ok && Q.state.cash === cash0 - 30000 && Q.state.research.rp === 0);
+  check("only one research at a time", !Q.startResearch("R1").ok);
+  Q.runDay();
+  check("the start day does not count", Q.state.research.active.progress === 0);
+  Q.nextDay(); Q.runDay();
+  check("progress counts after closing", Q.state.research.active.progress === 1);
+  Q.nextDay(); Q.runDay();
+  check("finished research is not unlocked until the next planning", Q.state.research.active.finished && !Q.isUnlocked(rice.id));
+  Q.nextDay();
+  check("R1 unlocks its ingredients at the next planning", Q.state.research.done.R1 === 4 && Q.isUnlocked(rice.id) && Q.state.events.notices.some((n) => n.type === "research"));
+  check("daily RP = completed orders / 20", Q.state.research.rp === Q.state.reports.reduce((s, r) => s + Math.floor(r.completed / 20), 0), `rp=${Q.state.research.rp}`);
+  const G = Sim.createSim(master, { seed: 8 }); G.state.reports.push({ day: 0, completed: 100, products: {} }); G.runDay();
+  check("G1 is reached after 100 orders", G.state.research.goals.G1 === 1 && G.goalProgress("G1").done);
+  const Ql = Sim.createSim(master, { seed: 1 }); Ql.load(Q.save());
+  check("research survives save/load", Ql.state.research.done.R1 === 4 && Ql.isUnlocked(rice.id));
+  const U = Sim.createSim(master, { seed: 1, unlockAll: true });
+  check("test mode unlocks everything", U.isUnlocked(rice.id) && U.researchState("R2").state === "locked" && U.researchState("R1").state === "open");
+}
+
+// M4: ads (progression_and_events.md §3)
+{
+  const A = Sim.createSim(master, { seed: 9 }), B = Sim.createSim(master, { seed: 9 });
+  check("ads need G1", /G1/.test(A.canAd("flyer") || ""));
+  A.state.research.goals.G1 = 1;
+  const cash0 = A.state.cash, r = A.contractAd("flyer");
+  check("flyer is paid at contract and starts tomorrow", r.ok && r.startDay === 2 && A.state.cash === cash0 - 10000 && A.adBonus(A.district.id) === 0);
+  check("the same ad cannot run twice", !A.contractAd("flyer").ok);
+  check("wide campaign is locked until G5", /G5/.test(A.canAd("wide") || ""));
+  A.contractAd("sns"); A.contractAd("regional", A.district.id);
+  const w = A.district.segment_weights, tot = Object.values(w).reduce((x, y) => x + y, 0), young = (w.student + w.trend) / tot;
+  check("different ads add up (flyer + regional + SNS × young share)", Math.abs(A.adBonus(A.district.id, 2) - (0.10 + 0.15 + 0.20 * young)) < 1e-9, `bonus=${A.adBonus(A.district.id, 2)}`);
+  A.state.ads.push({ id: "wide", district: null, startDay: 2, contractDay: 1 });
+  check("the total is capped at +30%", Math.abs(A.adBonus(A.district.id, 2) - 0.30) < 1e-9);
+  A.state.ads.pop();
+  check("flyer ends after 3 days", A.adBonus(A.district.id, 5) < A.adBonus(A.district.id, 4) || A.adBonus(A.district.id, 5) <= 0.15 + 1e-9);
+  A.runDay(); A.nextDay(); B.runDay(); B.nextDay(); A.startDay(); B.startDay();
+  check("an ad raises tomorrow's visitors", A.state.dayStats.visitors > B.state.dayStats.visitors, `${A.state.dayStats.visitors} vs ${B.state.dayStats.visitors}`);
+  const Al = Sim.createSim(master, { seed: 1 }); Al.load(A.save());
+  check("ads survive save/load", Al.state.ads.length === 3);
+}
+
+// M3: difficulty (new game only) and closing a store
+{
+  const E = Sim.createSim(master, { seed: 4, difficulty: "easy" }), N = Sim.createSim(master, { seed: 4 }), H = Sim.createSim(master, { seed: 4, difficulty: "hard" });
+  check("difficulty sets starting cash", E.state.cash === 4500000 && N.state.cash === 3000000 && H.state.cash === 2000000);
+  E.startDay(); N.startDay(); H.startDay();
+  check("difficulty scales arrivals (easy > normal > hard)", E.state.dayStats.visitors > N.state.dayStats.visitors && N.state.dayStats.visitors > H.state.dayStats.visitors, `${E.state.dayStats.visitors}/${N.state.dayStats.visitors}/${H.state.dayStats.visitors}`);
+  const Hl = Sim.createSim(master, { seed: 1 }); Hl.load(H.save());
+  check("difficulty survives save/load", Hl.state.difficulty === "hard");
+  const K = Sim.createSim(master, { seed: 6 });
+  for (let d = 1; d <= 7; d++) K.state.reports.push({ day: -d, profit: 1 });
+  K.state.reputation = 70; K.openStore("noguchi_01"); K.state.reports = K.state.reports.filter((x) => x.day > 0);
+  K.runDay();
+  const c = K.closeStore("store_2");
+  check("closing takes effect from the next day", c.ok && c.from === 2 && K.takenSites().noguchi_01 === "player");
+  K.nextDay(); K.runDay();
+  check("a closed store no longer trades and frees its site", K.state.reports[1].branchRevenue === 0 && !K.takenSites().noguchi_01 && K.liveBranches().length === 0);
+}
+
+// weekly shifts (UI10): staff work only inside their shift, wages follow shift hours, today's shift locks at opening
+{
+  const W = Sim.createSim(master, { seed: 3 }), wd = W.calendar(1).weekday;
+  check("default shift is the full day", W.shiftHours(W.state.staff[0]) === (W.store.close_sec - W.store.open_sec) / 3600);
+  W.setShift(0, wd, "早"); W.setShift(1, wd, "遅");
+  const r = W.runDay(), wages = W.state.ledger.filter((e) => e.type === "wages" && e.day === 1).reduce((s, e) => s - e.cash, 0);
+  check("wages follow shift hours", wages === W.state.staff[0].wage * 6 * 2, `wages=${wages}`);
+  check("today's shift is locked after opening", !W.setShift(0, wd, "休"));
+  const Z = Sim.createSim(master, { seed: 3 }); Z.setShift(0, wd, "休"); Z.setShift(1, wd, "休");
+  const rz = Z.runDay();
+  check("nobody on shift → no orders completed", rz.completed === 0 && !Z.state.ledger.some((e) => e.type === "wages" && e.day === 1), `completed=${rz.completed}`);
+  const Lw = Sim.createSim(master, { seed: 1 }); Lw.load(W.save());
+  check("shifts survive save/load", Lw.state.staff[0].shifts[wd] === "早" && Lw.state.staff[1].shifts[wd] === "遅");
+  void r;
 }
 
 // menu / price / retire / player sets (ui_and_screen_flow UI03/06/14, product_development.md §8)

@@ -99,14 +99,17 @@
 
     /* ---------- state (everything here is saved) ---------- */
     var seed = opts.seed == null ? 1 : opts.seed;
+    /* difficulty: cash / rival appeal / demand (progression_and_events.md). Chosen at new game only. */
+    var DIFFICULTY = { easy: { ja: "やさしい", cash: 4500000, rivalAppeal: .8, demand: 1.15 }, normal: { ja: "ふつう", cash: store0.cash_yen, rivalAppeal: 1, demand: 1 }, hard: { ja: "むずかしい", cash: 2000000, rivalAppeal: 1.2, demand: .9 } };
+    var diffKey = DIFFICULTY[opts.difficulty] ? opts.difficulty : "normal";
     var S = {
       seed: seed, day: 1, sec: store0.open_sec - 3600, tick: 0, phase: "PLANNING",
-      cash: store0.cash_yen, debt: 0, reputation: C.economy.initial_reputation, cleanliness: 100,
+      cash: DIFFICULTY[diffKey].cash, difficulty: diffKey, debt: 0, reputation: C.economy.initial_reputation, cleanliness: 100,
       staff: [], equipment: {}, extraRecipes: {}, extraSets: {}, retired: {}, menu: [], lots: [], purchases: [], emergencyToday: 0,
       customers: [], orders: [], jobs: [], ledger: [], reports: [], usage: [], schedule: [], dayStats: null,
       next: { customer: 1, order: 1, job: 1, event: 1, lot: 1 },
       rng: { demand: rngSave(pcgNew(seed, 1)), choice: rngSave(pcgNew(seed, 2)), customer: rngSave(pcgNew(seed, 3)), weather: rngSave(pcgNew(seed, 4)) },
-      weather: "晴れ", appliedEvents: {}, events: newEventsState()
+      weather: "晴れ", appliedEvents: {}, events: newEventsState(), chain: null, research: null, ads: []
     };
     var R = {}; // live rng objects
     function syncRngIn() { Object.keys(S.rng).forEach(function (k) { R[k] = rngLoad(S.rng[k]); }); }
@@ -115,7 +118,24 @@
 
     for (var i = 0; i < (opts.staff || store0.staff_count); i++) S.staff.push(newStaff(i));
     Object.keys(store0.equipment).forEach(function (k) { S.equipment[k] = store0.equipment[k]; });
-    function newStaff(i) { return { id: "staff_" + (i + 1), skill: store0.skill, wage: store0.hourly_wage_yen, busyUntil: 0, task: null }; }
+    function newStaff(i) { return { id: "staff_" + (i + 1), skill: store0.skill, wage: store0.hourly_wage_yen, busyUntil: 0, task: null, shifts: ["通", "通", "通", "通", "通", "通", "通"] }; }
+    /* weekly shifts (UI10): one code per weekday (0 = Mon). Hours follow the store's opening hours (store_operations §staff). */
+    var SHIFTS = (function () {
+      var o = store0.open_sec, c = store0.close_sec, h = 3600;
+      return { 早: [o, o + 6 * h], 中: [o + 3 * h, o + 9 * h], 遅: [c - 6 * h, c], 通: [o, c], 休: null };
+    })();
+    function shiftOf(st, day) { return SHIFTS[(st.shifts || [])[calendar(day == null ? S.day : day).weekday] || "通"]; }
+    function onShift(st) {
+      var r = shiftOf(st); if (!r) return false;
+      var end = r[1] >= store0.close_sec ? store0.hard_close_sec : r[1]; // closing staff stay until the last order is handed over
+      return S.sec >= r[0] && S.sec < end;
+    }
+    function shiftHours(st, day) { var r = shiftOf(st, day); return r ? (r[1] - r[0]) / 3600 : 0; }
+    function setShift(i, weekday, code) {
+      var st = S.staff[i]; if (!st || !(code in SHIFTS) || weekday < 0 || weekday > 6) return false;
+      if (weekday === calendar(S.day).weekday && S.phase !== "PLANNING") return false; // today's shift is fixed once the store opens
+      st.shifts = st.shifts || ["通", "通", "通", "通", "通", "通", "通"]; st.shifts[weekday] = code; return true;
+    }
 
     /* ---------- recipes / menu ---------- */
     function getRecipe(id) { return recipes[id] || S.extraRecipes[id]; }
@@ -138,7 +158,7 @@
       var r = sets[id] || getRecipe(id);
       if (!r) return { ok: false, reason: "unknown" };
       var parts = sets[id] ? [] : r.parts;
-      if (parts.some(function (p) { return eng.ingredient(p.ingredient_id).unlock_id; })) return { ok: false, reason: "locked" };
+      if (parts.some(function (p) { return !isUnlocked(p.ingredient_id); })) return { ok: false, reason: "locked" };
       S.menu = S.menu.filter(function (m) { return m.id !== id; });
       S.menu.push({ id: id, price: price || r.price_yen, active: true, sold: 0 });
       return { ok: true };
@@ -244,7 +264,7 @@
         var last = S.events.last[def.id]; if (last != null && S.day - last < (def.cooldown_days || 0)) return;
         if (def.once && S.events.fired[def.id]) return;
         var prev = S.reports.slice(-7), base = prev.length ? { revenue: prev.reduce(function (s, r) { return s + r.revenue; }, 0) / prev.length, visitors: prev.reduce(function (s, r) { return s + r.visitors; }, 0) / prev.length, days: prev.length } : null;
-        S.events.active.push({ id: def.id, key: key, start: start, end: start + c.days - 1, baseline: base, sold: 0, soldBy: {}, revenue: 0, visitors: 0, byDay: [], missions: {} });
+        S.events.active.push({ id: def.id, key: key, start: start, end: start + c.days - 1, baseline: base, sold: 0, soldBy: {}, revenue: 0, visitors: 0, byDay: [], missions: {}, bought: {}, boughtTimes: {} });
         S.events.last[def.id] = S.day; S.events.fired[def.id] = true;
         S.events.notices.push({ type: "announce", id: def.id, start: start });
         logEvent("fair_start", def.id);
@@ -261,7 +281,17 @@
       logEvent("mission", a.id, { mission: mis.id });
     }
     function missionProgress(a, mis, final) {
-      if (mis.type === "sell") return { value: a.sold, goal: mis.count, done: a.sold >= mis.count };
+      if (mis.type === "sell") {
+        var n = mis.items ? mis.items.reduce(function (s, id) { return s + (a.soldBy[id] || 0); }, 0) : a.sold;
+        return { value: n, goal: mis.count, done: n >= mis.count };
+      }
+      if (mis.type === "sell_kinds") { var k = Object.keys(a.soldBy).filter(function (id) { return a.soldBy[id] > 0; }).length; return { value: k, goal: mis.count, done: k >= mis.count }; }
+      if (mis.type === "purchase") { // ingredient bought while the fair runs: portions, or number of orders ("times")
+        var b = (mis.unit === "times" ? a.boughtTimes : a.bought) || {}, q = b[mis.ingredient_id] || 0;
+        return { value: q, goal: mis.count, done: q >= mis.count };
+      }
+      if (mis.type === "revenue") return { value: a.revenue, goal: mis.count, done: a.revenue >= mis.count };
+      if (mis.type === "research") return { value: 0, goal: 1, done: false, unsupported: true }; // research projects are not simulated yet
       if (mis.type === "visitors") return { value: a.visitors, goal: mis.count, done: a.visitors >= mis.count };
       if (mis.type === "revenue_ratio") {
         var days = a.byDay.length, avg = days ? a.revenue / days : 0, ratio = a.baseline && a.baseline.revenue > 0 ? avg / a.baseline.revenue : null;
@@ -378,12 +408,14 @@
 
     function placePurchase(id, portions, emergency) {
       var ing = eng.ingredient(id);
-      if (ing.unlock_id) return { ok: false, reason: "locked" };
+      if (!isUnlocked(ing.id)) return { ok: false, reason: "locked" };
       portions = Math.max(1, Math.floor(portions));
       if (emergency && (S.phase === "PLANNING" || S.emergencyToday >= 2)) return { ok: false, reason: "emergency_limit" };
-      var cost = Math.round(ing.portion_cost_yen * portions * (emergency ? 1.25 : 1));
+      var disc = S.events.active.reduce(function (d, a) { var e = (eventDef(a.id) || {}).effect || {}; return (e.discount_ingredients || []).indexOf(id) >= 0 ? Math.max(d, e.purchase_discount || 0) : d; }, 0); // fair effect: cheaper local ingredient
+      var cost = Math.round(ing.portion_cost_yen * portions * (emergency ? 1.25 : 1) * (1 - disc));
       if (cost > S.cash) return { ok: false, reason: "cash" };
       post("purchase", -cost, 0, id);
+      S.events.active.forEach(function (a) { a.bought = a.bought || {}; a.boughtTimes = a.boughtTimes || {}; a.bought[id] = (a.bought[id] || 0) + portions; a.boughtTimes[id] = (a.boughtTimes[id] || 0) + 1; });
       S.purchases.push({ ingredient_id: id, qty: portions * ing.portion_quantity, arrive_day: emergency ? S.day : S.day + 1, arrive_sec: emergency ? S.sec + 3600 : 0 });
       if (emergency) S.emergencyToday++;
       return { ok: true, cost: cost };
@@ -396,6 +428,272 @@
       return Math.ceil(units / ing.portion_quantity);
     }
 
+    /* ---------- M3: chain stores, rivals and catchment allocation (map_and_store_layout.md §2) ----------
+       The main store (west_01) keeps the tick simulation. Other own stores and rivals are settled in aggregate at close
+       (asset_production_and_test_plan: "M2は画面外店舗なし、M3で集計処理"). Each district's potential customers are shared
+       between every store within route cost 6 by attraction, with a no-visit weight of 0.25 (expected values, so the split is
+       deterministic and never exceeds the district's potential). The main store's arrivals are scaled by
+       (its share now / its share in the starting layout), so the M2 balance holds until the layout changes. */
+    var RIVAL_NAMES = ["バーガーキャッスル", "グリルハウス", "モグモグバーガー", "サンセットダイナー", "ビッグバンズ", "ハッピーグリル", "まちかどバーガー", "ロードサイドグリル"];
+    var ROUTE = (function () {
+      var ids = C.districts.map(function (d) { return d.id; }), out = {};
+      ids.forEach(function (src) {
+        var dist = {}; ids.forEach(function (k) { dist[k] = Infinity; }); dist[src] = 0;
+        var todo = ids.slice();
+        while (todo.length) {
+          todo.sort(function (a, b) { return dist[a] - dist[b] || (a < b ? -1 : 1); }); var u = todo.shift();
+          C.edges.forEach(function (e) { var v = e.from === u ? e.to : e.to === u ? e.from : null; if (v && dist[u] + e.cost < dist[v]) dist[v] = dist[u] + e.cost; });
+        }
+        out[src] = dist;
+      });
+      return out;
+    })();
+    var siteById = {}; C.sites.forEach(function (s) { siteById[s.id] = s; });
+    var districtById = {}; C.districts.forEach(function (d) { districtById[d.id] = d; });
+    var CHAIN = { maxCost: 6, noVisit: .25, rivalCap: 150, branchCap: 150, buyRate: .85, rivalEvery: 14, rivalMax: 8, branchStaff: 2, g3: { profitDays: 7, reputation: 60 } };
+    function newChain() {
+      return {
+        branches: [], // own stores other than the main store: { id, site_id, opened_day, reputation }
+        rivals: C.rivals.map(function (r, i) { return { id: "rival_" + (i + 1), site_id: r.site_id, name_ja: RIVAL_NAMES[i], reputation: r.reputation, appeal: r.appeal, opened_day: 0 }; }),
+        today: null, history: []
+      };
+    }
+    S.chain = newChain();
+    function liveBranches() { return S.chain.branches.filter(function (b) { return b.opened_day <= S.day && !(b.closed_from <= S.day); }); }
+    function diff() { return DIFFICULTY[S.difficulty] || DIFFICULTY.normal; }
+    function visibility(site) { return site.district_id === "station" || site.store_type === "roadside" ? 70 : 50; }
+    function attraction(rep, appeal, site, cost) { return Math.max(0, (.3 + rep / 100) * (.3 + appeal / 100) * (.5 + visibility(site) / 100) / (1 + cost * .25)); }
+    var appealDay = { day: -1, v: 0 };
+    function menuAppeal() {
+      if (appealDay.day === S.day) return appealDay.v;
+      var items = S.menu.filter(function (m) { return m.active !== false; }), v = items.length ? items.reduce(function (s, m) { return s + appealOf(m, "general"); }, 0) / items.length : 0;
+      appealDay = { day: S.day, v: v }; return v;
+    }
+    /* every store with its attraction inputs; layout "start" = main store + the initial rivals only */
+    function storesFor(layout) {
+      var me = S.reputation, ap = menuAppeal();
+      var list = [{ id: "main", owner: "player", site: site0, rep: me, appeal: ap }];
+      if (layout !== "start") liveBranches().forEach(function (b) { list.push({ id: b.id, owner: "player", site: siteById[b.site_id], rep: b.reputation, appeal: ap }); });
+      // the starting layout is the standard-difficulty reference, so a harder rival appeal lowers the main store's share
+      S.chain.rivals.forEach(function (r) { if (layout === "start" ? r.opened_day === 0 : r.opened_day <= S.day) list.push({ id: r.id, owner: "rival", site: siteById[r.site_id], rep: r.reputation, appeal: r.appeal * (layout === "start" ? 1 : diff().rivalAppeal), rival: r }); });
+      return list;
+    }
+    function dayFactor(d) { var weekend = (S.day % 7 === 6 || S.day % 7 === 0); return (weekend ? (WEEKEND[d.id] || 1) : 1) * (S.weather === "雨" ? .85 : 1); }
+    /* expected customers per store: { storeId: { total, from: { district: n } } } */
+    function allocate(layout) {
+      var stores = storesFor(layout), out = {};
+      stores.forEach(function (s) { out[s.id] = { total: 0, from: {} }; });
+      C.districts.forEach(function (d) {
+        var pot = d.base_daily_demand * dayFactor(d), w = stores.map(function (s) { var c = ROUTE[d.id][s.site.district_id]; return c > CHAIN.maxCost ? 0 : attraction(s.rep, s.appeal, s.site, c); });
+        var sum = w.reduce(function (a, b) { return a + b; }, 0) + CHAIN.noVisit;
+        stores.forEach(function (s, i) { if (w[i]) { var n = pot * w[i] / sum; out[s.id].total += n; out[s.id].from[d.id] = n; } });
+      });
+      return out;
+    }
+    function mainShareFactor() { var now = allocate("now").main.total, base = allocate("start").main.total; return base ? now / base : 1; }
+    function takenSites() { var t = {}; t[site0.id] = "player"; S.chain.branches.forEach(function (b) { if (!(b.closed_from <= S.day)) t[b.site_id] = "player"; }); S.chain.rivals.forEach(function (r) { t[r.site_id] = "rival"; }); return t; }
+    function profitDays() { return S.reports.filter(function (r) { return r.profit > 0; }).length; }
+    /* why a site cannot be opened right now (null = ok). G3: 7 profitable days, reputation 60, cash */
+    function canOpen(siteId) {
+      var site = siteById[siteId];
+      if (!site) return "区画が見つかりません";
+      if (takenSites()[siteId]) return "この区画は使用中です";
+      if (S.phase !== "PLANNING") return "出店は営業開始前（計画中）に行えます";
+      if (profitDays() < CHAIN.g3.profitDays) return "出店条件：黒字日 " + profitDays() + " / " + CHAIN.g3.profitDays + "日";
+      if (S.reputation < CHAIN.g3.reputation) return "出店条件：評判 " + Math.floor(S.reputation) + " / " + CHAIN.g3.reputation;
+      if (S.cash < site.opening_cost_yen) return "資金が足りません（開店費用 " + site.opening_cost_yen + "円）";
+      return null;
+    }
+    function openStore(siteId) {
+      var why = canOpen(siteId); if (why) return { ok: false, reason: why };
+      var id = "store_" + (S.chain.branches.length + 2);
+      S.chain.branches.push({ id: id, site_id: siteId, opened_day: S.day + 0, reputation: C.economy.initial_reputation });
+      post("store_open", -siteById[siteId].opening_cost_yen, 0, id); // an asset purchase: cash only, like equipment
+      return { ok: true, id: id };
+    }
+    function closeStore(id) {
+      var b = S.chain.branches.filter(function (x) { return x.id === id; })[0];
+      if (!b) return { ok: false, reason: "店舗が見つかりません" };
+      if (b.closed_from) return { ok: false, reason: "閉店手続き済みです" };
+      b.closed_from = S.phase === "PLANNING" && b.opened_day >= S.day ? S.day : S.day + 1; // not yet opened → cancelled today, otherwise from tomorrow
+      return { ok: true, from: b.closed_from };
+    }
+    /* forecast for the map panel: expected daily visitors if a store opened at siteId today (±25 %, not a promise) */
+    function forecastSite(siteId) {
+      var site = siteById[siteId]; if (!site) return null;
+      var ap = menuAppeal(), me = C.economy.initial_reputation, n = 0, stores = storesFor("now");
+      C.districts.forEach(function (d) {
+        var c = ROUTE[d.id][site.district_id]; if (c > CHAIN.maxCost) return;
+        var mine = attraction(me, ap, site, c), w = stores.reduce(function (s, x) { var k = ROUTE[d.id][x.site.district_id]; return s + (k > CHAIN.maxCost ? 0 : attraction(x.rep, x.appeal, x.site, k)); }, 0);
+        n += d.base_daily_demand * mine / (w + mine + CHAIN.noVisit);
+      });
+      var visitors = Math.round(n * calib() * diff().demand);
+      return { visitors: visitors, low: Math.round(visitors * .75), high: Math.round(visitors * 1.25), completed: Math.min(CHAIN.branchCap, Math.round(visitors * CHAIN.buyRate)) };
+    }
+    /* expected customers → arrivals: the main store's M2 arrivals per expected customer in the starting layout */
+    function calib() {
+      var saved = S.weather, wkDay = S.day; S.weather = "晴れ"; S.day = 1; // weekday, sunny
+      var base = allocate("start").main.total; S.weather = saved; S.day = wkDay;
+      return base ? district.base_daily_demand * C.economy.initial_visit_rate / base : 1;
+    }
+    /* close: settle own branches and rivals, update their reputation, record market share; every 14 days a rival may open */
+    function settleChain() {
+      var alloc = allocate("now"), k = calib(), st = S.dayStats, rep = { day: S.day, stores: [] };
+      var ticket = st.completed ? st.revenueToday / st.completed : 700, cogsRate = st.revenueToday ? st.cogsToday / st.revenueToday : .35;
+      var buy = CHAIN.buyRate; // aggregate stores are assumed stocked and staffed (same simplification as rivals)
+      rep.stores.push({ id: "main", owner: "player", site_id: site0.id, visitors: st.arrivals, completed: st.completed });
+      liveBranches().forEach(function (b) {
+        var site = siteById[b.site_id], v = Math.round(alloc[b.id].total * k * diff().demand * (1 + adBonus(site.district_id))), done = Math.min(CHAIN.branchCap, Math.round(v * buy));
+        var revenue = Math.round(done * ticket), cogs = Math.round(revenue * cogsRate), wages = CHAIN.branchStaff * store0.hourly_wage_yen * (store0.close_sec - store0.open_sec) / 3600;
+        var fixed = Math.round(site.rent_yen_month / C.economy.rent_days) + C.economy.base_utilities_yen;
+        post("branch_sales", revenue, revenue, b.id); post("branch_cogs", -cogs, -cogs, b.id); post("branch_wages", -wages, -wages, b.id); post("branch_fixed", -fixed, -fixed, b.id);
+        if (done) b.reputation = .9 * b.reputation + .1 * Math.min(100, menuAppeal());
+        rep.stores.push({ id: b.id, owner: "player", site_id: b.site_id, visitors: v, completed: done, revenue: revenue, profit: revenue - cogs - wages - fixed });
+      });
+      S.chain.rivals.forEach(function (r) {
+        var v = Math.round(alloc[r.id].total * k * diff().demand), done = Math.min(CHAIN.rivalCap, Math.round(v * CHAIN.buyRate));
+        if (done) r.reputation = .9 * r.reputation + .1 * r.appeal * (v * CHAIN.buyRate > CHAIN.rivalCap ? .9 : 1); // turning people away costs satisfaction
+        rep.stores.push({ id: r.id, owner: "rival", site_id: r.site_id, visitors: v, completed: done });
+      });
+      var mine = 0, all = 0; rep.stores.forEach(function (s) { all += s.completed; if (s.owner === "player") mine += s.completed; });
+      rep.share = all ? mine / all : null;
+      S.chain.today = rep; S.chain.history.push({ day: S.day, share: rep.share, stores: rep.stores.map(function (s) { return [s.id, s.completed]; }) });
+      if (S.chain.history.length > 30) S.chain.history.shift();
+      if (S.day % CHAIN.rivalEvery === 0) rivalExpansion(alloc);
+    }
+    /* rival opening (rival_open): the district with the most demand nobody serves yet, among those with a free site */
+    function rivalExpansion(alloc) {
+      if (S.chain.rivals.length >= CHAIN.rivalMax) return null;
+      var taken = takenSites(), best = null;
+      C.districts.forEach(function (d) {
+        var free = C.sites.filter(function (s) { return s.district_id === d.id && !taken[s.id] && s.id !== site0.id; });
+        if (!free.length) return;
+        var served = 0; Object.keys(alloc).forEach(function (id) { served += alloc[id].from[d.id] || 0; });
+        var open = d.base_daily_demand - served;
+        if (!best || open > best.open) best = { d: d, site: free[0], open: open };
+      });
+      if (!best) return null;
+      var n = S.chain.rivals.length, r = { id: "rival_" + (n + 1), site_id: best.site.id, name_ja: RIVAL_NAMES[n % RIVAL_NAMES.length], reputation: 50, appeal: 60, opened_day: S.day + 1 };
+      S.chain.rivals.push(r);
+      S.events.notices.push({ type: "rival", id: r.id, day: S.day, message_ja: "競合店「" + r.name_ja + "」が" + best.d.name_ja + "に出店します" });
+      return r;
+    }
+
+    /* ---------- research (progression_and_events.md §2) and goals G1–G4 (§1) ----------
+       RP = floor(completed orders of the whole chain / 20) per day + 1 per new tasted burger composition (max 3 a day).
+       Money and RP are paid at the start, one project at a time, no cancelling. Day 1 is the day after the start;
+       progress is counted after closing and the unlock applies from the next planning phase. */
+    var RESEARCH = [
+      { id: "R1", name_ja: "食材調達", needs: ["G1"], cost: 30000, rp: 5, days: 2, effect_ja: "ライス・豚・エビ・白身魚・タルタル・海苔塩などを解放" },
+      { id: "R2", name_ja: "特殊食材", needs: ["G2", "R1"], cost: 80000, rp: 12, days: 3, effect_ja: "モッツァレラ・ブルーチーズ・アボカド・あんこ・納豆・たこ焼きを解放" },
+      { id: "R3", name_ja: "高級食材", needs: ["G4", "R2"], cost: 200000, rp: 25, days: 5, effect_ja: "和牛などの高級食材を解放" },
+      { id: "R4", name_ja: "高速厨房", needs: ["G3", "R1"], cost: 150000, rp: 20, days: 4, effect_ja: "大容量グリル・フライヤー（本店のグリルとフライヤーが各1台増える）" },
+      { id: "R5", name_ja: "地域開発", needs: ["G4", "R2"], cost: 120000, rp: 18, days: 3, effect_ja: "地域限定の仕入れ先（加古川の地域食材データ統合後に有効）" }
+    ];
+    var GOALS = [
+      { id: "G1", name_ja: "地元の人気店", cond_ja: "累計100注文完了" },
+      { id: "G2", name_ja: "商品開発店", cond_ja: "3種類の商品を各10個販売" },
+      { id: "G3", name_ja: "2号店", cond_ja: "累計7黒字日・評判60以上" },
+      { id: "G4", name_ja: "地域チェーン", cond_ja: "2店舗・累計1000注文" }
+    ];
+    function newResearch() { return { rp: 0, done: {}, active: null, tasted: {}, tastedDay: 0, tastedToday: 0, goals: {}, unlockAll: !!opts.unlockAll }; }
+    S.research = newResearch();
+    function totalCompleted() { return S.reports.reduce(function (s, r) { return s + (r.completed || 0) + (r.branchCompleted || 0); }, 0); }
+    function goalProgress(id) {
+      var soldBy = {}; S.reports.forEach(function (r) { Object.keys(r.products || {}).forEach(function (k) { soldBy[k] = (soldBy[k] || 0) + r.products[k]; }); });
+      var stores = 1 + liveBranches().length, done = totalCompleted();
+      if (id === "G1") return { done: done >= 100, text: Math.min(done, 100) + " / 100注文" };
+      if (id === "G2") { var n = Object.keys(soldBy).filter(function (k) { return soldBy[k] >= 10; }).length; return { done: n >= 3, text: Math.min(n, 3) + " / 3種類" }; }
+      if (id === "G3") return { done: profitDays() >= CHAIN.g3.profitDays && S.reputation >= CHAIN.g3.reputation, text: "黒字日 " + Math.min(profitDays(), 7) + "/7・評判 " + Math.floor(S.reputation) + "/60" };
+      if (id === "G4") return { done: stores >= 2 && done >= 1000, text: stores + "/2店舗・" + Math.min(done, 1000) + "/1000注文" };
+      return { done: false, text: "" };
+    }
+    /* goals are achieved once and never roll back (selling a store keeps them) */
+    function updateGoals() { GOALS.forEach(function (g) { if (!S.research.goals[g.id] && goalProgress(g.id).done) S.research.goals[g.id] = S.day; }); }
+    function met(id) { return id[0] === "G" ? !!S.research.goals[id] || S.research.unlockAll : !!S.research.done[id]; }
+    function researchState(id) {
+      var R0 = S.research, def = RESEARCH.filter(function (r) { return r.id === id; })[0];
+      if (R0.done[id]) return { state: "done" };
+      if (R0.active && R0.active.id === id) return { state: "active", progress: R0.active.progress, days: def.days };
+      var missing = def.needs.filter(function (n) { return !met(n); });
+      return missing.length ? { state: "locked", missing: missing } : { state: "open" };
+    }
+    function startResearch(id) {
+      var def = RESEARCH.filter(function (r) { return r.id === id; })[0]; if (!def) return { ok: false, reason: "研究が見つかりません" };
+      var st = researchState(id);
+      if (st.state === "done") return { ok: false, reason: "研究済みです" };
+      if (S.research.active) return { ok: false, reason: "同時に進められる研究は1件です" };
+      if (st.state === "locked") return { ok: false, reason: "解放条件：" + st.missing.join("・") };
+      if (S.research.rp < def.rp) return { ok: false, reason: "研究ポイントが足りません（" + S.research.rp + " / " + def.rp + "RP）" };
+      if (S.cash < def.cost) return { ok: false, reason: "資金が足りません" };
+      S.research.rp -= def.rp; post("research", -def.cost, -def.cost, id);
+      S.research.active = { id: id, startDay: S.day, progress: 0, finished: false };
+      return { ok: true };
+    }
+    /* tasting a new burger composition (parts only: price / name changes do not count) gives 1 RP, max 3 a day */
+    function recordTasting(parts) {
+      var sig = JSON.stringify((parts || []).map(function (p) { return [p.ingredient_id, p.quantity, p.method_id]; }));
+      if (S.research.tastedDay !== S.day) { S.research.tastedDay = S.day; S.research.tastedToday = 0; }
+      if (S.research.tasted[sig] || S.research.tastedToday >= 3) return false;
+      S.research.tasted[sig] = S.day; S.research.tastedToday++; S.research.rp++; return true;
+    }
+    function researchAfterClose(rep) {
+      S.research.rp += Math.floor(((rep.completed || 0) + (rep.branchCompleted || 0)) / 20);
+      var a = S.research.active;
+      if (a && !a.finished && S.day > a.startDay) { a.progress++; if (a.progress >= RESEARCH.filter(function (r) { return r.id === a.id; })[0].days) a.finished = true; }
+      updateGoals();
+    }
+    function researchOnPlanning() {
+      var a = S.research.active; if (!a || !a.finished) return;
+      S.research.done[a.id] = S.day; S.research.active = null;
+      if (a.id === "R4") { S.equipment.grill = (S.equipment.grill || 0) + 1; S.equipment.fryer = (S.equipment.fryer || 0) + 1; }
+      var def = RESEARCH.filter(function (r) { return r.id === a.id; })[0];
+      S.events.notices.push({ type: "research", id: a.id, day: S.day, message_ja: "研究「" + def.name_ja + "」が完了しました：" + def.effect_ja });
+    }
+    function isUnlocked(ingId) { var u = eng.ingredient(ingId).unlock_id; return !u || S.research.unlockAll || !!S.research.done[u]; }
+
+    /* ---------- ads (progression_and_events.md §3) ----------
+       Paid in cash and profit at contract, effective from the next day. The same ad cannot run twice at once; different
+       ads add up to +30 %. Ads raise the number of visitors to the player's stores in the target districts only:
+       they never change what a visitor chooses, so a weak menu does not become a hit. */
+    var ADS = [
+      { id: "flyer", name_ja: "チラシ", cost: 10000, days: 3, bonus: .10, target: "store", needs: "G1", desc_ja: "本店の地区の来店 +10%（3日）" },
+      { id: "sns", name_ja: "SNS", cost: 30000, days: 3, bonus: .20, target: "young", needs: "G1", desc_ja: "学生・流行好きの来店 +20%（3日、地区の客層比率に応じる）" },
+      { id: "regional", name_ja: "地域広告", cost: 50000, days: 7, bonus: .15, target: "district", needs: "G1", desc_ja: "指定した地区の来店 +15%（7日）" },
+      { id: "wide", name_ja: "広域キャンペーン", cost: 150000, days: 7, bonus: .15, target: "all", needs: "G5", desc_ja: "全地区の来店 +15%（7日）" }
+    ];
+    var AD_CAP = .30;
+    function adDef(id) { return ADS.filter(function (a) { return a.id === id; })[0]; }
+    function adActive(a, day) { return day >= a.startDay && day < a.startDay + adDef(a.id).days; }
+    function adRunning(id) { return S.ads.some(function (a) { return a.id === id && S.day < a.startDay + adDef(id).days; }); } // contracted and not over yet
+    function canAd(id, districtId) {
+      var d = adDef(id); if (!d) return "広告が見つかりません";
+      if (d.needs === "G5") return "段階目標G5「地域の顔」（5店舗）で解放";
+      if (!S.research.goals[d.needs] && !S.research.unlockAll) return "段階目標G1「地元の人気店」（累計100注文）で解放";
+      if (adRunning(id)) return "同じ広告は重ねて出せません";
+      if (d.target === "district" && !districtById[districtId]) return "地区を選んでください";
+      if (S.cash < d.cost) return "資金が足りません";
+      return null;
+    }
+    function contractAd(id, districtId) {
+      var why = canAd(id, districtId); if (why) return { ok: false, reason: why };
+      var d = adDef(id), a = { id: id, district: d.target === "district" ? districtId : d.target === "store" ? site0.district_id : null, startDay: S.day + 1, contractDay: S.day };
+      S.ads.push(a); post("ads", -d.cost, -d.cost, "ad:" + id);
+      return { ok: true, startDay: a.startDay, endDay: a.startDay + d.days - 1 };
+    }
+    /* visitor bonus for a player store in districtId today (0..0.30) */
+    function adBonus(districtId, day) {
+      var dist = districtById[districtId], w = dist.segment_weights, tot = 0; Object.keys(w).forEach(function (k) { tot += w[k]; });
+      var young = tot ? ((w.student || 0) + (w.trend || 0)) / tot : 0, b = 0;
+      S.ads.forEach(function (a) {
+        if (!adActive(a, day == null ? S.day : day)) return;
+        var d = adDef(a.id);
+        if (d.target === "all" || (a.district === districtId)) b += d.bonus;
+        else if (d.target === "young") b += d.bonus * young;
+      });
+      return Math.min(AD_CAP, b);
+    }
+
     /* ---------- day cycle ---------- */
     function startDay() {
       if (S.phase !== "PLANNING") return false;
@@ -406,8 +704,8 @@
       var potential = Math.round(district.base_daily_demand * dayMod);
       eventsOnStart();
       // overall demand modifier (weekend x weather x events) is limited to 0..2 (progression_and_events.md §4)
-      var mod = Math.max(0, Math.min(2, dayMod * eventVisitorMult()));
-      var visitors = Math.round(district.base_daily_demand * mod * C.economy.initial_visit_rate);
+      var mod = Math.max(0, Math.min(2, dayMod * eventVisitorMult() * (1 + adBonus(district.id))));
+      var visitors = Math.round(district.base_daily_demand * mod * C.economy.initial_visit_rate * mainShareFactor() * diff().demand);
       // integer split over dayparts (largest remainder), then uniform arrival seconds per daypart
       var w = district.daypart_weights, raw = w.map(function (x) { return visitors * x; }), cnt = raw.map(Math.floor);
       var rest = visitors - cnt.reduce(function (a, b) { return a + b; }, 0);
@@ -593,7 +891,7 @@
       queueCheck();
       // 4. staff: finish then pick new work (stable id order)
       S.staff.forEach(function (st) { if (st.task && st.busyUntil <= S.sec) finishTask(st); });
-      S.staff.forEach(function (st) { if (!st.task) { var t = assign(st); if (t) { st.task = t; st.busyUntil = t.until; } } });
+      S.staff.forEach(function (st) { if (!st.task && onShift(st)) { var t = assign(st); if (t) { st.task = t; st.busyUntil = t.until; } } });
       // 5. close
       if (S.sec >= store0.close_sec && S.phase === "LAST_ORDER") S.phase = "CLOSING";
       var busy = S.orders.some(function (o) { return ["reserved", "cooking", "ready", "handing"].indexOf(o.status) >= 0; }) || S.customers.some(function (c) { return c.state === "queue" || c.state === "ordering"; });
@@ -604,13 +902,17 @@
     function closeDay() {
       S.orders.forEach(function (o) { if (["reserved", "cooking", "ready", "handing"].indexOf(o.status) >= 0) cancelOrder(o, "closing"); });
       S.customers.forEach(function (c) { if (c.state === "queue" || c.state === "ordering") c.state = "left"; });
-      var hours = (store0.close_sec - store0.open_sec) / 3600;
-      S.staff.forEach(function (st) { post("wages", -st.wage * hours, -st.wage * hours, st.id); });
+      S.staff.forEach(function (st) { var hours = shiftHours(st); if (hours) post("wages", -st.wage * hours, -st.wage * hours, st.id); });
       // leftover heating/staff state is cleared at close
       S.jobs = []; S.staff.forEach(function (st) { st.task = null; st.busyUntil = 0; });
       eventsOnClose();
+      var dayEv = S.ledger.filter(function (e) { return e.day === S.day && e.type === "sale"; });
+      S.dayStats.revenueToday = 0; S.dayStats.cogsToday = 0;
+      dayEv.forEach(function (e) { var o = S.orders.filter(function (x) { return x.id === e.ref; })[0]; if (o) { S.dayStats.revenueToday += o.price; S.dayStats.cogsToday += o.price - e.profit; } });
+      settleChain();
       makeReport();
       incidentsAfterReport(S.reports[S.reports.length - 1]);
+      researchAfterClose(S.reports[S.reports.length - 1]);
       S.usage.push(S.dayStats.used); if (S.usage.length > 7) S.usage.shift();
       S.customers = []; S.orders = [];
       S.phase = "REPORT";
@@ -629,7 +931,10 @@
         avgWait: st.completed ? Math.round(st.waitTotal / st.completed) : 0, satisfaction: sat, reputation: S.reputation,
         revenue: revenue, cogs: Math.round(cogs), waste: -(sum("waste", "profit") + sum("expired", "profit")) || 0, rent: -sum("rent", "profit"), wages: -sum("wages", "profit"),
         utilities: -sum("utilities", "profit"), ads: -sum("ads", "profit"), eventRewards: sum("event_reward", "profit"), fairs: S.events.active.map(function (a) { return a.id; }).concat(S.events.history.filter(function (h) { return h.endedDay === S.day; }).map(function (h) { return h.id; })), purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash"),
-        cashDelta: ev.reduce(function (s, e) { return s + e.cash; }, 0), cashEnd: S.cash, products: st.products, segments: st.segments, heatJobs: st.heatJobs
+        cashDelta: ev.reduce(function (s, e) { return s + e.cash; }, 0), cashEnd: S.cash, products: st.products, segments: st.segments, heatJobs: st.heatJobs,
+        branchRevenue: sum("branch_sales", "cash"), branchProfit: ["branch_sales", "branch_cogs", "branch_wages", "branch_fixed"].reduce(function (s, t) { return s + sum(t, "profit"); }, 0),
+        branchCompleted: S.chain.today && S.chain.today.day === S.day ? S.chain.today.stores.filter(function (x) { return x.owner === "player" && x.id !== "main"; }).reduce(function (t, x) { return t + x.completed; }, 0) : 0,
+        research: -sum("research", "cash"), storeOpen: -sum("store_open", "cash"), share: S.chain.today && S.chain.today.day === S.day ? S.chain.today.share : null
       };
       rep.profit = ev.reduce(function (s, e) { return s + e.profit; }, 0);
       rep.reasons = reasons(rep);
@@ -647,6 +952,7 @@
     function nextDay() {
       if (S.phase !== "REPORT") return false;
       S.day++; S.sec = store0.open_sec - 3600; S.phase = "PLANNING";
+      researchOnPlanning();
       // morning: expire, then receive deliveries
       var expired = S.lots.filter(function (l) { return l.expiry_day <= S.day; });
       expired.forEach(function (l) { var ing = eng.ingredient(l.ingredient_id); post("expired", 0, -ing.portion_cost_yen * l.qty / ing.portion_quantity, l.ingredient_id); });
@@ -683,6 +989,12 @@
       Object.keys(p).forEach(function (k) { S[k] = p[k]; });
       if (!S.events) S.events = newEventsState();
       if (!S.extraSets) S.extraSets = {}; if (!S.retired) S.retired = {};
+      S.staff.forEach(function (st) { if (!st.shifts) st.shifts = ["通", "通", "通", "通", "通", "通", "通"]; });
+      if (!S.chain) S.chain = newChain();
+      if (!S.difficulty) S.difficulty = "normal";
+      if (!S.research) S.research = newResearch();
+      if (!S.ads) S.ads = [];
+      appealDay = { day: -1, v: 0 };
       Object.keys(sets).forEach(function (k) { if (!master.recipes.sets.some(function (x) { return x.id === k; })) delete sets[k]; });
       Object.keys(S.extraSets).forEach(function (k) { sets[k] = S.extraSets[k]; });
       evalCache = {}; syncRngIn();
@@ -693,7 +1005,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, openStore: openStore, closeStore: closeStore, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };

@@ -83,11 +83,15 @@
     if (m.type === "sell") return "対象商品を期間中に" + m.count + "食販売";
     if (m.type === "visitors") return "期間中の来客を" + m.count + "人にする";
     if (m.type === "revenue_ratio") return "期間中の売上を通常時の" + Math.round(m.ratio * 100) + "%以上にする";
+    if (m.type === "sell_kinds") return "対象商品を" + m.count + "種類販売する";
+    if (m.type === "purchase") return (m.label_ja || m.ingredient_id) + "を" + m.count + (m.unit === "times" ? "回入荷する" : "個仕入れる");
+    if (m.type === "revenue") return "期間中の売上を" + fmtYen(m.count) + "以上にする";
+    if (m.type === "research") return "「" + (m.label_ja || "") + "」の研究を完了する";
     return m.type;
   }
   function rewardText(r) {
     var out = [];
-    if (r.cash) out.push("報奨金 " + fmtYen(r.cash)); if (r.reputation) out.push("評判 +" + r.reputation); if (r.decoration) out.push("店舗装飾「" + r.decoration + "」");
+    if (r.cash) out.push("報奨金 " + fmtYen(r.cash)); if (r.reputation) out.push("評判 +" + r.reputation); if (r.decoration) out.push("店舗装飾「" + r.decoration + "」"); if (r.recipe_ja) out.push("レシピ解放「" + r.recipe_ja + "」");
     return out.join("・");
   }
   function storeRank(rep) {
@@ -98,6 +102,98 @@
   function monthSales(offset) {
     var c = G.cal(), lo = sim().dayOf(c.year, c.month, 1) - offset * 10, hi = lo + 9;
     return sim().state.reports.reduce(function (s, r) { return r.day >= lo && r.day <= hi ? s + r.revenue : s; }, 0);
+  }
+
+  /* EVT04–09 from the registered mockups 14–19: plate (numbers painted out) + live values in the same boxes (js/event_slots.js) */
+  function slotValue(k, ctx) {
+    var S = ctx.S, s = ctx.s, a = ctx.a, def = ctx.def, c = G.cal(), m = /^m(\d)_(\w+)$/.exec(k);
+    function md(d) { var x = G.cal(d); return x.month + "月" + x.dom + "日（" + x.weekdayJa + "）"; }
+    function frac(v, g) { return g ? Math.max(0, Math.min(1, v / g)) : 0; }
+    if (m) {
+      var mis = def.missions[+m[1]]; if (!mis) return null;
+      var p = a ? S.missionProgress(a, mis, !!s.result) : { value: 0, goal: mis.type === "research" ? 1 : mis.count || 0 };
+      var done = !!(a && a.missions[mis.id]), money = mis.type === "revenue";
+      if (m[2] === "n") return yen(mis.count);
+      if (m[2] === "bar") return { bar: frac(p.value, p.goal) };
+      if (m[2] === "pcnt") return "(" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + ")";
+      if (m[2] === "cnt") return (money ? "¥" : "") + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal);
+      if (m[2] === "rw") return rewardShort(mis.reward);
+      if (m[2] === "chk") return done ? "✔" : "";
+      return null;
+    }
+    var sell = def.missions.filter(function (x) { return x.type === "sell"; }).sort(function (x, y) { return y.count - x.count; })[0], goal = sell ? sell.count : 0, sold = a ? a.sold : 0;
+    var ef = def.effect || {}, vis = (ef.visitors || 0) + (s.announced ? S.EVENTS.announce.visitors : 0);
+    switch (k) {
+      case "date": return c.year + "年目　" + c.month + "月" + c.dom + "日（" + c.weekdayJa + "）";
+      case "date_ym": return c.year + "年目 " + c.month + "月（" + c.season + "）";
+      case "date_d": return c.dom + "日（" + c.weekdayJa + "）";
+      case "season": return c.season;
+      case "year": return c.year + "年目";
+      case "md_today": return c.month + "月" + c.dom + "日（" + c.weekdayJa + "）";
+      case "weather_icon": return S.state.weather === "雨" ? "☂" : "☀";
+      case "visitors_nin": var r2 = S.state.reports[S.state.reports.length - 1]; return (r2 ? r2.visitors : 0) + "人";
+      case "left_ato": return s.status === "active" ? "あと " + ctx.left + "日" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
+      case "cash": return yen(S.state.cash);
+      case "cash_yen": return yen(S.state.cash) + "円";
+      case "reputation": return Math.round(S.state.reputation);
+      case "visitors": var r = S.state.reports[S.state.reports.length - 1]; return r ? r.visitors : 0;
+      case "rank": return storeRank(S.state.reputation);
+      case "period": return md(s.start) + " 〜 " + md(s.end);
+      case "period_short": var x0 = G.cal(s.start), x1 = G.cal(s.end); return x0.month + "/" + x0.dom + "（" + x0.weekdayJa + "）〜 " + x1.month + "/" + x1.dom + "（" + x1.weekdayJa + "）";
+      case "left_n": return s.status === "active" || s.status === "upcoming" ? ctx.left : "—";
+      case "left_label": return s.status === "active" ? "終了まで" : s.status === "upcoming" ? "開始まで" : STATUS_JA[s.status];
+      case "left_text": return s.status === "active" ? "残り " + ctx.left + "日" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
+      case "total": return yen(sold) + (goal ? " / " + yen(goal) : "");
+      case "total_bar": return { bar: frac(sold, goal), pct: true };
+      case "sold": return yen(sold);
+      case "sold_left": return goal ? yen(Math.max(0, goal - sold)) : "—";
+      case "mission_state": return "（進行中 " + def.missions.filter(function (x) { return a && a.missions[x.id]; }).length + "/" + def.missions.length + "）";
+      case "ef_discount": return Math.round((ef.purchase_discount || 0) * 100) + "%OFF";
+      case "ef_item": return pct(ef.item_bonus || 0);
+      case "ef_visitors": return pct(vis);
+      case "ef_hype": return "+" + (ef.hype || 0);
+      case "ef_hype_pct": return "+" + (ef.hype || 0) + "%";
+      case "weather": return (S.state.weather === "雨" ? "☂ " : "☀ ") + (S.state.weather || "晴れ");
+    }
+    if (k === "rep5") return (Math.round(S.state.reputation / 2) / 10).toFixed(1);
+    var pm = /^(price|pricey|priceyen|rank)(\d)$/.exec(k);
+    if (pm) {
+      var it = ctx.items[+pm[2]]; if (!it || !it.known) return pm[1] === "price" ? "準備中" : "—";
+      if (pm[1] === "price") return yen(it.price);
+      if (pm[1] === "pricey") return "¥" + yen(it.price);
+      if (pm[1] === "priceyen") return yen(it.price) + "円";
+      var rec = S.getRecipe(it.id), e = rec ? S.engine.evaluate(rec) : null; return e ? e.display_score + "（" + e.rank + "）" : "—";
+    }
+    return null;
+  }
+  function rewardShort(r) {
+    if (!r) return ""; if (r.cash) return fmtYen(r.cash); if (r.reputation) return "評判+" + r.reputation; if (r.decoration) return "装飾"; if (r.recipe_ja) return "レシピ解放"; return "";
+  }
+  function slotDetail(id, def, s, items) {
+    var spec = window.EVT_SLOTS[id], S = sim(), left = s.status === "active" ? s.end - S.state.day + 1 : s.start - S.state.day;
+    var ctx = { S: S, s: s, a: s.live || s.result, def: def, items: items, left: left };
+    var h = '<div class="evd-back" data-evd="close"></div><div class="evd evd-slots" style="background-image:url(placeholder/plate_evt_' + id + '.jpg)">';
+    spec.slots.forEach(function (sl) {
+      if (sl.v === "-") return;
+      var v = slotValue(sl.v, ctx); if (v == null) return;
+      var b = sl.box, st = "left:" + b[0] + "px;top:" + b[1] + "px;width:" + (b[2] - b[0]) + "px;height:" + (b[3] - b[1]) + "px" + (sl.fs ? ";font-size:" + sl.fs + "px" : "");
+      if (typeof v === "object") h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '"><i style="width:' + Math.round(v.bar * 100) + '%"></i>' + (v.pct ? "<b>" + Math.round(v.bar * 100) + "%</b>" : "") + "</div>";
+      else h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '">' + esc(String(v)) + "</div>";
+    });
+    (spec.hits || []).forEach(function (t) {
+      var b = t.box;
+      h += '<button class="sl-hit" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + (b[2] - b[0]) + "px;height:" + (b[3] - b[1]) + 'px" ' + (t.go ? 'data-evd="go" data-go-to="' + t.go + '"' : 'data-evd="' + t.evd + '"') + ' aria-label="' + (t.go || t.evd) + '"></button>';
+    });
+    h += "</div>";
+    var d = $("#ev-detail"); d.innerHTML = h; d.classList.remove("hidden"); d.dataset.id = id;
+    G.pause && G.pause(true);
+  }
+  function missionList(def) {
+    var S = sim(), s = schedule().filter(function (x) { return x.def.id === def.id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === def.id; })[0], a = s.live || s.result;
+    return def.missions.map(function (m) {
+      var p = a ? S.missionProgress(a, m, !!s.result) : null, done = a && a.missions[m.id];
+      return (done ? "✔ " : "□ ") + missionText(m) + (p && p.unsupported ? "（研究は未実装）" : p && m.type !== "revenue_ratio" ? "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）" : "") + "\n　報酬：" + rewardText(m.reward);
+    }).join("\n");
   }
 
   function mockupDetail(id, def, s, items) {
@@ -257,6 +353,7 @@
     var S = sim(), def = S.eventDef(id); if (!def) return;
     var s = schedule().filter(function (x) { return x.def.id === id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === id; })[0];
     var t = theme(def), items = S.fairItems(def), live = s.live, res = s.result;
+    if (window.EVT_SLOTS && window.EVT_SLOTS[id]) { slotDetail(id, def, s, items); return; }
     if (MOCKUP_SCREEN[id]) { mockupDetail(id, def, s, items); return; }
     var left = s.status === "active" ? s.end - S.state.day + 1 : s.start - S.state.day;
     var scene = SCENE[def.id] || "kakogawa_riverside_fair_bg.png";
@@ -377,7 +474,7 @@
     if (!n) { if (manual) App.toast("新しいお知らせはありません"); return false; }
     if (n.type === "announce") announceModal(n);
     else if (n.type === "result") { var r = S.state.events.history.filter(function (h) { return h.id === n.id && h.start === n.start; })[0]; lastResult = r; App.show("event-result"); }
-    else { var d = S.eventDef(n.id); App.toast((d ? d.name_ja + "：" + d.message_ja : n.id)); if (!manual) setTimeout(function () { showNotices(false); }, 400); }
+    else { var d = S.eventDef(n.id); App.toast(n.message_ja || (d ? d.name_ja + "：" + d.message_ja : n.id)); if (!manual) setTimeout(function () { showNotices(false); }, 400); }
     G.notify();
     return true;
   }
@@ -396,6 +493,10 @@
       if (b.dataset.evd === "close") closeDetail();
       else if (b.dataset.evd === "edit") editFair(sim().eventDef(id));
       else if (b.dataset.evd === "cal") { closeDetail(); App.show("events"); }
+      else if (b.dataset.evd === "go") { closeDetail(); var to = b.dataset.goTo; if (to === "@settings") App.settings(); else App.show(to); }
+      else if (b.dataset.evd === "missions") App.modal("イベントミッション：" + sim().eventDef(id).name_ja, missionList(sim().eventDef(id)));
+      else if (b.dataset.evd === "rewards") App.modal("報酬一覧：" + sim().eventDef(id).name_ja, sim().eventDef(id).missions.map(function (m) { return "・" + missionText(m) + "\n　→ " + rewardText(m.reward); }).join("\n"));
+      else if (b.dataset.evd === "soon") App.toast("この機能は準備中です");
     });
     $("#ev-announce").addEventListener("click", function (e) {
       var b = e.target.closest("[data-eva]"); if (!b) return;

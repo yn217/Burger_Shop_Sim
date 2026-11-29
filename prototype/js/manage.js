@@ -227,8 +227,31 @@
     });
     if (!ids.length) h += '<p class="mg-empty" style="top:90px">営業日報がまだありません。営業すると集計されます。</p>';
     h += "</div></div>";
-    h += '<div class="mg-panel abs" ' + box(1090, 662, 558, 268) + '><div class="mg-hd">店舗比較</div><div class="mg-store"><div class="r"><b>' + esc(G.storeName()) + "</b><span>売上 ¥" + yen(rev) + "</span><span class=\"" + (prof < 0 ? "neg" : "pos") + "\">損益 " + (prof < 0 ? "−¥" : "¥") + yen(Math.abs(prof)) + "</span></div><p class=\"mg-note\" style=\"position:static\">2号店以降（M3：複数店舗・競合）で店舗ごとに並べて比較します。</p></div></div>";
+    h += '<div class="mg-panel abs" ' + box(1090, 662, 558, 268) + '><div class="mg-hd">店舗比較' + shareText(S, reps) + '</div><div class="mg-store">' + storeRows(S, reps) + "</div></div>";
     $("#view-analysis").innerHTML = h;
+  }
+  /* store comparison (M3): own stores by revenue / profit, rivals by completed orders, over the same days */
+  function money(v) { return (v < 0 ? "−¥" : "¥") + yen(Math.abs(v)); }
+  function shareText(S, reps) {
+    var days = {}; reps.forEach(function (r) { days[r.day] = 1; });
+    var hs = S.state.chain.history.filter(function (x) { return days[x.day] && x.share != null; });
+    return hs.length ? '<small style="margin-left:12px;font-size:15px">市場シェア ' + Math.round(hs.reduce(function (t, x) { return t + x.share; }, 0) / hs.length * 100) + "%</small>" : "";
+  }
+  function storeRows(S, reps) {
+    var C = window.BURGER_MASTER.city, days = {}, dname = {}; reps.forEach(function (r) { days[r.day] = 1; }); C.districts.forEach(function (d) { dname[d.id] = d.name_ja.replace(/・.*/, ""); });
+    function distOf(site) { return dname[C.sites.filter(function (x) { return x.id === site; })[0].district_id]; }
+    var rev = 0, prof = 0; reps.forEach(function (r) { rev += r.revenue; prof += r.profit - (r.branchProfit || 0); });
+    var rows = [[G.storeName(), "売上 ¥" + yen(rev), prof, "本店"]];
+    S.state.chain.branches.forEach(function (b, i) {
+      var ev = S.state.ledger.filter(function (e) { return e.ref === b.id && days[e.day]; });
+      var r2 = ev.filter(function (e) { return e.type === "branch_sales"; }).reduce(function (t, e) { return t + e.cash; }, 0), p2 = ev.filter(function (e) { return e.type !== "store_open"; }).reduce(function (t, e) { return t + e.profit; }, 0);
+      var tag = b.closed_from ? (b.closed_from <= S.state.day ? "閉店（" + b.closed_from + "日目）" : "明日閉店") : '<button class="mg-mini" data-close-store="' + b.id + '">閉店</button>';
+      rows.push([(i + 2) + "号店 " + distOf(b.site_id), "売上 ¥" + yen(r2), p2, tag]);
+    });
+    var h = rows.map(function (r) { return '<div class="r"><b>' + esc(r[0]) + "</b><span>" + r[1] + '</span><span class="' + (r[2] < 0 ? "neg" : "pos") + '">損益 ' + money(r[2]) + '</span><small>' + r[3] + "</small></div>"; }).join("");
+    var done = {}; S.state.chain.history.forEach(function (x) { if (days[x.day]) x.stores.forEach(function (p) { done[p[0]] = (done[p[0]] || 0) + p[1]; }); });
+    h += S.state.chain.rivals.map(function (r) { return '<div class="r rv"><b>' + esc(r.name_ja) + "</b><span>" + distOf(r.site_id) + "・評判 " + Math.round(r.reputation) + "</span><span>完了 " + yen(done[r.id] || 0) + "件</span><small>競合</small></div>"; }).join("");
+    return h;
   }
   function chart(reps) {
     if (!reps.length) return '<p class="mg-empty" style="top:160px">営業日報がまだありません。</p>';
@@ -287,7 +310,13 @@
       if (e.target.id === "set-price") { SD.price = Math.max(10, Math.round((Number(e.target.value.replace(/[^\d]/g, "")) || 0) / 10) * 10); SD.name = $("#set-name").value; buildSet(); }
       if (e.target.id === "set-name") SD.name = e.target.value;
     });
-    $("#view-analysis").addEventListener("click", function (e) { var b = e.target.closest("[data-an]"); if (b) { AN.days = +b.dataset.an; buildAnalysis(); } });
+    $("#view-analysis").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-an]"); if (b) { AN.days = +b.dataset.an; buildAnalysis(); return; }
+      var c = e.target.closest("[data-close-store]"); if (!c) return;
+      App.confirm("閉店の確認", "この店舗を閉店します。翌日から営業せず、区画は空きに戻ります。\n開店費用は戻りません。", "閉店する", function () {
+        var r = sim().closeStore(c.dataset.closeStore); App.toast(r.ok ? "閉店手続きをしました" : r.reason); G.notify(); buildAnalysis();
+      });
+    });
     App.onShow.products = buildProducts; App.onShow.menu = buildMenu; App.onShow.set = buildSet; App.onShow.analysis = buildAnalysis;
     G.on(function () { var v = App.state.view; if (v === "menu" && !document.activeElement.matches("input")) buildMenu(); if (v === "analysis") buildAnalysis(); });
   });

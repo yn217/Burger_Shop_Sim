@@ -80,7 +80,7 @@
     h += tx(1372, 730, 280, 64, '<span id="db-profit"></span>', "c", "font-size:48px;font-weight:900");
     h += '<button class="btn-cream btn-bottom abs" ' + box(24, 852, 232, 68) + ' data-go="operation">' + SVG.cal + "営業詳細</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(278, 852, 230, 68) + ' data-go="analysis">' + SVG.chart + "売上分析</button>";
-    h += '<button class="btn-cream btn-bottom abs" ' + box(530, 852, 218, 68) + ' data-go="events">' + SVG.mega + "広告・宣伝</button>";
+    h += '<button class="btn-cream btn-bottom abs" ' + box(530, 852, 218, 68) + ' data-db="ads">' + SVG.mega + "広告・宣伝</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(770, 852, 228, 68) + ' data-go="staff">' + SVG.people + "スタッフ管理</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(1020, 852, 230, 68) + ' data-db="equipment">' + SVG.tools + "設備・拡張</button>";
     h += '<button class="btn-red btn-end abs" id="db-main" ' + box(1274, 852, 382, 68) + ' data-db="main"></button>';
@@ -92,9 +92,37 @@
         if (S.phase === "PLANNING") G.startDay();
         else if (S.phase === "REPORT") App.show("report");
         else App.confirm("営業終了", "閉店まで営業を進めて、1日の結果へ進みます。", "結果を見る", function () { G.finishDay(); });
-      } else equipmentModal();
+      } else if (b.dataset.db === "ads") adsModal();
+      else equipmentModal();
     });
     App.game.on(render); render();
+  }
+  /* 広告・宣伝 (progression_and_events.md §3): contract an ad; effect starts tomorrow. No mockup screen exists for ads,
+     so this stays a modal (like 設備・拡張) until one is made. */
+  function adsModal() {
+    var G = App.game, sim = G.sim, S = sim.state, C = window.BURGER_MASTER.city;
+    var running = S.ads.filter(function (a) { var d = sim.ADS.filter(function (x) { return x.id === a.id; })[0]; return S.day < a.startDay + d.days; });
+    var now = running.map(function (a) { var d = sim.ADS.filter(function (x) { return x.id === a.id; })[0]; return "・" + d.name_ja + (a.district && d.target === "district" ? "（" + C.districts.filter(function (x) { return x.id === a.district; })[0].name_ja + "）" : "") + "　" + a.startDay + "〜" + (a.startDay + d.days - 1) + "日目"; });
+    var body = "広告は契約の翌日から効き、同じ広告は重ねられません。違う広告は合計 +30% まで重なります。\n来店数だけが増え、商品の選ばれやすさは変わりません。\n\n今日の来店補正（本店の地区）：+" + Math.round(sim.adBonus(sim.district.id) * 100) + "%\n" + (now.length ? "契約中：\n" + now.join("\n") : "契約中の広告はありません") + "\n\n" +
+      sim.ADS.map(function (d) { var why = sim.canAd(d.id, sim.district.id); return (why ? "🔒 " : "・") + d.name_ja + "　" + fmtYen(d.cost) + "　" + d.desc_ja + (why ? "\n　　" + why : ""); }).join("\n");
+    var buttons = [["閉じる", null, "btn-cream"]];
+    sim.ADS.forEach(function (d) {
+      if (sim.canAd(d.id, sim.district.id)) return;
+      buttons.push([d.name_ja, function () {
+        if (d.target === "district") return districtPick(d);
+        App.confirm("広告の契約", d.name_ja + "　" + fmtYen(d.cost) + "\n" + d.desc_ja + "\n明日から適用されます。", "契約する", function () { done(sim.contractAd(d.id)); });
+      }, "btn-red"]);
+    });
+    App.modal("広告・宣伝", body, buttons);
+    function done(r) { App.toast(r.ok ? "広告を契約しました（" + r.startDay + "〜" + r.endDay + "日目）" : r.reason); G.notify(); }
+    function districtPick(d) {
+      // only districts with a player store make sense; the main store's district first
+      var ids = [sim.site.district_id].concat(S.chain.branches.filter(function (b) { return !b.closed_from; }).map(function (b) { return C.sites.filter(function (s) { return s.id === b.site_id; })[0].district_id; }));
+      ids = ids.filter(function (x, i) { return ids.indexOf(x) === i; });
+      App.modal("地域広告：地区を選ぶ", "自社店舗がある地区から選べます。\n" + d.desc_ja + "　" + fmtYen(d.cost), [["戻る", null, "btn-cream"]].concat(ids.map(function (id) {
+        return [C.districts.filter(function (x) { return x.id === id; })[0].name_ja, function () { done(sim.contractAd(d.id, id)); }, "btn-red"];
+      })));
+    }
   }
   function equipmentModal() {
     var G = App.game, sim = G.sim, C = window.BURGER_MASTER.city;
