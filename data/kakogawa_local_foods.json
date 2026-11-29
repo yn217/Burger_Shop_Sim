@@ -1,0 +1,2020 @@
+{
+  "schema_version": 1,
+  "master_version": "0.3.0-draft",
+  "extension_id": "kakogawa_local_foods_v1",
+  "status": "provisional_extension_pending_runtime_integration",
+  "sources": {
+    "city_food": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/chiikishinkobu/norinsuisanka/tokusanhin/45136.html",
+    "wagyu": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/chiikishinkobu/norinsuisanka/tokusanhin/45137.html",
+    "fig": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/chiikishinkobu/norinsuisanka/tokusanhin/51062.html",
+    "rice": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/kyouiku/kakuka/kyoikusomubu/gakumuka/gakkoukyuushokunituite/42107.html",
+    "pasta": "https://web.pref.hyogo.lg.jp/ehk08/kakogawabrand.html",
+    "gyu": "https://kako-navi.jp/gyu-to-meshi/",
+    "gourmet": "https://kako-navi.jp/gourmet.html",
+    "katsu": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/40_4_hyogo.html",
+    "city2026": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/kikakubu/kikakubukohoka/kouhou/kohokakogawa/kohokakogawabakkunanba/reiwa8nen/tekisutoban/51146.html",
+    "farm": "https://fruits-hataya.com/",
+    "nori": "https://chizai-portal.inpit.go.jp/supportcase/2019/01/post-761.html",
+    "city2016": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/kikakubu/kikakubukohoka/kouhou/kohokakogawa/kohokakogawabakkunanba/heisei28nen/text27/1477635266061.html",
+    "local_sauce": "https://kako-navi.jp/souvenir-2-3-2-2.html",
+    "orchard": "https://kako-navi.jp/member/business/foods"
+  },
+  "suppliers": [
+    {
+      "id": "local_meat",
+      "name_ja": "北部食肉・精肉卸",
+      "district_id": "shikata",
+      "fictional": true,
+      "lead_days": 1
+    },
+    {
+      "id": "local_farm",
+      "name_ja": "北部農産物直売所",
+      "district_id": "kanno",
+      "fictional": true,
+      "lead_days": 1
+    },
+    {
+      "id": "local_grain",
+      "name_ja": "八幡・志方の穀物加工所",
+      "district_id": "kanno",
+      "fictional": true,
+      "lead_days": 1
+    },
+    {
+      "id": "local_processed",
+      "name_ja": "加古川の食品加工所",
+      "district_id": "noguchi",
+      "fictional": true,
+      "lead_days": 1
+    },
+    {
+      "id": "local_coast",
+      "name_ja": "尾上・加古川沖の海苔加工所",
+      "district_id": "onoe",
+      "fictional": true,
+      "lead_days": 1
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "local_wagyu_patty",
+      "name_ja": "加古川和牛パティ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 220,
+      "portion_mass_g": 85,
+      "unlock_id": "R5",
+      "flavor": [
+        5,
+        22,
+        3,
+        95,
+        2,
+        0,
+        75,
+        72
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_local_wagyu_patty",
+      "nutrition": null,
+      "source_ids": [
+        "wagyu"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "加古川和牛を使うゲーム内加工形態",
+      "supplier_id": "local_meat",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_wagyu_steak",
+      "name_ja": "加古川和牛ステーキ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 300,
+      "portion_mass_g": 90,
+      "unlock_id": "R5",
+      "flavor": [
+        5,
+        20,
+        3,
+        95,
+        2,
+        0,
+        70,
+        75
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 22,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_local_wagyu_steak",
+      "nutrition": null,
+      "source_ids": [
+        "wagyu"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "ブランド牛のステーキ用ゲーム内食材",
+      "supplier_id": "local_meat",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "shikata_beef_cutlet",
+      "name_ja": "志方牛カツ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 170,
+      "portion_mass_g": 85,
+      "unlock_id": "R5",
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_shikata_beef_cutlet",
+      "nutrition": null,
+      "source_ids": [
+        "gyu"
+      ],
+      "origin_type": "city_brand",
+      "origin_note": "志方牛を使った創作加工形態",
+      "supplier_id": "local_meat",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_beef_hormone",
+      "name_ja": "牛ホルモン",
+      "category": "protein",
+      "unit": "g",
+      "portion_quantity": 50,
+      "portion_cost_yen": 65,
+      "portion_mass_g": 50,
+      "unlock_id": "R5",
+      "flavor": [
+        5,
+        25,
+        3,
+        80,
+        4,
+        0,
+        85,
+        75
+      ],
+      "texture": [
+        25,
+        5,
+        50,
+        65
+      ],
+      "thickness_mm": 12,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_local_beef_hormone",
+      "nutrition": null,
+      "source_ids": [
+        "gourmet",
+        "gyu"
+      ],
+      "origin_type": "food_culture",
+      "origin_note": "加古川の食肉文化に由来。牛の産地を加古川とは断定しない",
+      "supplier_id": "local_meat",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_miso_beef",
+      "name_ja": "味噌漬け牛肉",
+      "category": "protein",
+      "unit": "g",
+      "portion_quantity": 60,
+      "portion_cost_yen": 100,
+      "portion_mass_g": 60,
+      "unlock_id": "R5",
+      "flavor": [
+        25,
+        45,
+        5,
+        90,
+        3,
+        0,
+        45,
+        75
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 13,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_local_miso_beef",
+      "nutrition": null,
+      "source_ids": [
+        "gyu"
+      ],
+      "origin_type": "food_culture",
+      "origin_note": "ギュッとメシの味噌漬け文化を参考にした加熱前の仕込み肉",
+      "supplier_id": "local_meat",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_egg",
+      "name_ja": "加古川のこだわり卵",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 40,
+      "portion_mass_g": 50,
+      "unlock_id": "R1",
+      "flavor": [
+        8,
+        15,
+        2,
+        70,
+        0,
+        0,
+        40,
+        35
+      ],
+      "texture": [
+        75,
+        0,
+        20,
+        30
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "yellow",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_local_egg",
+      "nutrition": null,
+      "source_ids": [
+        "city_food",
+        "city2016"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "オクノの玉子を参考にした一般化名称",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_oval_tomato",
+      "name_ja": "加古川の肉厚トマト",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 25,
+      "portion_cost_yen": 22,
+      "portion_mass_g": 25,
+      "unlock_id": "R1",
+      "flavor": [
+        35,
+        4,
+        35,
+        42,
+        0,
+        0,
+        2,
+        40
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "griddle",
+        "mix"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_oval_tomato",
+      "nutrition": null,
+      "source_ids": [
+        "city_food"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "たまとまを参考にした一般化名称",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "shikata_fig",
+      "name_ja": "志方いちじく",
+      "category": "fruit",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 45,
+      "portion_mass_g": 30,
+      "unlock_id": "R1",
+      "flavor": [
+        80,
+        2,
+        15,
+        8,
+        0,
+        0,
+        3,
+        65
+      ],
+      "texture": [
+        75,
+        5,
+        65,
+        20
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "griddle",
+        "mix"
+      ],
+      "color_tag": "purple",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_shikata_fig",
+      "nutrition": null,
+      "source_ids": [
+        "fig"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "志方のブランドいちじく",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "shikata_fig_jam",
+      "name_ja": "志方いちじく風ジャム",
+      "category": "sweet",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 24,
+      "portion_mass_g": 15,
+      "unlock_id": "R1",
+      "flavor": [
+        92,
+        2,
+        22,
+        5,
+        0,
+        0,
+        0,
+        65
+      ],
+      "texture": [
+        95,
+        0,
+        30,
+        60
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "purple",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_shikata_fig_jam",
+      "nutrition": null,
+      "source_ids": [
+        "fig"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "地元果実を使う想定のゲーム内加工品",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_strawberry",
+      "name_ja": "加古川産イチゴ",
+      "category": "fruit",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 48,
+      "portion_mass_g": 30,
+      "unlock_id": "R1",
+      "flavor": [
+        85,
+        2,
+        40,
+        5,
+        0,
+        0,
+        2,
+        60
+      ],
+      "texture": [
+        55,
+        20,
+        70,
+        5
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_strawberry",
+      "nutrition": null,
+      "source_ids": [
+        "farm",
+        "city2026"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "上荘町のイチゴ生産を参考",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_strawberry_jam",
+      "name_ja": "加古川イチゴジャム",
+      "category": "sweet",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 23,
+      "portion_mass_g": 15,
+      "unlock_id": "R1",
+      "flavor": [
+        95,
+        2,
+        35,
+        5,
+        0,
+        0,
+        0,
+        60
+      ],
+      "texture": [
+        90,
+        0,
+        35,
+        55
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_local_strawberry_jam",
+      "nutrition": null,
+      "source_ids": [
+        "farm",
+        "city2026"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "ゲーム内加工品",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_miso",
+      "name_ja": "加古川仕込み味噌",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 20,
+      "unlock_id": "R1",
+      "flavor": [
+        15,
+        75,
+        5,
+        90,
+        8,
+        0,
+        8,
+        80
+      ],
+      "texture": [
+        90,
+        0,
+        10,
+        60
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_local_miso",
+      "nutrition": null,
+      "source_ids": [
+        "city2026"
+      ],
+      "origin_type": "city_processing",
+      "origin_note": "高松味噌の地域製造文化を参考、原料産地は限定しない",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_nori",
+      "name_ja": "加古川沖の焼き海苔",
+      "category": "special",
+      "unit": "g",
+      "portion_quantity": 2,
+      "portion_cost_yen": 12,
+      "portion_mass_g": 2,
+      "unlock_id": "R1",
+      "flavor": [
+        2,
+        25,
+        0,
+        80,
+        5,
+        0,
+        2,
+        85
+      ],
+      "texture": [
+        5,
+        90,
+        0,
+        0
+      ],
+      "thickness_mm": 1,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "dark_green",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_local_nori",
+      "nutrition": null,
+      "source_ids": [
+        "nori",
+        "city2016"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "河口沖の海苔養殖を参考",
+      "supplier_id": "local_coast",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_nori_powder",
+      "name_ja": "加古川海苔パウダー",
+      "category": "seasoning",
+      "unit": "g",
+      "portion_quantity": 2,
+      "portion_cost_yen": 9,
+      "portion_mass_g": 2,
+      "unlock_id": "R1",
+      "flavor": [
+        2,
+        35,
+        0,
+        80,
+        5,
+        0,
+        2,
+        85
+      ],
+      "texture": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "thickness_mm": 1,
+      "flavor_intensity": 8,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "dark_green",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_local_nori_powder",
+      "nutrition": null,
+      "source_ids": [
+        "nori"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "地元海苔の粉末加工品",
+      "supplier_id": "local_coast",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_leaf_arugula",
+      "name_ja": "加古川産ルッコラ",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 15,
+      "portion_mass_g": 15,
+      "unlock_id": "R1",
+      "flavor": [
+        10,
+        5,
+        8,
+        15,
+        25,
+        8,
+        2,
+        60
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_leaf_arugula",
+      "nutrition": null,
+      "source_ids": [
+        "city2016"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "市の葉物野菜生産紹介を参考",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_leaf_mizuna",
+      "name_ja": "加古川産水菜",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 13,
+      "portion_mass_g": 15,
+      "unlock_id": "R1",
+      "flavor": [
+        20,
+        5,
+        10,
+        15,
+        4,
+        0,
+        3,
+        20
+      ],
+      "texture": [
+        15,
+        65,
+        70,
+        0
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_leaf_mizuna",
+      "nutrition": null,
+      "source_ids": [
+        "city2016"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "市の葉物野菜生産紹介を参考",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_neginira",
+      "name_ja": "志方ネギニラ風香味ソース",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 15,
+      "portion_mass_g": 10,
+      "unlock_id": "R1",
+      "flavor": [
+        10,
+        45,
+        10,
+        65,
+        5,
+        20,
+        45,
+        90
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_local_neginira",
+      "nutrition": null,
+      "source_ids": [
+        "local_sauce"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "志方のネギニラ・ショウガ等を使う地元調味料を参考",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_durum_bottom",
+      "name_ja": "加古川デュラム小麦バンズ（下）",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 22,
+      "portion_mass_g": 25,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        25,
+        5,
+        8
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_local_durum_bottom",
+      "nutrition": null,
+      "source_ids": [
+        "pasta"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "地元小麦を使う創作パン。実在特産品の主張ではない",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_durum_top",
+      "name_ja": "加古川デュラム小麦バンズ（上）",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 30,
+      "portion_mass_g": 35,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        25,
+        5,
+        8
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_local_durum_top",
+      "nutrition": null,
+      "source_ids": [
+        "pasta"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "同上",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "shikata_rice_bottom",
+      "name_ja": "志方米ライスバンズ（下）",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 32,
+      "portion_mass_g": 60,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_shikata_rice_bottom",
+      "nutrition": null,
+      "source_ids": [
+        "rice"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "志方健やか米を参考にした創作ライスバンズ",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "shikata_rice_top",
+      "name_ja": "志方米ライスバンズ（上）",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 32,
+      "portion_mass_g": 60,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_shikata_rice_top",
+      "nutrition": null,
+      "source_ids": [
+        "rice"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "同上",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_blackrice_bottom",
+      "name_ja": "紫黒米ライスバンズ（下）",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 38,
+      "portion_mass_g": 60,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "purple",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_local_blackrice_bottom",
+      "nutrition": null,
+      "source_ids": [
+        "rice"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "加古川産紫黒米を使う想定の創作バンズ",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_blackrice_top",
+      "name_ja": "紫黒米ライスバンズ（上）",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 38,
+      "portion_mass_g": 60,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "purple",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_local_blackrice_top",
+      "nutrition": null,
+      "source_ids": [
+        "rice"
+      ],
+      "origin_type": "fictional_derivative",
+      "origin_note": "同上",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_pasta",
+      "name_ja": "加古川デュラム小麦パスタ",
+      "category": "side_base",
+      "unit": "g",
+      "portion_quantity": 100,
+      "portion_cost_yen": 55,
+      "portion_mass_g": 100,
+      "unlock_id": "R1",
+      "flavor": [
+        22,
+        10,
+        3,
+        25,
+        0,
+        0,
+        5,
+        35
+      ],
+      "texture": [
+        70,
+        0,
+        25,
+        35
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle",
+        "mix",
+        "ready"
+      ],
+      "color_tag": "yellow",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_pasta",
+      "nutrition": null,
+      "source_ids": [
+        "pasta",
+        "rice"
+      ],
+      "origin_type": "city_processing",
+      "origin_note": "加古川パスタを参考にしたゲーム内の調理済み麺",
+      "supplier_id": "local_grain",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_katsumeshi_demi",
+      "name_ja": "かつめし風デミソース",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 20,
+      "portion_mass_g": 20,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        30,
+        8,
+        80,
+        5,
+        0,
+        30,
+        60
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_local_katsumeshi_demi",
+      "nutrition": null,
+      "source_ids": [
+        "katsu"
+      ],
+      "origin_type": "food_culture",
+      "origin_note": "加古川のかつめしを参考にした架空配合",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_chestnut",
+      "name_ja": "加古川の栗",
+      "category": "sweet",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 40,
+      "portion_mass_g": 30,
+      "unlock_id": "R2",
+      "flavor": [
+        72,
+        2,
+        3,
+        15,
+        4,
+        0,
+        8,
+        55
+      ],
+      "texture": [
+        70,
+        5,
+        5,
+        20
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_local_chestnut",
+      "nutrition": null,
+      "source_ids": [
+        "orchard"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "北部果樹園を参考にした加熱済み栗",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "local_katsu_burger_v1",
+      "recipe_id": "local_katsu_burger",
+      "version": 1,
+      "name_ja": "加古川かつめしバーガー・特製",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 720,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 183,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_wagyu_burger_v1",
+      "recipe_id": "local_wagyu_burger",
+      "version": 1,
+      "name_ja": "加古川和牛プレミアム",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 1280,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "local_durum_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "local_wagyu_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_oval_tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "local_leaf_arugula",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "local_durum_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 319,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_shikata_katsu_v1",
+      "recipe_id": "local_shikata_katsu",
+      "version": 1,
+      "name_ja": "志方牛ライスかつバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 1080,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "shikata_rice_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "shikata_beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "shikata_rice_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 272,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_hormone_burger_v1",
+      "recipe_id": "local_hormone_burger",
+      "version": 1,
+      "name_ja": "ホルモン味噌バーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 690,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "local_beef_hormone",
+          "quantity": 50,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_miso",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_neginira",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 151,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_gyu_burger_v1",
+      "recipe_id": "local_gyu_burger",
+      "version": 1,
+      "name_ja": "味噌漬け牛肉ライスバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 850,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "shikata_rice_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "local_miso_beef",
+          "quantity": 60,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_leaf_mizuna",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "local_miso",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "shikata_rice_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 205,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_egg_burger_v1",
+      "recipe_id": "local_egg_burger",
+      "version": 1,
+      "name_ja": "加古川たまごバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 550,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_egg",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_oval_tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 167,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_fig_beef_v1",
+      "recipe_id": "local_fig_beef",
+      "version": 1,
+      "name_ja": "志方いちじくと和牛バーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 1380,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "local_durum_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "local_wagyu_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "shikata_fig",
+          "quantity": 30,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "shikata_fig_jam",
+          "quantity": 15,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_durum_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 351,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_fig_sweet_v1",
+      "recipe_id": "local_fig_sweet",
+      "version": 1,
+      "name_ja": "志方いちじくクリームバーガー",
+      "category": "burger",
+      "style": "sweet_burger",
+      "price_yen": 580,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_brioche_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "shikata_fig",
+          "quantity": 30,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "whipped_cream",
+          "quantity": 30,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "shikata_fig_jam",
+          "quantity": 15,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_brioche_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 149,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_blackrice_nori_v1",
+      "recipe_id": "local_blackrice_nori",
+      "version": 1,
+      "name_ja": "紫黒米の海苔バーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 650,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "local_blackrice_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "chicken_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_nori",
+          "quantity": 2,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_miso",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_blackrice_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 161,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_pasta_burger_v1",
+      "recipe_id": "local_pasta_burger",
+      "version": 1,
+      "name_ja": "加古川パスタバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 580,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "local_durum_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "local_pasta",
+          "quantity": 100,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_durum_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 137,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_nori_fries_v1",
+      "recipe_id": "local_nori_fries",
+      "version": 1,
+      "name_ja": "加古川海苔ポテト",
+      "category": "side",
+      "style": "fried_side",
+      "price_yen": 330,
+      "template_id": "side_fries",
+      "parts": [
+        {
+          "ingredient_id": "potato",
+          "quantity": 100,
+          "method_id": "fry",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "local_nori_powder",
+          "quantity": 2,
+          "method_id": "ready",
+          "slot_id": "seasoning"
+        }
+      ],
+      "packaging_cost_yen": 8,
+      "expected_cost_yen": 52,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_katsu_fries_v1",
+      "recipe_id": "local_katsu_fries",
+      "version": 1,
+      "name_ja": "かつめし風ポテト",
+      "category": "side",
+      "style": "fried_side",
+      "price_yen": 540,
+      "template_id": "side_fries",
+      "parts": [
+        {
+          "ingredient_id": "potato",
+          "quantity": 100,
+          "method_id": "fry",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry",
+          "slot_id": "topping"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "packaging_cost_yen": 8,
+      "expected_cost_yen": 178,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_fig_salad_v1",
+      "recipe_id": "local_fig_salad",
+      "version": 1,
+      "name_ja": "志方いちじくサラダ",
+      "category": "side",
+      "style": "salad",
+      "price_yen": 420,
+      "template_id": "side_salad",
+      "parts": [
+        {
+          "ingredient_id": "local_leaf_arugula",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "shikata_fig",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "fruit"
+        },
+        {
+          "ingredient_id": "local_oval_tomato",
+          "quantity": 25,
+          "method_id": "raw",
+          "slot_id": "vegetable"
+        }
+      ],
+      "packaging_cost_yen": 8,
+      "expected_cost_yen": 105,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_pasta_side_v1",
+      "recipe_id": "local_pasta_side",
+      "version": 1,
+      "name_ja": "加古川パスタ・デミ仕立て",
+      "category": "side",
+      "style": "savory_burger",
+      "price_yen": 480,
+      "template_id": "side_local_pasta",
+      "parts": [
+        {
+          "ingredient_id": "local_pasta",
+          "quantity": 100,
+          "method_id": "griddle",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "packaging_cost_yen": 8,
+      "expected_cost_yen": 83,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_fig_shake_v1",
+      "recipe_id": "local_fig_shake",
+      "version": 1,
+      "name_ja": "志方いちじくシェイク",
+      "category": "drink",
+      "style": "drink",
+      "price_yen": 480,
+      "template_id": "drink_shake",
+      "parts": [
+        {
+          "ingredient_id": "milk",
+          "quantity": 200,
+          "method_id": "blend",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "vanilla_ice",
+          "quantity": 80,
+          "method_id": "ready",
+          "slot_id": "ice"
+        },
+        {
+          "ingredient_id": "shikata_fig",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "fruit"
+        },
+        {
+          "ingredient_id": "shikata_fig_jam",
+          "quantity": 15,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 157,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_strawberry_shake_v1",
+      "recipe_id": "local_strawberry_shake",
+      "version": 1,
+      "name_ja": "加古川イチゴシェイク",
+      "category": "drink",
+      "style": "drink",
+      "price_yen": 480,
+      "template_id": "drink_shake",
+      "parts": [
+        {
+          "ingredient_id": "milk",
+          "quantity": 200,
+          "method_id": "blend",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "vanilla_ice",
+          "quantity": 80,
+          "method_id": "ready",
+          "slot_id": "ice"
+        },
+        {
+          "ingredient_id": "local_strawberry",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "fruit"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 136,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_fig_sundae_v1",
+      "recipe_id": "local_fig_sundae",
+      "version": 1,
+      "name_ja": "志方いちじくサンデー",
+      "category": "dessert",
+      "style": "dessert",
+      "price_yen": 450,
+      "template_id": "dessert_sundae",
+      "parts": [
+        {
+          "ingredient_id": "vanilla_ice",
+          "quantity": 80,
+          "method_id": "ready",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "shikata_fig",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "fruit"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 95,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_chestnut_donut_v1",
+      "recipe_id": "local_chestnut_donut",
+      "version": 1,
+      "name_ja": "加古川栗クリームドーナツ",
+      "category": "dessert",
+      "style": "dessert",
+      "price_yen": 380,
+      "template_id": "dessert_donut",
+      "parts": [
+        {
+          "ingredient_id": "donut",
+          "quantity": 1,
+          "method_id": "ready",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "local_chestnut",
+          "quantity": 30,
+          "method_id": "ready",
+          "slot_id": "chestnut"
+        },
+        {
+          "ingredient_id": "whipped_cream",
+          "quantity": 30,
+          "method_id": "ready",
+          "slot_id": "whipped_cream"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 110,
+      "availability": "all_required_ingredients_unlocked"
+    }
+  ],
+  "template_extensions": [
+    {
+      "template_id": "side_fries",
+      "allow_add": {
+        "seasoning": [
+          "local_nori_powder"
+        ],
+        "sauce": [
+          "local_katsumeshi_demi",
+          "local_miso",
+          "local_neginira"
+        ],
+        "topping": [
+          "shikata_beef_cutlet"
+        ]
+      }
+    },
+    {
+      "template_id": "side_salad",
+      "allow_add": {
+        "main": [
+          "local_leaf_arugula",
+          "local_leaf_mizuna"
+        ],
+        "vegetable": [
+          "local_oval_tomato",
+          "local_leaf_arugula",
+          "local_leaf_mizuna"
+        ],
+        "sauce": [
+          "local_neginira"
+        ]
+      },
+      "add_slots": [
+        {
+          "id": "fruit",
+          "min_count": 0,
+          "max_count": 2,
+          "allowed_ingredient_ids": [
+            "shikata_fig",
+            "local_strawberry"
+          ],
+          "portion_multiplier_min": 0.5,
+          "portion_multiplier_max": 2
+        }
+      ]
+    },
+    {
+      "template_id": "drink_shake",
+      "allow_add": {
+        "fruit": [
+          "shikata_fig",
+          "local_strawberry"
+        ]
+      },
+      "add_slots": [
+        {
+          "id": "sauce",
+          "min_count": 0,
+          "max_count": 1,
+          "allowed_ingredient_ids": [
+            "shikata_fig_jam",
+            "local_strawberry_jam"
+          ],
+          "portion_multiplier_min": 0.5,
+          "portion_multiplier_max": 2
+        }
+      ]
+    },
+    {
+      "template_id": "dessert_sundae",
+      "allow_add": {
+        "fruit": [
+          "shikata_fig",
+          "local_strawberry"
+        ]
+      }
+    },
+    {
+      "template_id": "dessert_donut",
+      "add_slots": [
+        {
+          "id": "chestnut",
+          "min_count": 0,
+          "max_count": 1,
+          "allowed_ingredient_ids": [
+            "local_chestnut"
+          ],
+          "portion_multiplier_min": 0.5,
+          "portion_multiplier_max": 2
+        }
+      ]
+    }
+  ],
+  "new_templates": [
+    {
+      "id": "side_local_pasta",
+      "category": "side",
+      "style": "savory_burger",
+      "container_id": "pasta_tray",
+      "required_equipment": [
+        "grill",
+        "worktop",
+        "packaging"
+      ],
+      "slots": [
+        {
+          "id": "main",
+          "min_count": 1,
+          "max_count": 1,
+          "allowed_ingredient_ids": [
+            "local_pasta"
+          ],
+          "quantity_min": 50,
+          "quantity_max": 400,
+          "default_quantity": 100,
+          "method": "griddle"
+        },
+        {
+          "id": "sauce",
+          "min_count": 0,
+          "max_count": 2,
+          "allowed_ingredient_ids": [
+            "local_katsumeshi_demi",
+            "local_miso",
+            "local_neginira"
+          ],
+          "portion_multiplier_min": 0.5,
+          "portion_multiplier_max": 2
+        }
+      ]
+    }
+  ],
+  "seasonal_rules": [
+    {
+      "ingredient_ids": [
+        "shikata_fig"
+      ],
+      "game_seasons": [
+        "summer",
+        "autumn"
+      ],
+      "offseason_purchase": false
+    },
+    {
+      "ingredient_ids": [
+        "local_strawberry"
+      ],
+      "game_seasons": [
+        "winter",
+        "spring"
+      ],
+      "offseason_purchase": false
+    },
+    {
+      "ingredient_ids": [
+        "local_chestnut"
+      ],
+      "game_seasons": [
+        "autumn"
+      ],
+      "offseason_purchase": false
+    }
+  ],
+  "initial_menu_add": [],
+  "notes": "Game seasons, prices, taste and procurement values fictional. Seasonal restrictions enabled at M4 only. Core 58 records and 24 fixtures unchanged."
+}
