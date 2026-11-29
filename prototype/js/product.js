@@ -41,13 +41,22 @@
   }
   function current() {
     var tpl = TEMPLATES.side[P.tpl];
-    if (P.tpl === 0) { var a = eng.evaluate(friesRecipe()), b = eng.evaluate(shakeRecipe()); return { name: "ストロベリーシェイク＆\nスパイシーウェッジポテト", items: [a, b], cost: a.cost_yen + b.cost_yen, score: (a.score + b.score) / 2, combo: true }; }
+    if (P.tpl === 0) {
+      var a = eng.evaluate(friesRecipe()), b = eng.evaluate(shakeRecipe());
+      var defaultCombo = P.fr.cut === 0 && P.fr.season === 0 && P.fr.sauce === 0 && P.sh.fruit === 0 && P.sh.cream === 0 && P.sh.ice === 0 && P.sh.sweet === 0 && P.sh.size === 0 && P.sh.cup === 0;
+      var shakeLabel = ["いちご", "パイン", "プレーン"][P.sh.fruit] + "シェイク" + (P.sh.cream === 0 ? "・ホイップ" : "");
+      var fryLabel = ["スパイシー", "しお", "のり塩", "シュガー"][P.fr.season] + (P.fr.cut === 0 ? "ウェッジ" : "細切り");
+      if (P.fr.sauce !== 4) fryLabel += "・" + FRIES.sauce[P.fr.sauce][0];
+      return { name: defaultCombo ? "ストロベリーシェイク＆\nスパイシーウェッジポテト" : shakeLabel + "＆\n" + fryLabel + "ポテト", items: [a, b], cost: a.cost_yen + b.cost_yen, score: (a.score + b.score) / 2, combo: true };
+    }
     var r = eng.evaluate(RECIPES[tpl[1]]);
     return { name: RECIPES[tpl[1]].name_ja, items: [r], cost: r.cost_yen, score: r.score, combo: false, price: RECIPES[tpl[1]].price_yen };
   }
 
   function build() {
     var h = plate("product", 0);
+    // Replace the baked-in combo photo with recipe-state-matched transparent product art.
+    h += '<div id="pd-hero" style="position:absolute;left:374px;top:207px;width:414px;height:437px;overflow:hidden;border:2px solid #e3bd70;border-radius:12px;background:linear-gradient(145deg,#fff9e9,#f5e5c3);box-shadow:inset 0 1px 5px rgba(119,69,18,.12)"><div id="pd-hero-art" style="position:absolute;left:6px;right:6px;top:112px;bottom:50px;display:flex;align-items:stretch;justify-content:center;gap:4px"></div></div>';
     h += '<img class="abs" ' + box(40, 12, 306, 114) + ' src="placeholder/cut_logo_corner.png" alt="Burger Shop Sim">';
     h += tx(464, 34, 176, 50, "商品開発", "", "font-size:42px;font-weight:900;color:#fff4dc;text-shadow:0 3px 0 #6a0d08");
     h += tx(690, 34, 248, 54, "サイド・ドリンク・デザートの<br>新メニューを開発しよう！", "col c", "font-size:19px;line-height:1.35;font-weight:900;color:#fff4dc;align-items:center;text-shadow:0 2px 0 #6a0d08");
@@ -58,9 +67,9 @@
     h += tx(206, 140, 140, 88, "サイド・ドリンク・<br>デザートの<br>メニューを<br>開発しよう！★", "col c", "font-size:14px;line-height:1.3;font-weight:900;align-items:center");
     h += tx(246, 278, 112, 46, 'テンプレート<small style="font-size:11.5px">(ベースメニュー)</small>', "col c w", "font-size:17px;font-weight:900;align-items:center;line-height:1.2");
     h += '<div id="pd-tpl"></div>';
-    h += tx(436, 199, 168, 28, "開発中のメニュー", "w", "font-size:19px;font-weight:900");
-    h += tx(384, 222, 322, 82, '<span id="pd-title"></span>', "col", "font-size:31px;font-weight:900;color:#a8231a;line-height:1.08;white-space:pre;transform:rotate(-6deg);transform-origin:0 50%;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #fff");
-    h += tx(510, 596, 162, 26, '<span id="pd-badge">サイド＋ドリンク</span>', "c w", "font-size:17px;font-weight:900");
+    h += tx(436, 199, 168, 28, "開発中のメニュー", "w", "font-size:18px;font-weight:900;justify-content:center;align-items:center;background:linear-gradient(180deg,#df4a2e,#a8231a);border-radius:0 16px 16px 0;box-shadow:0 2px 0 #791b14;text-shadow:0 1px 1px #64170f");
+    h += tx(384, 246, 322, 82, '<span id="pd-title"></span>', "col", "font-size:31px;font-weight:900;color:#a8231a;line-height:1.08;white-space:pre;transform:rotate(-6deg);transform-origin:0 50%;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #fff");
+    h += tx(510, 596, 162, 26, '<span id="pd-badge">サイド＋ドリンク</span>', "c w", "font-size:15px;font-weight:900;background:linear-gradient(180deg,#df4a2e,#a8231a);border-radius:15px;justify-content:center;align-items:center;box-shadow:0 2px 0 #791b14;text-shadow:0 1px 1px #64170f");
     h += tx(954, 198, 200, 34, "レシピカスタマイズ", "w", "font-size:22px;font-weight:900");
     h += '<button class="tx abs col c" ' + bx(874, 248, 130, 46, "align-items:center;font-size:19px;font-weight:900;color:#fff4dc;line-height:1.1") + ' data-psub="0">フライドポテト<small style="font-size:13px">(サイド)</small></button>';
     h += '<button class="tx abs col c" ' + bx(1144, 248, 76, 46, "align-items:center;font-size:19px;font-weight:900;color:#a8231a;line-height:1.1") + ' data-psub="1">シェイク<small style="font-size:13px">(ドリンク)</small></button>';
@@ -128,6 +137,46 @@
     else if (k === "menu") App.settings();
   }
   function stars(v) { var n = Math.round(v / 20 * 2) / 2; return "★★★★★".slice(0, Math.floor(n)) + (n % 1 ? "★" : "") + "☆☆☆☆☆".slice(0, 5 - Math.ceil(n)); }
+  function renderHero() {
+    var host = App.$("#pd-hero-art");
+    if (!host) return;
+    var items = [];
+    if (P.tpl === 0) {
+      var friesReady = P.fr.season === 0 && P.fr.sauce === 0;
+      var friesClassic = P.fr.season === 1 && P.fr.sauce === 4 && P.fr.cut === 1;
+      var friesSrc = friesReady ? (P.fr.cut === 0 ? "assets/products/fries_wedges.png" : "assets/products/fries_thin.png") : friesClassic ? "assets/products/fries_classic.png" : null;
+      var friesAlt = friesClassic ? "塩のみの細切りフライドポテト" : P.fr.cut === 0 ? "スパイシーウェッジポテト チーズソース" : "スパイシー細切りポテト チーズソース";
+      items.push({ src: friesSrc, alt: friesAlt, icon: "🍟", label: "ポテト" });
+      var shakeReady = P.sh.fruit === 0 && P.sh.cream === 0 && P.sh.cup === 0 && P.sh.size === 0;
+      items.push({ src: shakeReady ? "assets/products/shake_strawberry.png" : null, alt: "ホイップクリーム入りストロベリーシェイク", icon: "🥤", label: "シェイク" });
+    } else if (P.tpl === 6) {
+      // The base shake_v1 recipe has strawberry and vanilla ice, but no whipped cream.
+      items.push({ src: "assets/products/shake_strawberry_plain.png", alt: "ホイップクリームなしのストロベリーシェイク", icon: "🥤", label: "シェイク" });
+    } else if (P.tpl === 1) {
+      items.push({ src: "assets/products/nuggets_bbq.png", alt: "BBQディップ付きチキンナゲット5個", icon: "🍗", label: "ナゲット" });
+    } else if (P.tpl === 2) {
+      items.push({ src: "assets/products/salad_mayo.png", alt: "レタス、キャベツ、トマト、マヨネーズのサラダ", icon: "🥗", label: "サラダ" });
+    } else if (P.tpl === 3) {
+      items.push({ src: "assets/products/corn_soup.png", alt: "赤いマグに入った150mlコーンスープ", icon: "🥣", label: "コーンスープ" });
+    } else if (P.tpl === 4) {
+      items.push({ src: "assets/products/cola.png", alt: "氷入りコーラ250ml", icon: "🥤", label: "コーラ" });
+    } else if (P.tpl === 5) {
+      items.push({ src: "assets/products/coffee.png", alt: "ブラックコーヒー200ml", icon: "☕", label: "コーヒー" });
+    } else if (P.tpl === 7) {
+      items.push({ src: "assets/products/sundae.png", alt: "チョコソースのバニラサンデー", icon: "🍨", label: "サンデー" });
+    } else if (P.tpl === 8) {
+      items.push({ src: "assets/products/donut_chocolate.png", alt: "チョコグレーズのドーナツ1個", icon: "🍩", label: "ドーナツ" });
+    } else if (P.tpl === 9) {
+      items.push({ src: "assets/products/strawberry_pie.png", alt: "いちご入りハンドパイ1個", icon: "🥧", label: "イチゴパイ" });
+    } else {
+      var rec = RECIPES[TEMPLATES.side[P.tpl][1]], cat = rec && rec.category;
+      items.push({ src: null, alt: "", icon: ({ side: "🍗", drink: "🥤", dessert: "🍨" }[cat] || "🍽️"), label: "商品画像準備中" });
+    }
+    host.innerHTML = items.map(function (it) {
+      if (it.src) return '<div style="flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center"><img src="' + it.src + '" alt="' + esc(it.alt) + '" style="display:block;width:100%;height:100%;object-fit:contain;padding:2px"></div>';
+      return '<div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:10px;background:rgba(255,255,255,.44);color:#78532b"><span aria-hidden="true" style="font-size:58px;line-height:1">' + it.icon + '</span><small style="font-size:14px;font-weight:800;text-align:center">' + it.label + '</small></div>';
+    }).join("");
+  }
   function render() {
     var h = "", rows = [357, 409, 457, 505, 553, 601, 649, 697, 745, 791];
     TEMPLATES.side.forEach(function (t, i) {
@@ -137,6 +186,7 @@
     App.$("#pd-tpl").innerHTML = h;
     var cur = current();
     App.$("#pd-title").textContent = cur.name;
+    renderHero();
     App.$("#pd-badge").textContent = cur.combo ? "サイド＋ドリンク" : ({ side: "サイド", drink: "ドリンク", dessert: "デザート" }[RECIPES[TEMPLATES.side[P.tpl][1]].category]);
     App.$all("[data-pcat]").forEach(function (b, i) { b.style.color = i === 0 ? "#fff4dc" : "#5a1f0e"; });
     // options

@@ -19,7 +19,7 @@
   var JA_EQ = { register: "レジ", grill: "グリル", fryer: "フライヤー", toaster: "トースター", worktop: "作業台", fridge: "冷蔵庫", freezer: "冷凍庫", drink_machine: "ドリンク機", blender: "ブレンダー", soup_warmer: "スープ保温器", oven: "オーブン", packaging: "包装台", seats: "席セット(4席)" };
   App.JA_EQ = JA_EQ;
 
-  function menuName(sim, id) { var r = sim.getRecipe(id); if (r) return r.name_ja; var s = window.BURGER_MASTER.recipes.sets.filter(function (x) { return x.id === id; })[0]; return s ? s.name_ja : id; }
+  function menuName(sim, id) { var r = sim.getRecipe(id) || sim.getSet(id); return r ? r.name_ja : id; }
   App.menuName = function (id) { return menuName(App.game.sim, id); };
   function thumb(sim, id) {
     var cat = sim.itemCategory(id);
@@ -59,7 +59,7 @@
     h += tx(68, 160, 160, 36, "販売メニュー", "hd", "font-size:26px");
     h += '<button class="pill-btn abs" ' + box(242, 162, 78, 32) + ' data-go="recipe">✎ 編集</button>';
     h += '<div id="db-menu"></div>';
-    h += '<button class="btn-cream abs" ' + box(40, 762, 258, 44).replace('"', '"font-size:22px;border-radius:22px;box-shadow:0 0 0 2px #c9a46b,0 2px 3px rgba(0,0,0,.3);') + ' data-go="recipe">＋ メニューを追加</button>';
+    h += '<button class="btn-cream abs" ' + box(40, 762, 258, 44).replace('"', '"font-size:22px;border-radius:22px;box-shadow:0 0 0 2px #c9a46b,0 2px 3px rgba(0,0,0,.3);') + ' data-go="products">＋ メニューを追加</button>';
     h += tx(414, 616, 150, 34, '在庫 <small>(主要食材)</small>', "hd", "font-size:21px");
     h += '<button class="pill-btn abs" ' + box(628, 618, 106, 30).replace('"', '"font-size:15px;') + ' data-go="inventory">🚚 仕入れへ</button>';
     h += '<div id="db-stock"></div>';
@@ -79,7 +79,7 @@
     h += tx(1414, 690, 200, 40, "営業利益", "", "font-size:25px;font-weight:900;color:#2e5a14");
     h += tx(1372, 730, 280, 64, '<span id="db-profit"></span>', "c", "font-size:48px;font-weight:900");
     h += '<button class="btn-cream btn-bottom abs" ' + box(24, 852, 232, 68) + ' data-go="operation">' + SVG.cal + "営業詳細</button>";
-    h += '<button class="btn-cream btn-bottom abs" ' + box(278, 852, 230, 68) + ' data-go="report">' + SVG.chart + "売上分析</button>";
+    h += '<button class="btn-cream btn-bottom abs" ' + box(278, 852, 230, 68) + ' data-go="analysis">' + SVG.chart + "売上分析</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(530, 852, 218, 68) + ' data-go="events">' + SVG.mega + "広告・宣伝</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(770, 852, 228, 68) + ' data-go="staff">' + SVG.people + "スタッフ管理</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(1020, 852, 230, 68) + ' data-db="equipment">' + SVG.tools + "設備・拡張</button>";

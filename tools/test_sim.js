@@ -146,6 +146,26 @@ const restock = (s) => {
   void marche;
 }
 
+// menu / price / retire / player sets (ui_and_screen_flow UI03/06/14, product_development.md §8)
+{
+  const M2 = Sim.createSim(master, { seed: 9 });
+  check("price change rounds to ¥10 and applies to new orders", M2.setPrice("classic_v1", 384) && M2.state.menu.find((m) => m.id === "classic_v1").price === 380);
+  M2.setActive("cola_v1", false); M2.runDay();
+  check("stopped item is not sold", !M2.state.reports[0].products.cola_v1);
+  const set = { id: "pset_1_v1", recipe_id: "pset_1", version: 1, name_ja: "テストセット", category: "set", price_yen: 950, packaging_cost_delta_yen: 0, components: [{ recipe_version_id: "double_cheese_v1", count: 1 }, { recipe_version_id: "fries_v1", count: 1 }] };
+  const saved0 = JSON.stringify(M2.save()), pa = M2.previewSetAppeal({ ...set, id: "__preview" });
+  check("set preview appeal leaves state unchanged", pa > 0 && JSON.stringify(M2.save()) === saved0 && !M2.getSet("__preview"));
+  check("set needs a main burger", !M2.registerSet({ ...set, id: "x", components: [{ recipe_version_id: "fries_v1", count: 1 }, { recipe_version_id: "cola_v1", count: 1 }] }).ok);
+  check("player set registers", M2.registerSet(set).ok && Math.round(M2.itemCost("pset_1_v1")) === Math.round(M2.itemCost("double_cheese_v1") + M2.itemCost("fries_v1")));
+  const L2 = Sim.createSim(master, { seed: 1 }); L2.load(M2.save());
+  check("player set survives save/load", !!L2.getSet("pset_1_v1") && L2.state.menu.some((m) => m.id === "pset_1_v1") && Math.round(L2.itemCost("pset_1_v1")) === Math.round(M2.itemCost("pset_1_v1")));
+  const r = M2.retireItem("fries_v1");
+  check("retiring a component stops its sets", r.stoppedSets.includes("pset_1_v1") && r.stoppedSets.includes("classic_set_v1") && !M2.state.menu.find((m) => m.id === "pset_1_v1").active && !!M2.state.retired.fries_v1);
+  const rev = { ...M2.getRecipe("classic_v1"), id: "classic_v2", version: 2, price_yen: 360 };
+  const before = M2.state.reports.length;
+  check("revision replaces the old version, history kept", M2.registerRecipe(rev, "classic_v1").ok && !M2.state.menu.some((m) => m.id === "classic_v1") && M2.state.menu.some((m) => m.id === "classic_v2") && M2.state.reports.length === before && M2.state.reports[0].products.classic_v1 > 0);
+}
+
 strategy("A 定番単品・スタッフ2人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
 strategy("A' 定番単品・スタッフ1人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.setStaffCount(1); }, restock);
 strategy("B 定番セット中心（初期メニュー）", () => {}, restock);

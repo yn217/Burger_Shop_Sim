@@ -17,6 +17,11 @@
   // card → master ingredient (全粒粉バンズ is not in the master yet)
   var CARD_ID = ["bun_plain_top", "bun_sesame_top", "bun_brioche_top", null, "beef_patty", "chicken_patty", "pork_patty", "white_fish", "cheddar", "mozzarella", "lettuce", "tomato"];
   function unitJa(ing) { return { piece: "個", g: "g", ml: "ml" }[ing.unit] || ""; }
+  var ROW_FALLBACK = { bun_top: "🍞", bun_bottom: "🍞", protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", special: "⭐", sauce: "🥫", seasoning: "🧂", side_base: "🍟", soup_base: "🥣", sweet: "🍰", dessert_base: "🍨", drink_base: "🥤" };
+  function rowThumb(ing) {
+    var src = M.art && M.art[ing.id];
+    return src ? '<img class="inv-row-art" src="' + esc(src) + '" alt="">' : '<span class="inv-row-art inv-row-fallback" aria-hidden="true">' + (ROW_FALLBACK[ing.category] || "🍽") + "</span>";
+  }
   function liveCards() {
     var sim = App.game && App.game.sim; if (!sim) return;
     CARD_ID.forEach(function (id, i) {
@@ -87,7 +92,7 @@
     view.addEventListener("click", function (e) {
       var t = e.target.closest("[data-invcat],[data-invtab],[data-supplier],[data-inv],[data-step],[data-del],[data-add]"); if (!t) return;
       var d = t.dataset;
-      if (d.invcat) { INV.cat = Number(d.invcat); renderCats(); renderCards(); }
+      if (d.invcat) { INV.cat = Number(d.invcat); renderCats(); renderCards(); App.$("#inv-list").scrollTop = 0; }
       else if (d.invtab) { var k = Number(d.invtab); if (k) App.modal(["", "仕入れ発注", "仕入れ履歴", "価格動向"][k], ["", "発注リストを編集して「この内容で発注する」で確定します。", "直近の発注：4/11 ¥48,200 ／ 4/10 ¥51,900 ／ 4/9 ¥39,600", "レタス +8%（天候）、ビーフパティ ±0%、チーズ −3%"][k]); }
       else if (d.supplier) { INV.supplier = Number(d.supplier); renderSuppliers(); }
       else if (d.step) { var o = INV.order[Number(d.i)]; o[1] = Math.max(0, o[1] + Number(d.step) * 5); renderOrder(); }
@@ -137,7 +142,8 @@
       list.classList.remove("hidden");
       list.innerHTML = items.map(function (ing) {
         var locked = !!ing.unlock_id;
-        return '<button class="inv-row' + (locked ? " locked" : "") + '" data-add="' + esc(ing.name_ja) + '"><b>' + esc(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + ({ ambient: "常温", chilled: "冷蔵", frozen: "冷凍" }[ing.storage] || ing.storage) + "・期限" + ing.expiry_days + "日</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : "＋ 発注") + "</em></button>";
+        var prep = ing.category === "side_base" && (ing.allowed_methods || []).indexOf("fry") >= 0 ? "未調理・冷凍" : (({ ambient: "常温", chilled: "冷蔵", frozen: "冷凍" }[ing.storage] || ing.storage) + "・期限" + ing.expiry_days + "日");
+        return '<button class="inv-row' + (locked ? " locked" : "") + '" data-add="' + esc(ing.name_ja) + '">' + rowThumb(ing) + '<b>' + esc(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : "＋ 発注") + "</em></button>";
       }).join("") || '<p class="inv-empty">このカテゴリの食材はありません</p>';
       App.$("#inv-count").textContent = "全58種類中 " + items.length + "種類を表示";
     }

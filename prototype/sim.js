@@ -102,7 +102,7 @@
     var S = {
       seed: seed, day: 1, sec: store0.open_sec - 3600, tick: 0, phase: "PLANNING",
       cash: store0.cash_yen, debt: 0, reputation: C.economy.initial_reputation, cleanliness: 100,
-      staff: [], equipment: {}, extraRecipes: {}, menu: [], lots: [], purchases: [], emergencyToday: 0,
+      staff: [], equipment: {}, extraRecipes: {}, extraSets: {}, retired: {}, menu: [], lots: [], purchases: [], emergencyToday: 0,
       customers: [], orders: [], jobs: [], ledger: [], reports: [], usage: [], schedule: [], dayStats: null,
       next: { customer: 1, order: 1, job: 1, event: 1, lot: 1 },
       rng: { demand: rngSave(pcgNew(seed, 1)), choice: rngSave(pcgNew(seed, 2)), customer: rngSave(pcgNew(seed, 3)), weather: rngSave(pcgNew(seed, 4)) },
@@ -143,7 +143,36 @@
       S.menu.push({ id: id, price: price || r.price_yen, active: true, sold: 0 });
       return { ok: true };
     }
-    function registerRecipe(recipe) { S.extraRecipes[recipe.id] = recipe; delete evalCache[recipe.id]; return addToMenu(recipe.id, recipe.price_yen); }
+    function registerRecipe(recipe, replaces) {
+      S.extraRecipes[recipe.id] = recipe; delete evalCache[recipe.id];
+      var r = addToMenu(recipe.id, recipe.price_yen);
+      if (r.ok && replaces && replaces !== recipe.id) r.stoppedSets = retireItem(replaces, recipe.id).stoppedSets; // 改版: old version leaves the menu, history stays; sets keep their component version and stop
+      return r;
+    }
+    /* UI14 / UI03 / UI06: price, publish/stop, retire, player sets (product_development.md §8) */
+    function getSet(id) { return sets[id] || null; }
+    function setPrice(id, price) { var m = S.menu.filter(function (x) { return x.id === id; })[0]; if (!m) return false; m.price = Math.max(10, Math.min(99990, Math.round(price / 10) * 10)); return true; }
+    function setActive(id, on) { var m = S.menu.filter(function (x) { return x.id === id; })[0]; if (!m) return false; m.active = !!on; return true; }
+    function setsUsing(id) { return Object.keys(sets).filter(function (k) { return sets[k].components.some(function (c) { return c.recipe_version_id === id; }); }); }
+    function retireItem(id, by) {
+      S.menu = S.menu.filter(function (x) { return x.id !== id; });
+      S.retired[id] = { day: S.day, by: by || null };
+      // sets built on the retired item stop selling (they keep their history); the caller reports them
+      var hit = setsUsing(id).filter(function (k) { return S.menu.some(function (x) { return x.id === k && x.active; }); });
+      hit.forEach(function (k) { setActive(k, false); });
+      return { ok: true, stoppedSets: hit };
+    }
+    function registerSet(set) {
+      if (!set.components.some(function (c) { var r = getRecipe(c.recipe_version_id); return r && r.category === "burger"; })) return { ok: false, reason: "main" };
+      if (set.components.length < 2) return { ok: false, reason: "extra" };
+      S.extraSets[set.id] = set; sets[set.id] = set;
+      return addToMenu(set.id, set.price_yen);
+    }
+    // appeal of an unregistered set (set builder preview); does not change state
+    function previewSetAppeal(set, seg) {
+      var had = sets[set.id]; sets[set.id] = set;
+      try { return appealOf({ id: set.id, price: set.price_yen }, seg || "general"); } finally { if (had) sets[set.id] = had; else delete sets[set.id]; }
+    }
     master.recipes.initial_menu.forEach(function (id) { addToMenu(id); });
 
     /* appeal of a menu item for a segment (sets: scoring contract §5 / side_menu_templates §3) */
@@ -653,6 +682,9 @@
       Object.keys(S).forEach(function (k) { delete S[k]; });
       Object.keys(p).forEach(function (k) { S[k] = p[k]; });
       if (!S.events) S.events = newEventsState();
+      if (!S.extraSets) S.extraSets = {}; if (!S.retired) S.retired = {};
+      Object.keys(sets).forEach(function (k) { if (!master.recipes.sets.some(function (x) { return x.id === k; })) delete sets[k]; });
+      Object.keys(S.extraSets).forEach(function (k) { sets[k] = S.extraSets[k]; });
       evalCache = {}; syncRngIn();
       return true;
     }
@@ -662,6 +694,7 @@
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
       setStaffCount: setStaffCount, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };
   }

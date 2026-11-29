@@ -19,15 +19,55 @@
     festival: { cell: "linear-gradient(180deg,#fff0e2,#fbd9bd)", ink: "#8f2a12", band: "#f6cfb0" },
     berry: { cell: "linear-gradient(180deg,#fff0f2,#fdd6dd)", ink: "#b0203d", band: "#f8c6cf" }
   };
+  /* Theme backgrounds are composed behind this template's HTML title, products and panels. */
+  var SCENE = {
+    spring_new_life: "kakogawa_spring_riverside_fair_bg.png",
+    river_marche: "kakogawa_riverside_fair_bg.png",
+    summer_burger_fair: "kakogawa_summer_riverside_fair_bg.png",
+    river_festival: "kakogawa_meat_offal_festival_bg.png",
+    fig_fair: "kakogawa_shikata_fig_harvest_bg.png",
+    autumn_fair: "kakogawa_shikata_rice_fair_bg.png",
+    katsumeshi_fes: "kakogawa_meat_offal_festival_bg.png",
+    strawberry_fair: "kakogawa_strawberry_fig_sweets_bg.png",
+    spring_gourmet: "kakogawa_spring_riverside_fair_bg.png"
+  };
+  var MOCKUP_SCREEN = {
+    summer_burger_fair: { file: "summer_burger_fair_screen.png", layout: "mockup-summer" },
+    spring_new_life: { file: "spring_new_life_screen.png", layout: "mockup-spring" },
+    river_marche: { file: "river_marche_screen.png", layout: "mockup-standard" },
+    river_festival: { file: "river_festival_screen.png", layout: "mockup-standard" },
+    katsumeshi_fes: { file: "katsumeshi_festival_screen.png", layout: "mockup-standard" }
+  };
   var ICON = { sakura: "🌸", leaf: "🍃", sun: "☀️", fireworks: "🎆", rice: "🌾", katsu: "🍽️", strawberry: "🍓",
     fig: '<svg viewBox="0 0 40 40" width="1em" height="1em" style="vertical-align:-.12em"><path d="M20 6c2 0 3 1 3 3 7 3 11 10 11 17a14 14 0 0 1-28 0c0-7 4-14 11-17 0-2 1-3 3-3z" fill="#7a2a55"/><path d="M20 15c5 0 9 5 9 11a9 9 0 0 1-18 0c0-6 4-11 9-11z" fill="#e8708f"/><path d="M20 4c3-3 7-2 9 0-3 2-6 2-9 0z" fill="#5c8a2a"/></svg>' };
   function theme(def) { return THEME[def.theme] || THEME.sakura; }
   function icon(def) { return ICON[def.icon] || "🎉"; }
 
+  /* Exact recipe IDs only: a tempting but wrong variant must never masquerade as the recipe. */
+  var PRODUCT_ART = {
+    classic_v1: "assets/products/burger_classic.png",
+    double_cheese_v1: "assets/products/burger_double_cheese.png",
+    tower10_v1: "assets/products/burger_tower10.png",
+    nuggets_v1: "assets/products/nuggets_bbq.png",
+    salad_v1: "assets/products/salad_mayo.png",
+    corn_soup_v1: "assets/products/corn_soup.png",
+    cola_v1: "assets/products/cola.png",
+    coffee_v1: "assets/products/coffee.png",
+    shake_v1: "assets/products/shake_strawberry_plain.png",
+    sundae_v1: "assets/products/sundae.png",
+    donut_sweet_v1: "assets/products/donut_chocolate.png",
+    strawberry_pie_v1: "assets/products/strawberry_pie.png",
+    fries_v1: "assets/products/fries_classic.png",
+    onion_rings_v1: "assets/products/onion_rings.png",
+    bucket_fries_v1: "assets/products/fries_bucket.png",
+    choco_fries_v1: "assets/products/fries_chocolate.png",
+    orange_v1: "assets/products/orange_juice.png",
+    melon_v1: "assets/products/melon_soda.png"
+  };
   /* item art: recipe-id driven (no fixed burger art in event screens, event_mockup_baseline §3) */
   function itemArt(it) {
     if (!it.known) return '<div class="ev-art pending"><span>?</span></div>';
-    var src = it.id.indexOf("katsumeshi") >= 0 ? "placeholder/stage_katsumeshi.png" : it.category === "burger" ? "assets/signature_burger.png" : it.category === "set" ? "placeholder/db_set.png" : /fries/.test(it.id) ? "placeholder/db_fries.png" : null;
+    var src = PRODUCT_ART[it.id] || (it.id.indexOf("katsumeshi") >= 0 ? "placeholder/stage_katsumeshi.png" : it.category === "burger" ? "assets/signature_burger.png" : it.category === "set" ? "placeholder/db_set.png" : null);
     if (src) return '<div class="ev-art"><img src="' + src + '" alt=""></div>';
     return '<div class="ev-art emoji">' + ({ drink: "🥤", dessert: "🍨", side: "🍗" }[it.category] || "🍔") + "</div>";
   }
@@ -58,6 +98,32 @@
   function monthSales(offset) {
     var c = G.cal(), lo = sim().dayOf(c.year, c.month, 1) - offset * 10, hi = lo + 9;
     return sim().state.reports.reduce(function (s, r) { return r.day >= lo && r.day <= hi ? s + r.revenue : s; }, 0);
+  }
+
+  function mockupDetail(id, def, s, items) {
+    var screen = MOCKUP_SCREEN[id];
+    var S = sim(), a = s.live || s.result, c = G.cal(), left = s.status === "active" ? s.end - S.state.day + 1 : s.start - S.state.day;
+    var sellMission = def.missions.filter(function (m) { return m.type === "sell"; })[0], sold = a ? a.sold : 0, goal = sellMission ? sellMission.count : 0;
+    var h = '<div class="evd-back" data-evd="close"></div><div class="evd evd-mockup ' + screen.layout + '" style="--mockup-image:url(../assets/events/' + screen.file + ')"><div class="mock-live">';
+    h += '<span class="ml top-date">' + c.year + "年目 " + c.month + "月" + c.dom + "日(" + c.weekdayJa + ")</span>";
+    h += '<span class="ml top-cash">' + fmtYen(S.state.cash) + "</span><span class=\"ml top-pop\">" + yen(S.state.reputation) + "</span><span class=\"ml top-rank\">" + storeRank(S.state.reputation) + "</span>";
+    h += '<span class="ml event-range">' + G.cal(s.start).year + "年目<br>" + range(s) + "</span><span class=\"ml event-state\">" + (s.status === "active" ? "残り " : "開始まで ") + left + "日</span>";
+    var rev = a ? a.revenue : 0, visitors = a ? a.visitors : 0, p0 = sellMission && a ? S.missionProgress(a, sellMission, !!s.result) : null;
+    h += '<section class="ml-progress"><b>対象商品販売数 <strong>' + sold + (goal ? " / " + goal : "") + '食</strong></b><i class="mock-bar"><i style="width:' + (goal ? Math.min(100, sold / goal * 100) : 0) + '%"></i></i>';
+    h += '<span>期間売上 ' + fmtYen(rev) + '　来客 ' + visitors + '人</span><small>' + (goal ? "次の報酬まで " + Math.max(0, goal - sold) + "食" : (s.status === "upcoming" ? "開催前です。告知とメニューを準備しましょう。" : STATUS_JA[s.status])) + '</small></section>';
+    items.slice(0, 3).forEach(function (it, i) { h += '<span class="ml menu-price p' + i + '">' + (it.known ? yen(it.price) + "円" : "未統合") + "</span>"; });
+    def.missions.slice(0, 3).forEach(function (m, i) {
+      var p = a ? S.missionProgress(a, m, !!s.result) : null, done = a && a.missions[m.id];
+      var val = !p ? "" : m.type === "revenue_ratio" ? (p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）") : "（" + Math.min(p.value, p.goal) + " / " + p.goal + "）";
+      h += '<span class="ml mission-check m' + i + '">' + (done ? "✔" : "") + '</span><span class="ml mission-copy m' + i + '">' + esc(missionText(m) + " " + val) + '</span><span class="ml mission-reward m' + i + '">' + esc(rewardText(m.reward)) + '</span>';
+    });
+    var ef = def.effect;
+    var effectValue = screen.layout === "mockup-spring" ? function (x) { return (x >= 0 ? "+" : "") + Math.round(x * 100); } : pct;
+    h += '<span class="ml effect-value e1">' + effectValue(ef.item_bonus) + '</span><span class="ml effect-value e2">' + effectValue(ef.visitors + (s.announced ? S.EVENTS.announce.visitors : 0)) + '</span><span class="ml effect-value e3">+' + (ef.hype || 0) + '</span>';
+    h += '<button class="mock-hit mock-back" data-evd="close" aria-label="戻る"></button><button class="mock-hit mock-edit" data-evd="edit" aria-label="イベントメニュー"></button><button class="mock-hit mock-cal" data-evd="cal" aria-label="カレンダー"></button>';
+    h += '</div></div>';
+    var d = $("#ev-detail"); d.innerHTML = h; d.classList.remove("hidden"); d.dataset.id = id;
+    G.pause && G.pause(true);
   }
 
   /* ---------- EVT01 ---------- */
@@ -191,9 +257,13 @@
     var S = sim(), def = S.eventDef(id); if (!def) return;
     var s = schedule().filter(function (x) { return x.def.id === id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === id; })[0];
     var t = theme(def), items = S.fairItems(def), live = s.live, res = s.result;
+    if (MOCKUP_SCREEN[id]) { mockupDetail(id, def, s, items); return; }
     var left = s.status === "active" ? s.end - S.state.day + 1 : s.start - S.state.day;
-    var h = '<div class="evd-back" data-evd="close"></div><div class="evd" style="--band:' + t.band + ";--ink:" + t.ink + '">';
-    h += '<div class="kv"><div class="tag">期間限定イベント</div><h2>' + icon(def) + " " + esc(def.name_ja) + "</h2>" + (def.sub_ja ? "<h3>" + esc(def.sub_ja) + "</h3>" : "") + "<p>" + esc(def.lead_ja) + "</p>" +
+    var scene = SCENE[def.id] || "kakogawa_riverside_fair_bg.png";
+    var titleArt = def.id === "summer_burger_fair";
+    var title = titleArt ? '<img src="assets/events/title_summer_burger_fair.svg" alt="' + esc(def.name_ja) + '">' : icon(def) + " " + esc(def.name_ja);
+    var h = '<div class="evd-back" data-evd="close"></div><div class="evd" style="--band:' + t.band + ";--ink:" + t.ink + ";--scene-image:url(../assets/events/" + scene + ')">';
+    h += '<div class="kv"><div class="tag">期間限定イベント</div><h2' + (titleArt ? ' class="title-art"' : '') + '>' + title + "</h2>" + (def.sub_ja ? "<h3>" + esc(def.sub_ja) + "</h3>" : "") + "<p>" + esc(def.lead_ja) + "</p>" +
       '<div class="period"><b>🕘 開催期間</b><span>' + G.cal(s.start).year + "年目 " + range(s) + "</span><em>" + (s.status === "active" ? "残り " + left + "日" : s.status === "upcoming" ? "開始まで " + left + "日" : STATUS_JA[s.status]) + "</em></div>" +
       '<div class="hero">' + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>" +
       '<div class="board"><b>加古川の<br>おいしい食材</b><ul>' + def.ingredients_ja.map(function (x) { return "<li>✓ " + esc(x) + "</li>"; }).join("") + "</ul></div></div>";
@@ -312,6 +382,7 @@
     return true;
   }
   App.eventNotices = showNotices;
+  App.itemArt = itemArt;
 
   App.init.push(function () {
     var stage = document.getElementById("stage") || document.body;

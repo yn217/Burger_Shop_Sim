@@ -29,6 +29,12 @@
     staff: { logo: "logo_dashboard", items: [["店舗", "home", 268, 118], ["商品開発", "burger", 394, 150], ["スタッフ", "people", 550, 158, 1], ["仕入れ", "basket", 718, 124], ["経営", "trend", 850, 110], ["マップ", "pin", 968, 116], ["システム", "gear", 1092, 144]], date: [1248, 248, "1年目 4月12日（金）"], money: [1504, 160] },
     research: { logo: "logo_dashboard", items: [["店舗", "home", 256, 116], ["商品開発", "burger", 380, 152], ["仕入れ", "basket", 540, 124], ["研究", "flask", 674, 140, 1], ["イベント", "calendar", 822, 130], ["マップ", "pin", 960, 110], ["経営", "chart", 1078, 106], ["システム", "gear", 1192, 130]], date: [1326, 190, "1年目 4月12日（金）"], money: [1520, 146] }
   };
+  (function () {
+    var it = function (sel) { return [["店舗", "home", 298, 140], ["商品開発", "burger", 450, 164, sel === 1], ["仕入れ", "basket", 624, 146], ["経営", "chart", 782, 170, sel === 2], ["マップ", "pin", 960, 138], ["システム", "gear", 1108, 160]]; };
+    NAV.products = { logo: "logo_dashboard", items: it(1), date: [1280, 214, ""], money: [1504, 160] };
+    NAV.menu = NAV.products; NAV.set = NAV.products;
+    NAV.analysis = { logo: "logo_dashboard", items: it(2), date: [1280, 214, ""], money: [1504, 160] };
+  })();
   var NAV_TARGET = { "店舗": "dashboard", "商品開発": "recipe", "仕入れ": "inventory", "経営": "report", "マップ": "map", "マップ・出店": "map", "研究": "research", "研究開発": "research", "イベント": "events", "スタッフ": "staff", "システム": "@settings" };
 
   var state = { view: "title", cash: 2480000, prevView: null };
@@ -53,7 +59,7 @@
     if (cfg.logo) h = h.replace("placeholder/logo_small.png", "placeholder/" + cfg.logo + ".png");
     if (cfg.date2) h += '<div class="status-pill date2" style="left:' + cfg.date2[0] + "px;width:" + cfg.date2[1] + 'px;top:4px;height:52px;border-radius:12px"><span>📅 ' + esc(liveSeason(cfg.date2[2])) + "</span><span>" + esc(liveShort(cfg.date2[3])) + "</span></div>";
     if (cfg.date) h += '<div class="status-pill" style="left:' + cfg.date[0] + "px;width:" + cfg.date[1] + "px" + (cfg.date[1] < 200 ? ";font-size:17px;gap:4px" : "") + '"><span class="sun">☀</span>' + esc(liveDate(cfg.date[2])) + "</div>";
-    if (cfg.money) h += '<div class="status-pill" style="left:' + cfg.money[0] + "px;width:" + cfg.money[1] + "px" + (cfg.money[1] < 150 ? ";font-size:16px;gap:4px" : "") + '"><span class="coin">$</span><span data-bind="cash">' + fmtYen(state.cash) + "</span></div>";
+    if (cfg.money) h += '<div class="status-pill" style="left:' + cfg.money[0] + "px;width:" + cfg.money[1] + "px" + (cfg.money[1] < 150 ? ";font-size:16px;gap:4px" : "") + '"><span class="coin">$</span><span data-bind="cash">' + fmtYen(App.game && App.game.sim ? App.game.sim.state.cash : state.cash) + "</span></div>";
     if (cfg.speed) h += '<div class="status-pill speed-pill" style="left:' + cfg.speed[0] + "px;width:" + cfg.speed[1] + 'px"><button data-action="speed-pause" aria-label="一時停止">❚❚</button><button class="play" data-action="speed-play" aria-label="再生">▶</button><b id="speed-label">×1</b></div>';
     bar.innerHTML = h;
     bar.style.height = (cfg.barH || 54) + "px";

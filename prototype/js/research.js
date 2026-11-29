@@ -62,7 +62,7 @@
       var d = t.dataset;
       if (d.rnode) { RS.focus = Number(d.rnode); renderDetail(); renderNodes(); }
       else if (d.rfilter) { RS.filter = Number(d.rfilter); renderNodes(); }
-      else if (d.rside) { var k = Number(d.rside); if (k === 1) App.modal("イベント", "年間カレンダー・告知・結果レポート（assets/mockups/events/）は次の段階で実装します。"); else if (k === 2) App.modal("目標・実績", "メイン目標：加古川駅前店の月間売上 800万円\n実績：初回黒字 ✓ ／ 1日100食 ✓ ／ 2店舗目 —"); }
+      else if (d.rside) { var k = Number(d.rside); if (k === 1) App.show("events"); else if (k === 2) App.modal("目標・実績", "メイン目標：加古川駅前店の月間売上 800万円\n実績：初回黒字 ✓ ／ 1日100食 ✓ ／ 2店舗目 —"); }
       else if (d.revent) App.modal(["加古川さくらフェア", "デカ盛りチャレンジ"][d.revent], ["期間中は来店数+20%。限定食材「さくらソース」を使った春の限定バーガーを販売しましょう。", "高さ150mm以上または重量400g以上のバーガーを販売すると話題性が上がります（タグ：デカ盛り）。"][d.revent]);
       else if (d.rnotice) App.modal(["テレビ取材", "研究の進捗", "仕入れ提案"][d.rnotice], ["地元番組から取材の依頼。看板商品の試食評価がA以上だと効果が大きくなります。", "「新鮮野菜の調達」は残り12日です。", "播磨和牛（和牛パティ）は研究R3「播磨野牛の仕入れ」完了後に契約できます。"][d.rnotice]);
       else if (d.ract) {

@@ -93,10 +93,65 @@
 #ev-detail.hidden, #ev-announce.hidden { display: none; }
 .evd-back { position: absolute; inset: 0; background: rgba(30, 18, 10, .62); }
 .evd { position: absolute; left: 50%; top: 50%; width: 1199px; height: 1312px; transform: translate(-50%, -50%) scale(.7); border-radius: 26px; overflow: hidden; color: #3b2414;
-  background: linear-gradient(180deg, rgba(255, 250, 240, 0) 0, rgba(255, 246, 232, .0) 640px, #fdf3e3 700px), url("../assets/events/kakogawa_riverside_fair_bg.png") center top / 1199px auto no-repeat, #fdf3e3; box-shadow: 0 0 0 6px #8c3b17, 0 20px 40px rgba(0, 0, 0, .5); }
+  background-color: #fdf3e3;
+  background-image: linear-gradient(180deg, rgba(255, 250, 240, 0) 0, rgba(255, 246, 232, .0) 640px, #fdf3e3 700px), var(--scene-image, url("../assets/events/kakogawa_riverside_fair_bg.png"));
+  background-position: left top, center top; background-size: 1199px 1312px, 1199px auto; background-repeat: no-repeat, no-repeat;
+  box-shadow: 0 0 0 6px #8c3b17, 0 20px 40px rgba(0, 0, 0, .5); }
 .evd .kv { position: absolute; left: 0; top: 0; width: 1199px; height: 690px; }
 .evd .kv .tag { position: absolute; left: 260px; top: 60px; background: linear-gradient(180deg, #e24a3a, #b02a1e); color: #fff; font-size: 30px; font-weight: 900; padding: 6px 34px; border-radius: 8px; transform: rotate(-3deg); }
 .evd .kv h2 { position: absolute; left: 150px; top: 110px; width: 620px; margin: 0; font-size: 84px; line-height: 1.05; font-weight: 900; color: var(--ink); text-shadow: 0 4px 0 #fff, 0 0 10px #fff, 0 0 18px #fff; text-align: center; }
+.evd .kv h2.title-art { top: 96px; height: 180px; text-shadow: none; }
+.evd .kv h2.title-art img { width: 100%; height: 100%; object-fit: contain; }
+.evd.evd-mockup { border-radius: 0; background-color: transparent; background-image: var(--mockup-image); background-position: left top; background-size: 1199px 1312px; box-shadow: none; }
+.evd.evd-mockup > :not(.mock-live) { display: none; }
+.mock-live { position: absolute; inset: 0; width: 1199px; height: 1312px; pointer-events: none; font-family: var(--font); color: #4a2e18; font-weight: 900; }
+.mock-live .ml { position: absolute; display: block; }
+.mock-live .top-date, .mock-live .top-cash, .mock-live .top-pop, .mock-live .top-rank { top: 10px; color: #fff2dc; font-size: 19px; text-shadow: 0 2px 2px #39200f; white-space: nowrap; }
+.mock-live .top-date { left: 165px; width: 245px; top: 14px; text-align: center; }
+.mock-live .top-cash { left: 630px; width: 160px; top: 13px; text-align: right; }
+.mock-live .top-pop { left: 850px; width: 150px; top: 13px; text-align: right; }
+.mock-live .top-rank { left: 1150px; width: 40px; top: 13px; }
+.mock-live .event-range { left: 934px; top: 105px; width: 240px; height: 44px; text-align: center; font-size: 17px; line-height: 1.15; }
+.mock-live .event-state { left: 932px; top: 151px; width: 238px; height: 34px; padding: 5px 8px; border-radius: 16px; background: linear-gradient(#d94239,#b62a24); color: #fff; text-align: center; font-size: 19px; }
+.mock-live .ml-progress { position: absolute; left: 775px; top: 400px; width: 405px; height: 258px; padding: 15px 18px; border-radius: 16px; background: linear-gradient(#fffaf2,#fff5e7); box-shadow: inset 0 0 0 2px #ead7bd; font-size: 17px; }
+.mock-live .ml-progress b { display: flex; justify-content: space-between; font-size: 19px; }
+.mock-live .ml-progress strong { color: #8b3a15; }
+.mock-live .mock-bar { display: block; height: 22px; margin: 14px 0 11px; border-radius: 13px; overflow: hidden; background: #e8ddcd; box-shadow: inset 0 1px 3px #987; }
+.mock-live .mock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(#ffd450,#eea600); }
+.mock-live .ml-progress span, .mock-live .ml-progress small { display: block; font-size: 16px; margin-top: 8px; }
+.mock-live .menu-price { top: 988px; width: 180px; color: #a8241b; font-size: 22px; text-align: center; text-shadow: 0 1px #fff; }
+.mock-live .menu-price.p0 { left: 153px; } .mock-live .menu-price.p1 { left: 359px; } .mock-live .menu-price.p2 { left: 563px; }
+.mock-live .mission-check { left: 794px; width: 24px; height: 26px; color: #2d9837; font-size: 25px; text-align: center; }
+.mock-live .mission-copy { left: 829px; width: 275px; height: 44px; font-size: 15px; line-height: 1.2; }
+.mock-live .mission-reward { left: 1105px; width: 82px; height: 42px; color: #773b16; font-size: 15px; text-align: right; line-height: 1.2; }
+.mock-live .mission-check.m0, .mock-live .mission-copy.m0, .mock-live .mission-reward.m0 { top: 738px; }
+.mock-live .mission-check.m1, .mock-live .mission-copy.m1, .mock-live .mission-reward.m1 { top: 802px; }
+.mock-live .mission-check.m2, .mock-live .mission-copy.m2, .mock-live .mission-reward.m2 { top: 866px; }
+.mock-live .effect-value { top: 1105px; width: 150px; color: #ad2921; text-align: center; font-size: 22px; text-shadow: 0 1px #fff; }
+.mock-live .effect-value.e1 { left: 131px; } .mock-live .effect-value.e2 { left: 354px; } .mock-live .effect-value.e3 { left: 574px; }
+.mock-live .mock-hit { position: absolute; height: 76px; top: 1212px; border: 0; background: transparent; pointer-events: auto; }
+.mock-live .mock-back { left: 16px; width: 172px; } .mock-live .mock-edit { left: 429px; width: 181px; } .mock-live .mock-cal { right: 8px; width: 195px; }
+.evd.evd-mockup.mockup-spring { width: 1108px; height: 1420px; transform: translate(-50%, -50%) scale(.65); background-size: 1108px 1420px; }
+.mockup-spring .mock-live { width: 1108px; height: 1420px; }
+.mockup-spring .mock-live .top-date { left: 104px; top: 3px; width: 198px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 11px; background: linear-gradient(#573b29,#322014); font-size: 17px; }
+.mockup-spring .mock-live .top-cash { left: 566px; top: 8px; width: 150px; }
+.mockup-spring .mock-live .top-pop { left: 789px; top: 8px; width: 105px; }
+.mockup-spring .mock-live .top-rank { left: 1036px; top: 8px; width: 44px; }
+.mockup-spring .mock-live .event-range { left: 846px; top: 98px; width: 244px; font-size: 16px; }
+.mockup-spring .mock-live .event-state { left: 850px; top: 144px; width: 234px; }
+.mockup-spring .mock-live .ml-progress { left: 681px; top: 432px; width: 427px; height: 268px; }
+.mockup-spring .mock-live .menu-price { top: 1030px; width: 130px; font-size: 20px; }
+.mockup-spring .mock-live .menu-price.p0 { left: 164px; } .mockup-spring .mock-live .menu-price.p1 { left: 333px; } .mockup-spring .mock-live .menu-price.p2 { left: 526px; }
+.mockup-spring .mock-live .mission-check { left: 704px; width: 26px; height: 27px; border: 2px solid #8a7458; border-radius: 4px; background: #fffaf2; }
+.mockup-spring .mock-live .mission-copy { left: 747px; width: 282px; font-size: 14px; }
+.mockup-spring .mock-live .mission-reward { left: 1025px; width: 70px; text-align: center; font-size: 13px; }
+.mockup-spring .mock-live .mission-check.m0, .mockup-spring .mock-live .mission-copy.m0, .mockup-spring .mock-live .mission-reward.m0 { top: 778px; }
+.mockup-spring .mock-live .mission-check.m1, .mockup-spring .mock-live .mission-copy.m1, .mockup-spring .mock-live .mission-reward.m1 { top: 846px; }
+.mockup-spring .mock-live .mission-check.m2, .mockup-spring .mock-live .mission-copy.m2, .mockup-spring .mock-live .mission-reward.m2 { top: 912px; }
+.mockup-spring .mock-live .effect-value { top: 1208px; width: 100px; font-size: 17px; text-shadow: none; }
+.mockup-spring .mock-live .effect-value.e1 { left: 101px; } .mockup-spring .mock-live .effect-value.e2 { left: 328px; } .mockup-spring .mock-live .effect-value.e3 { left: 529px; }
+.mockup-spring .mock-live .mock-hit { top: 1295px; height: 110px; }
+.mockup-spring .mock-live .mock-back { left: 10px; width: 174px; } .mockup-spring .mock-live .mock-edit { left: 398px; width: 170px; } .mockup-spring .mock-live .mock-cal { right: 8px; width: 198px; }
 .evd .kv h3 { position: absolute; left: 150px; top: 290px; width: 620px; margin: 0; text-align: center; font-size: 30px; color: var(--ink); text-shadow: 0 0 6px #fff; }
 .evd .kv p { position: absolute; left: 230px; top: 330px; width: 460px; margin: 0; font-size: 24px; font-weight: 900; text-align: center; background: rgba(255, 255, 255, .85); border-radius: 20px; padding: 8px 14px; }
 .evd .period { position: absolute; right: 26px; top: 64px; width: 258px; background: rgba(255, 250, 240, .96); border-radius: 16px; box-shadow: 0 0 0 3px #8c3b17; padding: 12px 14px; font-weight: 900; text-align: center; }

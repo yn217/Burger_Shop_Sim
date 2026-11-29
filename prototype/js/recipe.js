@@ -9,8 +9,21 @@
   /* UI labels/art. Labels follow the mockup where it names the item; otherwise the master name. */
   var LABEL = { bun_plain_top: "バンズ(上)", bun_plain_bottom: "バンズ(下)", bun_sesame_top: "ごまバンズ(上)", bun_sesame_bottom: "ごまバンズ(下)", bun_brioche_top: "ブリオッシュ(上)", bun_brioche_bottom: "ブリオッシュ(下)", bun_donut_top: "ドーナツ(上)", bun_donut_bottom: "ドーナツ(下)", bun_rice_top: "ライス(上)", bun_rice_bottom: "ライス(下)", onion: "赤たまねぎ", demi: "かつめし\nソース", cheddar: "チェダー\nチーズ", beef_patty: "ビーフパティ" };
   var LIST_NAME = { beef_patty: "ビーフパティ", chicken_patty: "チキンパティ", pork_patty: "ポークパティ", wagyu: "和牛パティ", cheddar: "チェダーチーズ", mozzarella: "モッツァレラ", blue_cheese: "ブルーチーズ", onion: "赤たまねぎ", demi: "デミグラスソース", teriyaki: "照り焼きソース", mayo: "マヨネーズ", egg: "目玉焼き", whipped_cream: "ホイップクリーム", chocolate: "チョコソース" };
-  /* Temporary art: crops from the approved mockup (prototype/placeholder). Replaced when Codex assets arrive. */
+  /* Temporary ingredient-list/strip art from the mockup; the center stack uses LAYER_ART side sprites below. */
   var ART = { bun_plain_top: "layer_bun_top", bun_plain_bottom: "layer_bun_bottom", bun_sesame_top: "layer_bun_top", bun_sesame_bottom: "layer_bun_bottom", lettuce: "layer_lettuce", cabbage: "layer_lettuce", tomato: "layer_tomato", onion: "layer_onion", demi: "layer_sauce", teriyaki: "layer_sauce", bbq: "layer_sauce", cheddar: "layer_cheddar", beef_patty: "layer_beef_patty", wagyu: "layer_beef_patty", pork_patty: "layer_beef_patty", beef_cutlet: "layer_beef_cutlet", chicken_cutlet: "layer_beef_cutlet", shrimp_cutlet: "layer_beef_cutlet" };
+  /* Side-view stack sprites and contact anchors from assets/asset_manifest.layers.json. */
+  var LAYER_ART = {
+    bun_plain_top: { file: "bun_plain_top_layer.png", h: 166, top: 18, bottom: 148 },
+    bun_plain_bottom: { file: "bun_plain_bottom_layer.png", h: 106, top: 24, bottom: 98 },
+    beef_patty: { file: "beef_patty_layer.png", h: 89, top: 24, bottom: 65 },
+    beef_cutlet: { file: "beef_cutlet_layer.png", h: 96, top: 20, bottom: 76 },
+    cheddar: { file: "cheddar_layer.png", h: 42, top: 17, bottom: 25 },
+    lettuce: { file: "lettuce_layer.png", h: 53, top: 20, bottom: 33 },
+    tomato: { file: "tomato_layer.png", h: 46, top: 16, bottom: 30 },
+    onion: { file: "onion_layer.png", h: 63, top: 25, bottom: 38 },
+    cabbage: { file: "cabbage_layer.png", h: 48, top: 17, bottom: 31 },
+    demi: { file: "demi_layer.png", h: 53, top: 21, bottom: 32, drips: { file: "demi_drips.png", h: 66, top: 8 } }
+  };
   var EMOJI = { protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", sweet: "🍫", special: "⭐", sauce: "🥫", seasoning: "🧂", bun_top: "🍔", bun_bottom: "🍔" };
   var SPECIFIC_EMOJI = { chicken_patty: "🍗", bacon: "🥓", egg: "🍳", white_fish: "🐟", shrimp_cutlet: "🍤", pickle: "🥒", avocado: "🥑", pineapple: "🍍", strawberry: "🍓", anko: "🫘", whipped_cream: "🍦", chocolate: "🍫", natto: "🫘", takoyaki: "🐙", ketchup: "🍅", mayo: "🥚", tartar: "🥚", hot_sauce: "🌶", salt: "🧂", nori_salt: "🧂", mozzarella: "🧀", blue_cheese: "🧀" };
   var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放" };
@@ -127,7 +140,7 @@
   function renderTabs() {
     var box = $("#ing-tabs"); box.innerHTML = "";
     TABS.forEach(function (t) {
-      var b = el("button", "ing-tab" + (t.key === R.tab ? " selected" : ""), '<img src="placeholder/' + t.art + '.png" alt="">' + esc(t.label));
+      var b = el("button", "ing-tab" + (t.key === R.tab ? " selected" : ""), '<img src="assets/ui/' + t.art + '.png" alt="">' + esc(t.label));
       b.addEventListener("click", function () { R.tab = t.key; renderTabs(); renderList(); });
       box.appendChild(b);
     });
@@ -297,22 +310,45 @@
   }
   function renderStage() {
     var same = JSON.stringify(R.layers) === initialSig;
-    $("#stage-photo").classList.toggle("hidden", !same);
-    var stack = $("#stage-stack"); stack.classList.toggle("hidden", same);
-    if (!same) {
+    var allLayered = R.layers.every(function (p) { return !!LAYER_ART[p.ingredient_id]; });
+    $("#stage-photo").classList.toggle("hidden", allLayered || !same);
+    var stack = $("#stage-stack"); stack.classList.toggle("hidden", !allLayered && same);
+    if (allLayered || !same) {
       stack.innerHTML = '<div class="stage-plate"></div>';
-      // Temporary stack drawn from the top-view crops until Codex delivers side-view layer sprites.
-      var total = R.layers.reduce(function (t, p) { return t + Math.max(6, eng.ingredient(p.ingredient_id).thickness_mm * p.quantity / eng.ingredient(p.ingredient_id).portion_quantity); }, 0);
-      var k = Math.min(3.2, 330 / total);
+      var expanded = [];
       R.layers.forEach(function (p) {
-        var ing = eng.ingredient(p.ingredient_id), a = art(p.ingredient_id);
-        var hgt = Math.max(16, Math.max(6, ing.thickness_mm * p.quantity / ing.portion_quantity) * k);
-        var w = ing.category === "bun_top" || ing.category === "bun_bottom" ? 340 : ing.category === "sauce" ? 300 : 360;
-        var node = a ? el("img", "stk") : el("div", "stk", emoji(p.ingredient_id));
-        if (a) { node.src = a; node.style.width = w + "px"; node.style.height = hgt * 1.5 + "px"; node.style.objectFit = "fill"; node.style.marginTop = -hgt * .5 + "px"; }
-        else { node.style.fontSize = Math.max(28, hgt) + "px"; node.style.lineHeight = Math.max(28, hgt) + "px"; node.style.marginTop = -4 + "px"; }
-        stack.appendChild(node);
+        var ing = eng.ingredient(p.ingredient_id), count = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
+        for (var n = 0; n < count; n++) expanded.push({ id: p.ingredient_id, art: LAYER_ART[p.ingredient_id] || null, ing: ing });
       });
+      var rawHeight = expanded.reduce(function (sum, x) { return sum + (x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5)); }, 0);
+      var scale = Math.min(360 / 512, 330 / rawHeight), canvasW = 512 * scale, currentAnchor = 0;
+      expanded.forEach(function (x, i) {
+        x.top = currentAnchor - (x.art ? x.art.top : 0) * scale;
+        currentAnchor += (x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5)) * scale;
+      });
+      var yOffset = 430 - currentAnchor, xOffset = (640 - canvasW) / 2;
+      // Paint from the bottom bun upward so each upper ingredient covers only its contact seam.
+      for (var j = expanded.length - 1; j >= 0; j--) {
+        var layer = expanded[j], node;
+        if (layer.art) {
+          node = el("img", "stk"); node.src = "assets/ingredients/" + layer.art.file; node.alt = eng.ingredient(layer.id).name_ja;
+          node.style.width = canvasW + "px"; node.style.height = layer.art.h * scale + "px";
+          node.style.left = xOffset + "px"; node.style.top = (yOffset + layer.top) + "px"; node.style.position = "absolute"; node.style.objectFit = "contain"; node.style.marginTop = "0px";
+          stack.appendChild(node);
+          if (layer.id === "demi" && layer.art.drips) {
+            var drips = el("img", "stk"); drips.src = "assets/ingredients/" + layer.art.drips.file; drips.alt = "";
+            drips.style.width = canvasW + "px"; drips.style.height = layer.art.drips.h * scale + "px";
+            drips.style.left = xOffset + "px"; drips.style.top = (yOffset + layer.top + (layer.art.top - layer.art.drips.top) * scale) + "px";
+            drips.style.position = "absolute"; drips.style.objectFit = "contain"; drips.style.marginTop = "0px"; drips.style.pointerEvents = "none";
+            stack.appendChild(drips);
+          }
+        } else {
+          node = el("div", "stk", emoji(layer.id)); node.style.position = "absolute"; node.style.left = xOffset + "px";
+          node.style.top = (yOffset + layer.top) + "px"; node.style.width = canvasW + "px"; node.style.height = Math.max(24, layer.ing.thickness_mm * 1.5 * scale) + "px";
+          node.style.display = "grid"; node.style.placeItems = "center"; node.style.fontSize = "30px"; node.style.marginTop = "0px";
+          stack.appendChild(node);
+        }
+      }
     }
   }
   function render() { renderList(); renderStrip(); renderScore(); renderStage(); }
@@ -331,14 +367,19 @@
     var res = R.result; if (!res) return;
     var warn = R.price < res.cost_yen ? "\n⚠ 販売価格が原価（" + fmtYen(res.cost_yen) + "）を下回っています。" : "";
     var sim = App.game.sim, n = Object.keys(sim.state.extraRecipes).length + 1;
-    var rec = { id: "custom_" + n + "_v1", recipe_id: "custom_" + n, version: 1, name_ja: $("#recipe-name").value, category: "burger", style: recipe().style, template_id: null, price_yen: R.price, packaging_cost_yen: 10, parts: recipe().parts };
-    var miss = sim.missingEquipment ? [] : [];
-    App.confirm("販売メニューに登録", "対象店舗：" + App.game.storeName() + "\n販売価格：" + fmtYen(R.price) + "　原価：" + fmtYen(res.cost_yen) + warn, "登録する", function () {
+    while (sim.getRecipe("custom_" + n + "_v1")) n++;
+    var rv = R.revise, ver = rv ? rv.version + 1 : 1, rid = rv ? rv.recipe_id : "custom_" + n;
+    while (rv && sim.getRecipe(rid + "_v" + ver)) ver++;
+    var rec = { id: rid + "_v" + ver, recipe_id: rid, version: ver, name_ja: $("#recipe-name").value, category: "burger", style: recipe().style, template_id: null, price_yen: R.price, packaging_cost_yen: 10, parts: recipe().parts };
+    var hitSets = rv ? sim.setsUsing(rv.id).filter(function (k) { return sim.state.menu.some(function (m) { return m.id === k && m.active; }); }) : [];
+    if (hitSets.length) warn += "\n⚠ 旧版を含むセットは販売停止になります：" + hitSets.map(function (k) { return sim.getSet(k).name_ja; }).join("・") + "（新しい版でセットを作り直してください）";
+    App.confirm(rv ? "改版して販売" : "販売メニューに登録", (rv ? "「" + rv.name + "」（版" + rv.version + "）を版" + ver + "に置き換えます。過去の売上履歴は残ります。\n" : "") + "対象店舗：" + App.game.storeName() + "\n販売価格：" + fmtYen(R.price) + "　原価：" + fmtYen(res.cost_yen) + warn, "登録する", function () {
       saveRecipe(true);
-      var r = sim.registerRecipe(rec);
+      var r = sim.registerRecipe(rec, rv ? rv.id : null);
+      if (r.ok) R.revise = null;
       if (!r.ok) return App.toast(r.reason === "locked" ? "未解放の食材を含むため販売できません" : "必要な設備がありません：" + (r.missing || []).map(function (e) { return App.JA_EQ[e] || e; }).join("、"));
       App.game.notify();
-      App.toast("「" + rec.name_ja + "」を販売メニューに登録しました（明日の営業から反映）");
+      App.toast("「" + rec.name_ja + "」を販売メニューに登録しました（明日の営業から反映）" + (r.stoppedSets && r.stoppedSets.length ? "／セット " + r.stoppedSets.length + "件を停止" : ""));
     });
   }
   function compare() {
@@ -388,5 +429,15 @@
     });
   });
   App.onShow.recipe = function () { renderStrip(); };
-  App.recipe = { state: R, recipe: recipe, engine: eng, render: render, saveRecipe: saveRecipe, register: register };
+  /* UI03 複製・改版: load an existing recipe into the editor (mode "copy" | "revise") */
+  function load(rec, mode) {
+    R.layers = rec.parts.slice().reverse().map(function (p) { return JSON.parse(JSON.stringify(p)); });
+    R.undo = []; R.redo = []; R.selected = -1;
+    R.revise = mode === "revise" ? { id: rec.id, recipe_id: rec.recipe_id || rec.id.replace(/_v\d+$/, ""), version: rec.version || 1, name: rec.name_ja } : null;
+    $("#recipe-name").value = mode === "copy" ? rec.name_ja + "（コピー）" : rec.name_ja; // "draft": reopen a 仮保存 recipe as is
+    R.price = rec.price_yen; $("#recipe-price").value = rec.price_yen;
+    render(); App.show("recipe");
+    App.toast(mode === "revise" ? "「" + rec.name_ja + "」を改版します（販売登録で新しい版に置き換え）" : mode === "draft" ? "仮保存の「" + rec.name_ja + "」を開きました" : "「" + rec.name_ja + "」を複製しました");
+  }
+  App.recipe = { state: R, recipe: recipe, engine: eng, render: render, saveRecipe: saveRecipe, register: register, load: load };
 })();

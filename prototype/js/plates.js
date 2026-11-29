@@ -106,7 +106,7 @@
       var k = b.dataset.rep;
       if (k === "next") { var G = App.game; if (G.sim.state.phase !== "REPORT") return App.toast("営業が終わってから次の日へ進めます"); App.confirm("次の日へ", "翌日の計画フェーズへ進みます。\n通常発注は今のうちに（翌朝入荷）。", "進む", function () { G.nextDay(); App.show("dashboard"); }); }
       else if (k === "advice") App.modal("経営アドバイス", (R.reasons || ["ランチピークの調理担当を増やしましょう。"]).map(function (x, i) { return "①②③"[i] + " " + x; }).join("\n"));
-      else App.modal("月間レポート", "7日・30日の売上と利益の推移（UI16 経営分析）を表示します。\n利益と現金残高は区別して表示します。");
+      else App.show("analysis");
     });
   }
   function hourlySvg() {
