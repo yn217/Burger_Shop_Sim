@@ -82,7 +82,7 @@
     h += '<button class="btn-cream btn-bottom abs" ' + box(278, 852, 230, 68) + ' data-go="analysis">' + SVG.chart + "売上分析</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(530, 852, 218, 68) + ' data-db="ads">' + SVG.mega + "広告・宣伝</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + box(770, 852, 228, 68) + ' data-go="staff">' + SVG.people + "スタッフ管理</button>";
-    h += '<button class="btn-cream btn-bottom abs" ' + box(1020, 852, 230, 68) + ' data-db="equipment">' + SVG.tools + "設備・拡張</button>";
+    h += '<button class="btn-cream btn-bottom abs" ' + box(1020, 852, 230, 68) + ' data-go="equipment">' + SVG.tools + "設備・拡張</button>";
     h += '<button class="btn-red btn-end abs" id="db-main" ' + box(1274, 852, 382, 68) + ' data-db="main"></button>';
     $("#view-dashboard").innerHTML = h;
     $("#view-dashboard").addEventListener("click", function (e) {
@@ -93,7 +93,6 @@
         else if (S.phase === "REPORT") App.show("report");
         else App.confirm("営業終了", "閉店まで営業を進めて、1日の結果へ進みます。", "結果を見る", function () { G.finishDay(); });
       } else if (b.dataset.db === "ads") adsModal();
-      else equipmentModal();
     });
     App.game.on(render); render();
   }
@@ -123,12 +122,6 @@
         return [C.districts.filter(function (x) { return x.id === id; })[0].name_ja, function () { done(sim.contractAd(d.id, id)); }, "btn-red"];
       })));
     }
-  }
-  function equipmentModal() {
-    var G = App.game, sim = G.sim, C = window.BURGER_MASTER.city;
-    var buyable = C.equipment.filter(function (e) { return !sim.state.equipment[e.id]; });
-    App.modal("設備・拡張", "設置済み：" + Object.keys(sim.state.equipment).map(function (k) { return JA_EQ[k] + "×" + sim.state.equipment[k]; }).join("、") + "\n\n未設置（購入するとシェイク・スープ・パイ等を販売できます）：\n" + buyable.map(function (e) { return JA_EQ[e.id] + "　" + fmtYen(e.price_yen); }).join("\n"),
-      buyable.slice(0, 3).map(function (e) { return [JA_EQ[e.id] + "を購入", function () { App.confirm("設備の購入", JA_EQ[e.id] + "　" + fmtYen(e.price_yen) + "\n資金 " + fmtYen(sim.state.cash) + " → " + fmtYen(sim.state.cash - e.price_yen), "購入する", function () { if (sim.buyEquipment(e.id)) { App.toast(JA_EQ[e.id] + "を購入しました"); G.notify(); } else App.toast("資金が足りません"); }); }, "btn-cream"]; }).concat([["閉じる", null, "btn-red"]]));
   }
   function render() {
     if (!$("#db-clock")) return;

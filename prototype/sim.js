@@ -1074,10 +1074,21 @@
       while (S.staff.length < n) S.staff.push(newStaff(S.staff.length));
       S.staff.length = n; return true;
     }
-    function buyEquipment(id) {
+    /* UI11: the fixed layout has 4 expansion slots (map_and_store_layout.md §3); every purchase uses one.
+       Research upgrades (R4) replace units in place and do not use a slot. */
+    var EXPANSION_SLOTS = 4;
+    function equipmentSlotsUsed() { return S.equipAdded || 0; }
+    function canBuyEquipment(id) {
       var e = C.equipment.filter(function (q) { return q.id === id; })[0];
-      if (!e || e.price_yen > S.cash) return false;
-      post("equipment", -e.price_yen, 0, id); S.equipment[id] = (S.equipment[id] || 0) + 1; return true;
+      if (!e) return "設備が見つかりません";
+      if (equipmentSlotsUsed() >= EXPANSION_SLOTS) return "増設枠（" + EXPANSION_SLOTS + "）がいっぱいです。拡張・移転はM4以降";
+      if (e.price_yen > S.cash) return "資金が足りません";
+      return null;
+    }
+    function buyEquipment(id) {
+      if (canBuyEquipment(id)) return false;
+      var e = C.equipment.filter(function (q) { return q.id === id; })[0];
+      post("equipment", -e.price_yen, 0, id); S.equipment[id] = (S.equipment[id] || 0) + 1; S.equipAdded = equipmentSlotsUsed() + 1; return true;
     }
 
     /* ---------- persistence ---------- */
@@ -1114,7 +1125,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };

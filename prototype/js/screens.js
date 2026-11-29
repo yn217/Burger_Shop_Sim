@@ -68,10 +68,30 @@
     });
   }
   var SAY = { SSS: ["これは<br><em>大ヒット</em>の予感!", 44], S: ["これは<br><em>大ヒット</em>の予感!", 44], A: ["なかなかの<br><em>好評価</em>だね!", 44], B: ["もうひと<em>工夫</em><br>ほしいかも", 42], C: ["まだまだ<br><em>改良</em>が必要!", 42], F: ["これは…<br><em>作り直し</em>かな", 42] };
+  /* tasting reveal (progression_and_events.md §5: 3–5 s, skippable, business time stops). Skipping never changes the result. */
+  function tastingIntro(rank) {
+    var ms = { normal: 3000, fast: 1000, off: 0 }[(App.prefs || {}).effect || "normal"];
+    var G = App.game, old = document.getElementById("t-intro");
+    // a second call while one is showing (onShow re-render) must not take the paused state as the one to restore
+    var was = old ? old.dataset.was === "1" : !!G.paused;
+    if (old) old.remove();
+    if (!ms) { G.paused = was; return; }
+    G.paused = true;
+    var d = document.createElement("div"); d.id = "t-intro"; d.className = "abs t-intro"; d.dataset.was = was ? "1" : "0";
+    d.innerHTML = '<div class="t-intro-in"><b>試食中…</b><span>もぐもぐ…</span><small>クリックでスキップ</small></div>';
+    var done = false;
+    function end() { if (done || !d.isConnected) return; done = true; d.classList.add("out"); d.id = ""; setTimeout(function () { d.remove(); }, 250); G.paused = was; }
+    d.addEventListener("click", end);
+    $("#view-tasting").appendChild(d);
+    setTimeout(function () { d.querySelector("span").textContent = "評価は…"; }, ms * .55);
+    setTimeout(end, ms);
+    void rank;
+  }
   App.tasting = function (res, name, from) {
     tastingFrom = from || "recipe"; tastingName = name || "";
     App.show("tasting");
     if (!res) return;
+    tastingIntro(res.rank);
     $("#t-rank").textContent = res.rank;
     $("#t-rank").style.fontSize = res.rank.length === 3 ? "200px" : res.rank.length === 2 ? "200px" : "210px";
     var stars = { SSS: 5, S: 5, A: 4, B: 3, C: 2, F: 1 }[res.rank];

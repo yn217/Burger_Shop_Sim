@@ -344,6 +344,19 @@ const restock = (s) => {
   void r;
 }
 
+// equipment expansion slots (UI11, map_and_store_layout.md: 4 slots in the small store)
+{
+  const Q = Sim.createSim(master, { seed: 3 }); Q.state.cash = 10000000;
+  const g0 = Q.state.equipment.grill || 0;
+  const bought = [0, 1, 2, 3].map(() => Q.buyEquipment("grill"));
+  check("4 equipment purchases fill the 4 slots", bought.every(Boolean) && Q.equipmentSlotsUsed() === 4 && Q.state.equipment.grill === g0 + 4);
+  check("5th purchase is refused with a reason", !Q.buyEquipment("fryer") && /増設枠/.test(Q.canBuyEquipment("fryer")));
+  const L = Sim.createSim(master, { seed: 1 }); L.load(Q.save());
+  check("used slots survive save/load", L.equipmentSlotsUsed() === 4);
+  const P = Sim.createSim(master, { seed: 3 }); P.state.cash = 0;
+  check("equipment needs cash", /資金/.test(P.canBuyEquipment("grill")) && !P.buyEquipment("grill"));
+}
+
 // menu / price / retire / player sets (ui_and_screen_flow UI03/06/14, product_development.md §8)
 {
   const M2 = Sim.createSim(master, { seed: 9 });

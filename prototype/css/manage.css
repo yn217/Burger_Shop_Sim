@@ -123,3 +123,28 @@
 .map-mk { display: inline-flex; align-items: center; height: 28px; padding: 0 7px; border-radius: 14px; font-size: 16px; font-weight: 900; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
 .map-mk.own { background: #fff4dc; color: #2e7a14; border: 2px solid #2e7a14; }
 .map-mk.rv { background: #3b2414; color: #ffd27a; border: 2px solid #ffd27a; }
+/* UI11 設備・改装 */
+.eq-list { position: absolute; inset: 46px 0 0; overflow-y: auto; }
+.eq-row { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-bottom: 1px solid #e2cfa8; font-size: 16px; cursor: pointer; }
+.eq-row.on { background: #fff0c4; box-shadow: inset 4px 0 0 #c4301f; }
+.eq-row.none { color: #8a7a6a; }
+.eq-row.eq-head { height: 36px; font-size: 14px; font-weight: 900; color: #6b4a2a; background: #f3e3c2; cursor: default; position: sticky; top: 0; }
+.eq-row .n { width: 140px; font-weight: 900; }
+.eq-row .u { width: 230px; font-size: 14.5px; }
+.eq-row .c { width: 210px; font-size: 14.5px; }
+.eq-row .z { width: 60px; text-align: center; }
+.eq-row .p { width: 110px; text-align: right; font-weight: 900; }
+.eq-row .k { width: 110px; text-align: right; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.eq-row .k small { font-size: 12px; color: #2e7a14; }
+.eq-row .b { margin-left: auto; }
+.mg-mini:disabled { opacity: .45; cursor: not-allowed; }
+.mg-kv.warn span { color: #c4301f; font-weight: 900; }
+/* UI07 tasting reveal overlay (skippable) */
+.t-intro { inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(40,20,8,.72), rgba(20,8,2,.88)); cursor: pointer; transition: opacity .25s; }
+.t-intro.out { opacity: 0; }
+.t-intro-in { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #fff4dc; text-shadow: 0 3px 0 #4a0d06; }
+.t-intro-in b { font-size: 72px; font-weight: 900; letter-spacing: 4px; }
+.t-intro-in span { font-size: 34px; font-weight: 900; animation: t-bob .6s ease-in-out infinite alternate; }
+.t-intro-in small { font-size: 18px; opacity: .8; }
+@keyframes t-bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.eq-in { padding-top: 6px; } .eq-in .mg-kv b { font-size: 16px; } .eq-in .mg-note { position: static; margin: 8px 18px 0; }

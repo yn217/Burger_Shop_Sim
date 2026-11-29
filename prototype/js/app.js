@@ -99,8 +99,14 @@
   function closeModal() { $("#modal").classList.add("hidden"); }
   function confirm(title, body, okLabel, onOk) { modal(title, body, [["戻る", null, "btn-cream"], [okLabel, onOk, "btn-red"]]); }
 
+  /* viewer preferences (UI17): kept in this browser only; the game works without them */
+  var PREF_KEY = "bss-prefs", prefs = { volume: 0, effect: "normal", display: "fit" };
+  try { var saved = JSON.parse(window.localStorage.getItem(PREF_KEY) || "null"); if (saved) Object.keys(prefs).forEach(function (k) { if (saved[k] != null) prefs[k] = saved[k]; }); } catch (e) { /* storage unavailable */ }
+  function setPref(k, v) { prefs[k] = v; try { window.localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* storage unavailable */ } if (k === "display") fit(); }
   function fit() {
     var s = Math.min(window.innerWidth / 1672, window.innerHeight / 941);
+    if (prefs.display === "native") s = 1; // 等倍: 1672×941 as authored (edges are cut off if the window is smaller)
+    else if (prefs.display === "fit_small") s = Math.min(s, 1); // 縮小のみ: never upscale past 1:1
     stage.style.transform = "translate(-50%, -50%) scale(" + s + ")";
   }
 
@@ -130,6 +136,7 @@
   if (window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
 
   window.App = {
+    prefs: prefs, setPref: setPref,
     state: state, show: show, toast: toast, modal: modal, confirm: confirm, closeModal: closeModal, settings: settings,
     fmtYen: fmtYen, $: $, $all: $all, el: el, esc: esc, ICON: ICON, onShow: {}, init: [],
     start: function () {
