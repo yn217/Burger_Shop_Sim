@@ -1,0 +1,1019 @@
+{
+  "schema_version": 1,
+  "master_version": "0.3.0-draft",
+  "status": "fictional_game_data_not_geographic_survey",
+  "districts": [
+    {
+      "id": "station",
+      "name_ja": "加古川駅前",
+      "center": [
+        460,
+        470
+      ],
+      "site_count": 4,
+      "base_daily_demand": 240,
+      "rent_yen_month": 180000,
+      "opening_cost_yen": 2400000,
+      "segment_weights": {
+        "general": 0.03,
+        "commuter": 0.35,
+        "student": 0.35,
+        "family": 0.03,
+        "senior": 0.03,
+        "factory": 0.03,
+        "driver": 0.03,
+        "health": 0.03,
+        "premium": 0.03,
+        "big_eater": 0.03,
+        "trend": 0.03,
+        "spicy": 0.03
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "east",
+      "name_ja": "東加古川・平岡",
+      "center": [
+        800,
+        490
+      ],
+      "site_count": 4,
+      "base_daily_demand": 220,
+      "rent_yen_month": 150000,
+      "opening_cost_yen": 2000000,
+      "segment_weights": {
+        "general": 0.03333333333333333,
+        "commuter": 0.03333333333333333,
+        "student": 0.2333333333333333,
+        "family": 0.2333333333333333,
+        "senior": 0.03333333333333333,
+        "factory": 0.03333333333333333,
+        "driver": 0.03333333333333333,
+        "health": 0.03333333333333333,
+        "premium": 0.03333333333333333,
+        "big_eater": 0.03333333333333333,
+        "trend": 0.2333333333333333,
+        "spicy": 0.03333333333333333
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "noguchi",
+      "name_ja": "野口",
+      "center": [
+        620,
+        540
+      ],
+      "site_count": 3,
+      "base_daily_demand": 180,
+      "rent_yen_month": 110000,
+      "opening_cost_yen": 1700000,
+      "segment_weights": {
+        "general": 0.35,
+        "commuter": 0.03,
+        "student": 0.03,
+        "family": 0.35,
+        "senior": 0.03,
+        "factory": 0.03,
+        "driver": 0.03,
+        "health": 0.03,
+        "premium": 0.03,
+        "big_eater": 0.03,
+        "trend": 0.03,
+        "spicy": 0.03
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "west",
+      "name_ja": "加古川西・米田方面",
+      "center": [
+        230,
+        510
+      ],
+      "site_count": 3,
+      "base_daily_demand": 140,
+      "rent_yen_month": 80000,
+      "opening_cost_yen": 1400000,
+      "segment_weights": {
+        "general": 0.7,
+        "commuter": 0.02727272727272727,
+        "student": 0.02727272727272727,
+        "family": 0.02727272727272727,
+        "senior": 0.02727272727272727,
+        "factory": 0.02727272727272727,
+        "driver": 0.02727272727272727,
+        "health": 0.02727272727272727,
+        "premium": 0.02727272727272727,
+        "big_eater": 0.02727272727272727,
+        "trend": 0.02727272727272727,
+        "spicy": 0.02727272727272727
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "onoe",
+      "name_ja": "尾上",
+      "center": [
+        470,
+        720
+      ],
+      "site_count": 3,
+      "base_daily_demand": 160,
+      "rent_yen_month": 100000,
+      "opening_cost_yen": 1600000,
+      "segment_weights": {
+        "general": 0.35,
+        "commuter": 0.03,
+        "student": 0.03,
+        "family": 0.03,
+        "senior": 0.03,
+        "factory": 0.03,
+        "driver": 0.35,
+        "health": 0.03,
+        "premium": 0.03,
+        "big_eater": 0.03,
+        "trend": 0.03,
+        "spicy": 0.03
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "befu",
+      "name_ja": "別府",
+      "center": [
+        800,
+        740
+      ],
+      "site_count": 4,
+      "base_daily_demand": 230,
+      "rent_yen_month": 170000,
+      "opening_cost_yen": 2500000,
+      "segment_weights": {
+        "general": 0.35,
+        "commuter": 0.03,
+        "student": 0.03,
+        "family": 0.35,
+        "senior": 0.03,
+        "factory": 0.03,
+        "driver": 0.03,
+        "health": 0.03,
+        "premium": 0.03,
+        "big_eater": 0.03,
+        "trend": 0.03,
+        "spicy": 0.03
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "coast",
+      "name_ja": "臨海工業",
+      "center": [
+        640,
+        880
+      ],
+      "site_count": 2,
+      "base_daily_demand": 190,
+      "rent_yen_month": 95000,
+      "opening_cost_yen": 1500000,
+      "segment_weights": {
+        "general": 0.02727272727272727,
+        "commuter": 0.02727272727272727,
+        "student": 0.02727272727272727,
+        "family": 0.02727272727272727,
+        "senior": 0.02727272727272727,
+        "factory": 0.7,
+        "driver": 0.02727272727272727,
+        "health": 0.02727272727272727,
+        "premium": 0.02727272727272727,
+        "big_eater": 0.02727272727272727,
+        "trend": 0.02727272727272727,
+        "spicy": 0.02727272727272727
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "kanno",
+      "name_ja": "神野・両荘",
+      "center": [
+        580,
+        250
+      ],
+      "site_count": 2,
+      "base_daily_demand": 90,
+      "rent_yen_month": 55000,
+      "opening_cost_yen": 1000000,
+      "segment_weights": {
+        "general": 0.35,
+        "commuter": 0.03,
+        "student": 0.03,
+        "family": 0.03,
+        "senior": 0.35,
+        "factory": 0.03,
+        "driver": 0.03,
+        "health": 0.03,
+        "premium": 0.03,
+        "big_eater": 0.03,
+        "trend": 0.03,
+        "spicy": 0.03
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "shikata",
+      "name_ja": "志方",
+      "center": [
+        230,
+        200
+      ],
+      "site_count": 2,
+      "base_daily_demand": 80,
+      "rent_yen_month": 45000,
+      "opening_cost_yen": 950000,
+      "segment_weights": {
+        "general": 0.35,
+        "commuter": 0.03,
+        "student": 0.03,
+        "family": 0.03,
+        "senior": 0.03,
+        "factory": 0.03,
+        "driver": 0.35,
+        "health": 0.03,
+        "premium": 0.03,
+        "big_eater": 0.03,
+        "trend": 0.03,
+        "spicy": 0.03
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "id": "bypass",
+      "name_ja": "バイパス周辺",
+      "center": [
+        620,
+        410
+      ],
+      "site_count": 3,
+      "base_daily_demand": 200,
+      "rent_yen_month": 140000,
+      "opening_cost_yen": 2300000,
+      "segment_weights": {
+        "general": 0.02727272727272727,
+        "commuter": 0.02727272727272727,
+        "student": 0.02727272727272727,
+        "family": 0.02727272727272727,
+        "senior": 0.02727272727272727,
+        "factory": 0.02727272727272727,
+        "driver": 0.7,
+        "health": 0.02727272727272727,
+        "premium": 0.02727272727272727,
+        "big_eater": 0.02727272727272727,
+        "trend": 0.02727272727272727,
+        "spicy": 0.02727272727272727
+      },
+      "daypart_weights": [
+        0.15,
+        0.35,
+        0.2,
+        0.25,
+        0.05
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "station_west",
+      "from": "station",
+      "to": "west",
+      "cost": 3,
+      "kind": "bridge",
+      "bidirectional": true
+    },
+    {
+      "id": "station_noguchi",
+      "from": "station",
+      "to": "noguchi",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "station_kanno",
+      "from": "station",
+      "to": "kanno",
+      "cost": 4,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "station_onoe",
+      "from": "station",
+      "to": "onoe",
+      "cost": 3,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "station_bypass",
+      "from": "station",
+      "to": "bypass",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "east_noguchi",
+      "from": "east",
+      "to": "noguchi",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "east_befu",
+      "from": "east",
+      "to": "befu",
+      "cost": 3,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "east_bypass",
+      "from": "east",
+      "to": "bypass",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "noguchi_onoe",
+      "from": "noguchi",
+      "to": "onoe",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "noguchi_befu",
+      "from": "noguchi",
+      "to": "befu",
+      "cost": 3,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "west_shikata",
+      "from": "west",
+      "to": "shikata",
+      "cost": 4,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "onoe_befu",
+      "from": "onoe",
+      "to": "befu",
+      "cost": 3,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "onoe_coast",
+      "from": "onoe",
+      "to": "coast",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "befu_coast",
+      "from": "befu",
+      "to": "coast",
+      "cost": 2,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "kanno_bypass",
+      "from": "kanno",
+      "to": "bypass",
+      "cost": 3,
+      "kind": "road",
+      "bidirectional": true
+    },
+    {
+      "id": "kanno_shikata",
+      "from": "kanno",
+      "to": "shikata",
+      "cost": 4,
+      "kind": "bridge",
+      "bidirectional": true
+    }
+  ],
+  "sites": [
+    {
+      "id": "station_01",
+      "district_id": "station",
+      "position": [
+        460,
+        450
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 180000,
+      "opening_cost_yen": 2400000,
+      "initial_owner": null
+    },
+    {
+      "id": "station_02",
+      "district_id": "station",
+      "position": [
+        438,
+        470
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 135000,
+      "opening_cost_yen": 1800000,
+      "initial_owner": "rival"
+    },
+    {
+      "id": "station_03",
+      "district_id": "station",
+      "position": [
+        482,
+        470
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 216000,
+      "opening_cost_yen": 2880000,
+      "initial_owner": null
+    },
+    {
+      "id": "station_04",
+      "district_id": "station",
+      "position": [
+        460,
+        492
+      ],
+      "store_type": "large",
+      "area_tiles": 160,
+      "parking_capacity": 12,
+      "rent_yen_month": 270000,
+      "opening_cost_yen": 3600000,
+      "initial_owner": null
+    },
+    {
+      "id": "east_01",
+      "district_id": "east",
+      "position": [
+        800,
+        470
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 150000,
+      "opening_cost_yen": 2000000,
+      "initial_owner": null
+    },
+    {
+      "id": "east_02",
+      "district_id": "east",
+      "position": [
+        778,
+        490
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 112500,
+      "opening_cost_yen": 1500000,
+      "initial_owner": "rival"
+    },
+    {
+      "id": "east_03",
+      "district_id": "east",
+      "position": [
+        822,
+        490
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 180000,
+      "opening_cost_yen": 2400000,
+      "initial_owner": null
+    },
+    {
+      "id": "east_04",
+      "district_id": "east",
+      "position": [
+        800,
+        512
+      ],
+      "store_type": "large",
+      "area_tiles": 160,
+      "parking_capacity": 12,
+      "rent_yen_month": 225000,
+      "opening_cost_yen": 3000000,
+      "initial_owner": null
+    },
+    {
+      "id": "noguchi_01",
+      "district_id": "noguchi",
+      "position": [
+        620,
+        520
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 110000,
+      "opening_cost_yen": 1700000,
+      "initial_owner": null
+    },
+    {
+      "id": "noguchi_02",
+      "district_id": "noguchi",
+      "position": [
+        598,
+        540
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 82500,
+      "opening_cost_yen": 1275000,
+      "initial_owner": null
+    },
+    {
+      "id": "noguchi_03",
+      "district_id": "noguchi",
+      "position": [
+        642,
+        540
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 132000,
+      "opening_cost_yen": 2040000,
+      "initial_owner": null
+    },
+    {
+      "id": "west_01",
+      "district_id": "west",
+      "position": [
+        230,
+        490
+      ],
+      "store_type": "small",
+      "area_tiles": 96,
+      "parking_capacity": 0,
+      "rent_yen_month": 80000,
+      "opening_cost_yen": 1400000,
+      "initial_owner": "player"
+    },
+    {
+      "id": "west_02",
+      "district_id": "west",
+      "position": [
+        208,
+        510
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 60000,
+      "opening_cost_yen": 1050000,
+      "initial_owner": null
+    },
+    {
+      "id": "west_03",
+      "district_id": "west",
+      "position": [
+        252,
+        510
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 96000,
+      "opening_cost_yen": 1680000,
+      "initial_owner": null
+    },
+    {
+      "id": "onoe_01",
+      "district_id": "onoe",
+      "position": [
+        470,
+        700
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 100000,
+      "opening_cost_yen": 1600000,
+      "initial_owner": null
+    },
+    {
+      "id": "onoe_02",
+      "district_id": "onoe",
+      "position": [
+        448,
+        720
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 75000,
+      "opening_cost_yen": 1200000,
+      "initial_owner": null
+    },
+    {
+      "id": "onoe_03",
+      "district_id": "onoe",
+      "position": [
+        492,
+        720
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 120000,
+      "opening_cost_yen": 1920000,
+      "initial_owner": null
+    },
+    {
+      "id": "befu_01",
+      "district_id": "befu",
+      "position": [
+        800,
+        720
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 170000,
+      "opening_cost_yen": 2500000,
+      "initial_owner": null
+    },
+    {
+      "id": "befu_02",
+      "district_id": "befu",
+      "position": [
+        778,
+        740
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 127500,
+      "opening_cost_yen": 1875000,
+      "initial_owner": "rival"
+    },
+    {
+      "id": "befu_03",
+      "district_id": "befu",
+      "position": [
+        822,
+        740
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 204000,
+      "opening_cost_yen": 3000000,
+      "initial_owner": null
+    },
+    {
+      "id": "befu_04",
+      "district_id": "befu",
+      "position": [
+        800,
+        762
+      ],
+      "store_type": "large",
+      "area_tiles": 160,
+      "parking_capacity": 12,
+      "rent_yen_month": 255000,
+      "opening_cost_yen": 3750000,
+      "initial_owner": null
+    },
+    {
+      "id": "coast_01",
+      "district_id": "coast",
+      "position": [
+        640,
+        860
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 95000,
+      "opening_cost_yen": 1500000,
+      "initial_owner": null
+    },
+    {
+      "id": "coast_02",
+      "district_id": "coast",
+      "position": [
+        618,
+        880
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 71250,
+      "opening_cost_yen": 1125000,
+      "initial_owner": null
+    },
+    {
+      "id": "kanno_01",
+      "district_id": "kanno",
+      "position": [
+        580,
+        230
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 55000,
+      "opening_cost_yen": 1000000,
+      "initial_owner": null
+    },
+    {
+      "id": "kanno_02",
+      "district_id": "kanno",
+      "position": [
+        558,
+        250
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 41250,
+      "opening_cost_yen": 750000,
+      "initial_owner": null
+    },
+    {
+      "id": "shikata_01",
+      "district_id": "shikata",
+      "position": [
+        230,
+        180
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 45000,
+      "opening_cost_yen": 950000,
+      "initial_owner": null
+    },
+    {
+      "id": "shikata_02",
+      "district_id": "shikata",
+      "position": [
+        208,
+        200
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 33750,
+      "opening_cost_yen": 712500,
+      "initial_owner": null
+    },
+    {
+      "id": "bypass_01",
+      "district_id": "bypass",
+      "position": [
+        620,
+        390
+      ],
+      "store_type": "standard",
+      "area_tiles": 80,
+      "parking_capacity": 0,
+      "rent_yen_month": 140000,
+      "opening_cost_yen": 2300000,
+      "initial_owner": null
+    },
+    {
+      "id": "bypass_02",
+      "district_id": "bypass",
+      "position": [
+        598,
+        410
+      ],
+      "store_type": "small",
+      "area_tiles": 48,
+      "parking_capacity": 0,
+      "rent_yen_month": 105000,
+      "opening_cost_yen": 1725000,
+      "initial_owner": null
+    },
+    {
+      "id": "bypass_03",
+      "district_id": "bypass",
+      "position": [
+        642,
+        410
+      ],
+      "store_type": "roadside",
+      "area_tiles": 120,
+      "parking_capacity": 8,
+      "rent_yen_month": 168000,
+      "opening_cost_yen": 2760000,
+      "initial_owner": null
+    }
+  ],
+  "equipment": [
+    {
+      "id": "register",
+      "price_yen": 120000,
+      "slots": 1,
+      "base_sec": 25
+    },
+    {
+      "id": "grill",
+      "price_yen": 180000,
+      "slots": 4,
+      "base_sec": 60
+    },
+    {
+      "id": "fryer",
+      "price_yen": 160000,
+      "slots": 2,
+      "base_sec": 90
+    },
+    {
+      "id": "toaster",
+      "price_yen": 80000,
+      "slots": 2,
+      "base_sec": 20
+    },
+    {
+      "id": "worktop",
+      "price_yen": 50000,
+      "slots": 1,
+      "base_sec": 20
+    },
+    {
+      "id": "fridge",
+      "price_yen": 120000,
+      "slots": 1,
+      "base_sec": 0,
+      "storage_capacity_portions": 300
+    },
+    {
+      "id": "freezer",
+      "price_yen": 140000,
+      "slots": 1,
+      "base_sec": 0,
+      "storage_capacity_portions": 300
+    },
+    {
+      "id": "drink_machine",
+      "price_yen": 90000,
+      "slots": 1,
+      "base_sec": 8
+    },
+    {
+      "id": "blender",
+      "price_yen": 60000,
+      "slots": 1,
+      "base_sec": 25
+    },
+    {
+      "id": "soup_warmer",
+      "price_yen": 50000,
+      "slots": 1,
+      "base_sec": 10
+    },
+    {
+      "id": "oven",
+      "price_yen": 100000,
+      "slots": 2,
+      "base_sec": 90
+    },
+    {
+      "id": "packaging",
+      "price_yen": 30000,
+      "slots": 1,
+      "base_sec": 10
+    },
+    {
+      "id": "seats",
+      "price_yen": 20000,
+      "slots": 4,
+      "base_sec": 0
+    }
+  ],
+  "initial_store": {
+    "site_id": "west_01",
+    "cash_yen": 3000000,
+    "staff_count": 2,
+    "hourly_wage_yen": 1100,
+    "skill": 50,
+    "open_sec": 36000,
+    "last_order_sec": 78300,
+    "close_sec": 79200,
+    "hard_close_sec": 81000,
+    "equipment": {
+      "register": 1,
+      "grill": 1,
+      "fryer": 1,
+      "toaster": 1,
+      "worktop": 1,
+      "fridge": 1,
+      "freezer": 1,
+      "drink_machine": 1,
+      "packaging": 1,
+      "seats": 2
+    }
+  },
+  "rivals": [
+    {
+      "site_id": "station_02",
+      "reputation": 55,
+      "appeal": 60
+    },
+    {
+      "site_id": "east_02",
+      "reputation": 50,
+      "appeal": 65
+    },
+    {
+      "site_id": "befu_02",
+      "reputation": 60,
+      "appeal": 65
+    }
+  ],
+  "economy": {
+    "tick_sec": 5,
+    "game_seconds_per_real_second": 240,
+    "base_utilities_yen": 500,
+    "rent_days": 30,
+    "initial_visit_rate": 0.85,
+    "initial_reputation": 50
+  }
+}
