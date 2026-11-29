@@ -1,0 +1,2128 @@
+{
+  "schema_version": 1,
+  "master_version": "0.3.0-draft",
+  "status": "provisional_game_values",
+  "flavor_order": [
+    "sweet",
+    "salty",
+    "sour",
+    "umami",
+    "bitter",
+    "spicy",
+    "fat",
+    "aroma"
+  ],
+  "texture_order": [
+    "soft",
+    "crisp",
+    "juicy",
+    "sticky"
+  ],
+  "ingredients": [
+    {
+      "id": "bun_plain_bottom",
+      "name_ja": "プレーン下",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 12,
+      "portion_mass_g": 25,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_plain_bottom",
+      "nutrition": null
+    },
+    {
+      "id": "bun_plain_top",
+      "name_ja": "プレーン上",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 35,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_plain_top",
+      "nutrition": null
+    },
+    {
+      "id": "bun_sesame_bottom",
+      "name_ja": "ごま下",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 14,
+      "portion_mass_g": 25,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_sesame_bottom",
+      "nutrition": null
+    },
+    {
+      "id": "bun_sesame_top",
+      "name_ja": "ごま上",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 21,
+      "portion_mass_g": 35,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_sesame_top",
+      "nutrition": null
+    },
+    {
+      "id": "bun_rice_bottom",
+      "name_ja": "ライス下",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 25,
+      "portion_mass_g": 60,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_rice_bottom",
+      "nutrition": null
+    },
+    {
+      "id": "bun_rice_top",
+      "name_ja": "ライス上",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 25,
+      "portion_mass_g": 60,
+      "unlock_id": "R1",
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_rice_top",
+      "nutrition": null
+    },
+    {
+      "id": "bun_donut_bottom",
+      "name_ja": "ドーナツ下",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 30,
+      "portion_mass_g": 35,
+      "unlock_id": null,
+      "flavor": [
+        65,
+        12,
+        4,
+        15,
+        0,
+        0,
+        45,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_donut_bottom",
+      "nutrition": null
+    },
+    {
+      "id": "bun_donut_top",
+      "name_ja": "ドーナツ上",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 30,
+      "portion_mass_g": 35,
+      "unlock_id": null,
+      "flavor": [
+        65,
+        12,
+        4,
+        15,
+        0,
+        0,
+        45,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_donut_top",
+      "nutrition": null
+    },
+    {
+      "id": "bun_brioche_bottom",
+      "name_ja": "ブリオッシュ下",
+      "category": "bun_bottom",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 22,
+      "portion_mass_g": 25,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_brioche_bottom",
+      "nutrition": null
+    },
+    {
+      "id": "bun_brioche_top",
+      "name_ja": "ブリオッシュ上",
+      "category": "bun_top",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 28,
+      "portion_mass_g": 35,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        12,
+        4,
+        15,
+        0,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        65,
+        15,
+        5,
+        5
+      ],
+      "thickness_mm": 25,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "toast",
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "ambient",
+      "expiry_days": 3,
+      "asset_id": "food_bun_brioche_top",
+      "nutrition": null
+    },
+    {
+      "id": "beef_patty",
+      "name_ja": "牛パティ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 65,
+      "portion_mass_g": 75,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_beef_patty",
+      "nutrition": null
+    },
+    {
+      "id": "chicken_patty",
+      "name_ja": "鶏パティ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 45,
+      "portion_mass_g": 75,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_chicken_patty",
+      "nutrition": null
+    },
+    {
+      "id": "pork_patty",
+      "name_ja": "豚パティ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 52,
+      "portion_mass_g": 75,
+      "unlock_id": "R1",
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_pork_patty",
+      "nutrition": null
+    },
+    {
+      "id": "bacon",
+      "name_ja": "ベーコン",
+      "category": "protein",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 25,
+      "portion_mass_g": 20,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_bacon",
+      "nutrition": null
+    },
+    {
+      "id": "wagyu",
+      "name_ja": "和牛パティ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 170,
+      "portion_mass_g": 85,
+      "unlock_id": "R3",
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_wagyu",
+      "nutrition": null
+    },
+    {
+      "id": "beef_cutlet",
+      "name_ja": "ビーフカツ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 115,
+      "portion_mass_g": 85,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_beef_cutlet",
+      "nutrition": null
+    },
+    {
+      "id": "chicken_cutlet",
+      "name_ja": "チキンカツ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 70,
+      "portion_mass_g": 85,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_chicken_cutlet",
+      "nutrition": null
+    },
+    {
+      "id": "shrimp_cutlet",
+      "name_ja": "エビカツ",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 90,
+      "portion_mass_g": 80,
+      "unlock_id": "R1",
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_shrimp_cutlet",
+      "nutrition": null
+    },
+    {
+      "id": "white_fish",
+      "name_ja": "白身魚",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 70,
+      "portion_mass_g": 70,
+      "unlock_id": "R1",
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "brown",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_white_fish",
+      "nutrition": null
+    },
+    {
+      "id": "egg",
+      "name_ja": "卵",
+      "category": "protein",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 25,
+      "portion_mass_g": 50,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        25,
+        3,
+        85,
+        3,
+        0,
+        55,
+        55
+      ],
+      "texture": [
+        35,
+        10,
+        65,
+        10
+      ],
+      "thickness_mm": 15,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "yellow",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_egg",
+      "nutrition": null
+    },
+    {
+      "id": "cheddar",
+      "name_ja": "チェダー",
+      "category": "cheese",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 18,
+      "unlock_id": null,
+      "flavor": [
+        8,
+        50,
+        8,
+        75,
+        3,
+        0,
+        75,
+        55
+      ],
+      "texture": [
+        65,
+        0,
+        10,
+        45
+      ],
+      "thickness_mm": 3,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "yellow",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_cheddar",
+      "nutrition": null
+    },
+    {
+      "id": "mozzarella",
+      "name_ja": "モッツァレラ",
+      "category": "cheese",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 28,
+      "portion_mass_g": 20,
+      "unlock_id": "R2",
+      "flavor": [
+        8,
+        50,
+        8,
+        75,
+        3,
+        0,
+        75,
+        55
+      ],
+      "texture": [
+        65,
+        0,
+        10,
+        45
+      ],
+      "thickness_mm": 3,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_mozzarella",
+      "nutrition": null
+    },
+    {
+      "id": "blue_cheese",
+      "name_ja": "ブルーチーズ",
+      "category": "cheese",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 45,
+      "portion_mass_g": 20,
+      "unlock_id": "R2",
+      "flavor": [
+        8,
+        50,
+        8,
+        75,
+        3,
+        0,
+        75,
+        95
+      ],
+      "texture": [
+        65,
+        0,
+        10,
+        45
+      ],
+      "thickness_mm": 3,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_blue_cheese",
+      "nutrition": null
+    },
+    {
+      "id": "lettuce",
+      "name_ja": "レタス",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 10,
+      "portion_mass_g": 15,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        5,
+        10,
+        15,
+        4,
+        0,
+        3,
+        20
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_lettuce",
+      "nutrition": null
+    },
+    {
+      "id": "tomato",
+      "name_ja": "トマト",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 25,
+      "portion_cost_yen": 15,
+      "portion_mass_g": 25,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        5,
+        10,
+        15,
+        4,
+        0,
+        3,
+        20
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_tomato",
+      "nutrition": null
+    },
+    {
+      "id": "onion",
+      "name_ja": "玉ねぎ",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 6,
+      "portion_mass_g": 15,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        5,
+        10,
+        15,
+        4,
+        0,
+        3,
+        20
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_onion",
+      "nutrition": null
+    },
+    {
+      "id": "cabbage",
+      "name_ja": "キャベツ",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 8,
+      "portion_mass_g": 20,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        5,
+        10,
+        15,
+        4,
+        0,
+        3,
+        20
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_cabbage",
+      "nutrition": null
+    },
+    {
+      "id": "pickle",
+      "name_ja": "ピクルス",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 7,
+      "portion_mass_g": 10,
+      "unlock_id": null,
+      "flavor": [
+        10,
+        35,
+        75,
+        10,
+        0,
+        0,
+        0,
+        35
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_pickle",
+      "nutrition": null
+    },
+    {
+      "id": "avocado",
+      "name_ja": "アボカド",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 35,
+      "portion_mass_g": 30,
+      "unlock_id": "R2",
+      "flavor": [
+        20,
+        5,
+        10,
+        15,
+        4,
+        0,
+        3,
+        20
+      ],
+      "texture": [
+        25,
+        45,
+        70,
+        5
+      ],
+      "thickness_mm": 5,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_avocado",
+      "nutrition": null
+    },
+    {
+      "id": "pineapple",
+      "name_ja": "パイナップル",
+      "category": "fruit",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 20,
+      "portion_mass_g": 30,
+      "unlock_id": null,
+      "flavor": [
+        80,
+        2,
+        40,
+        5,
+        0,
+        0,
+        2,
+        45
+      ],
+      "texture": [
+        55,
+        20,
+        70,
+        5
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "yellow",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_pineapple",
+      "nutrition": null
+    },
+    {
+      "id": "strawberry",
+      "name_ja": "イチゴ",
+      "category": "fruit",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 35,
+      "portion_mass_g": 30,
+      "unlock_id": null,
+      "flavor": [
+        80,
+        2,
+        40,
+        5,
+        0,
+        0,
+        2,
+        45
+      ],
+      "texture": [
+        55,
+        20,
+        70,
+        5
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "mix"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_strawberry",
+      "nutrition": null
+    },
+    {
+      "id": "anko",
+      "name_ja": "あんこ",
+      "category": "sweet",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 30,
+      "unlock_id": "R2",
+      "flavor": [
+        85,
+        8,
+        3,
+        5,
+        4,
+        0,
+        50,
+        40
+      ],
+      "texture": [
+        70,
+        5,
+        10,
+        40
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_anko",
+      "nutrition": null
+    },
+    {
+      "id": "whipped_cream",
+      "name_ja": "ホイップ",
+      "category": "sweet",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 20,
+      "portion_mass_g": 30,
+      "unlock_id": null,
+      "flavor": [
+        85,
+        8,
+        3,
+        5,
+        4,
+        0,
+        50,
+        40
+      ],
+      "texture": [
+        70,
+        5,
+        10,
+        40
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_whipped_cream",
+      "nutrition": null
+    },
+    {
+      "id": "chocolate",
+      "name_ja": "チョコ",
+      "category": "sweet",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 15,
+      "portion_mass_g": 15,
+      "unlock_id": null,
+      "flavor": [
+        85,
+        8,
+        3,
+        5,
+        35,
+        0,
+        50,
+        40
+      ],
+      "texture": [
+        70,
+        5,
+        10,
+        40
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_chocolate",
+      "nutrition": null
+    },
+    {
+      "id": "natto",
+      "name_ja": "納豆",
+      "category": "special",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 30,
+      "unlock_id": "R2",
+      "flavor": [
+        15,
+        30,
+        10,
+        50,
+        5,
+        0,
+        30,
+        95
+      ],
+      "texture": [
+        50,
+        20,
+        30,
+        95
+      ],
+      "thickness_mm": 12,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_natto",
+      "nutrition": null
+    },
+    {
+      "id": "takoyaki",
+      "name_ja": "たこ焼き",
+      "category": "special",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 22,
+      "portion_mass_g": 25,
+      "unlock_id": "R2",
+      "flavor": [
+        15,
+        30,
+        10,
+        50,
+        5,
+        0,
+        30,
+        50
+      ],
+      "texture": [
+        50,
+        20,
+        30,
+        30
+      ],
+      "thickness_mm": 12,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "griddle"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_takoyaki",
+      "nutrition": null
+    },
+    {
+      "id": "potato",
+      "name_ja": "じゃがいも",
+      "category": "side_base",
+      "unit": "g",
+      "portion_quantity": 100,
+      "portion_cost_yen": 35,
+      "portion_mass_g": 100,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        15,
+        5,
+        35,
+        3,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        40,
+        20,
+        25,
+        5
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "yellow",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_potato",
+      "nutrition": null
+    },
+    {
+      "id": "nugget",
+      "name_ja": "ナゲット",
+      "category": "side_base",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 20,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        15,
+        5,
+        35,
+        3,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        40,
+        20,
+        25,
+        5
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "yellow",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_nugget",
+      "nutrition": null
+    },
+    {
+      "id": "onion_ring",
+      "name_ja": "オニオンリング",
+      "category": "side_base",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 15,
+      "portion_mass_g": 20,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        15,
+        5,
+        35,
+        3,
+        0,
+        15,
+        25
+      ],
+      "texture": [
+        40,
+        20,
+        25,
+        5
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "fry"
+      ],
+      "color_tag": "yellow",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_onion_ring",
+      "nutrition": null
+    },
+    {
+      "id": "corn_soup",
+      "name_ja": "コーンスープベース",
+      "category": "soup_base",
+      "unit": "ml",
+      "portion_quantity": 150,
+      "portion_cost_yen": 40,
+      "portion_mass_g": 150,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        35,
+        5,
+        55,
+        0,
+        0,
+        25,
+        35
+      ],
+      "texture": [
+        100,
+        0,
+        80,
+        20
+      ],
+      "thickness_mm": 0,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "steam"
+      ],
+      "color_tag": "yellow",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_corn_soup",
+      "nutrition": null
+    },
+    {
+      "id": "ketchup",
+      "name_ja": "ケチャップ",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 5,
+      "portion_mass_g": 10,
+      "unlock_id": null,
+      "flavor": [
+        55,
+        35,
+        45,
+        25,
+        0,
+        0,
+        2,
+        30
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_ketchup",
+      "nutrition": null
+    },
+    {
+      "id": "mayo",
+      "name_ja": "マヨ",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 6,
+      "portion_mass_g": 10,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        30,
+        15,
+        20,
+        0,
+        0,
+        90,
+        30
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_mayo",
+      "nutrition": null
+    },
+    {
+      "id": "teriyaki",
+      "name_ja": "照焼",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 7,
+      "portion_mass_g": 10,
+      "unlock_id": null,
+      "flavor": [
+        60,
+        45,
+        5,
+        65,
+        0,
+        0,
+        10,
+        50
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_teriyaki",
+      "nutrition": null
+    },
+    {
+      "id": "demi",
+      "name_ja": "デミグラス",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 15,
+      "portion_mass_g": 20,
+      "unlock_id": null,
+      "flavor": [
+        20,
+        30,
+        8,
+        80,
+        5,
+        0,
+        30,
+        60
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_demi",
+      "nutrition": null
+    },
+    {
+      "id": "tartar",
+      "name_ja": "タルタル",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 15,
+      "portion_cost_yen": 12,
+      "portion_mass_g": 15,
+      "unlock_id": "R1",
+      "flavor": [
+        30,
+        40,
+        20,
+        30,
+        0,
+        5,
+        35,
+        40
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_tartar",
+      "nutrition": null
+    },
+    {
+      "id": "hot_sauce",
+      "name_ja": "激辛ソース",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 10,
+      "portion_mass_g": 10,
+      "unlock_id": null,
+      "flavor": [
+        10,
+        45,
+        25,
+        20,
+        5,
+        100,
+        5,
+        85
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_hot_sauce",
+      "nutrition": null
+    },
+    {
+      "id": "bbq",
+      "name_ja": "BBQソース",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 10,
+      "portion_cost_yen": 8,
+      "portion_mass_g": 10,
+      "unlock_id": null,
+      "flavor": [
+        30,
+        40,
+        20,
+        30,
+        0,
+        5,
+        35,
+        40
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_bbq",
+      "nutrition": null
+    },
+    {
+      "id": "salt",
+      "name_ja": "塩",
+      "category": "seasoning",
+      "unit": "g",
+      "portion_quantity": 1,
+      "portion_cost_yen": 1,
+      "portion_mass_g": 1,
+      "unlock_id": null,
+      "flavor": [
+        0,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "texture": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "thickness_mm": 1,
+      "flavor_intensity": 8,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_salt",
+      "nutrition": null
+    },
+    {
+      "id": "nori_salt",
+      "name_ja": "海苔塩",
+      "category": "seasoning",
+      "unit": "g",
+      "portion_quantity": 2,
+      "portion_cost_yen": 3,
+      "portion_mass_g": 2,
+      "unlock_id": "R1",
+      "flavor": [
+        5,
+        75,
+        5,
+        15,
+        0,
+        0,
+        0,
+        30
+      ],
+      "texture": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "thickness_mm": 1,
+      "flavor_intensity": 8,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_nori_salt",
+      "nutrition": null
+    },
+    {
+      "id": "cola",
+      "name_ja": "コーラベース",
+      "category": "drink_base",
+      "unit": "ml",
+      "portion_quantity": 250,
+      "portion_cost_yen": 25,
+      "portion_mass_g": 250,
+      "unlock_id": null,
+      "flavor": [
+        50,
+        3,
+        15,
+        5,
+        5,
+        0,
+        2,
+        20
+      ],
+      "texture": [
+        100,
+        0,
+        100,
+        0
+      ],
+      "thickness_mm": 0,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "pour"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_cola",
+      "nutrition": null
+    },
+    {
+      "id": "orange_juice",
+      "name_ja": "オレンジジュース",
+      "category": "drink_base",
+      "unit": "ml",
+      "portion_quantity": 250,
+      "portion_cost_yen": 40,
+      "portion_mass_g": 250,
+      "unlock_id": null,
+      "flavor": [
+        50,
+        3,
+        15,
+        5,
+        5,
+        0,
+        2,
+        20
+      ],
+      "texture": [
+        100,
+        0,
+        100,
+        0
+      ],
+      "thickness_mm": 0,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "pour"
+      ],
+      "color_tag": "orange",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_orange_juice",
+      "nutrition": null
+    },
+    {
+      "id": "melon_soda",
+      "name_ja": "メロンソーダ",
+      "category": "drink_base",
+      "unit": "ml",
+      "portion_quantity": 250,
+      "portion_cost_yen": 30,
+      "portion_mass_g": 250,
+      "unlock_id": null,
+      "flavor": [
+        50,
+        3,
+        15,
+        5,
+        5,
+        0,
+        2,
+        20
+      ],
+      "texture": [
+        100,
+        0,
+        100,
+        0
+      ],
+      "thickness_mm": 0,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "pour"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_melon_soda",
+      "nutrition": null
+    },
+    {
+      "id": "coffee",
+      "name_ja": "コーヒーベース",
+      "category": "drink_base",
+      "unit": "ml",
+      "portion_quantity": 200,
+      "portion_cost_yen": 35,
+      "portion_mass_g": 200,
+      "unlock_id": null,
+      "flavor": [
+        5,
+        3,
+        15,
+        5,
+        75,
+        0,
+        2,
+        20
+      ],
+      "texture": [
+        100,
+        0,
+        100,
+        0
+      ],
+      "thickness_mm": 0,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "pour"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 14,
+      "asset_id": "food_coffee",
+      "nutrition": null
+    },
+    {
+      "id": "milk",
+      "name_ja": "牛乳",
+      "category": "drink_base",
+      "unit": "ml",
+      "portion_quantity": 200,
+      "portion_cost_yen": 38,
+      "portion_mass_g": 200,
+      "unlock_id": null,
+      "flavor": [
+        50,
+        3,
+        15,
+        5,
+        5,
+        0,
+        2,
+        20
+      ],
+      "texture": [
+        100,
+        0,
+        100,
+        0
+      ],
+      "thickness_mm": 0,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "pour",
+        "blend"
+      ],
+      "color_tag": "white",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_milk",
+      "nutrition": null
+    },
+    {
+      "id": "vanilla_ice",
+      "name_ja": "バニラアイス",
+      "category": "dessert_base",
+      "unit": "g",
+      "portion_quantity": 80,
+      "portion_cost_yen": 40,
+      "portion_mass_g": 80,
+      "unlock_id": null,
+      "flavor": [
+        75,
+        10,
+        5,
+        5,
+        0,
+        0,
+        45,
+        35
+      ],
+      "texture": [
+        70,
+        15,
+        15,
+        15
+      ],
+      "thickness_mm": 10,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "cream",
+      "storage": "frozen",
+      "expiry_days": 14,
+      "asset_id": "food_vanilla_ice",
+      "nutrition": null
+    },
+    {
+      "id": "donut",
+      "name_ja": "ドーナツ",
+      "category": "dessert_base",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 40,
+      "portion_mass_g": 60,
+      "unlock_id": null,
+      "flavor": [
+        75,
+        10,
+        5,
+        5,
+        0,
+        0,
+        45,
+        35
+      ],
+      "texture": [
+        70,
+        15,
+        15,
+        15
+      ],
+      "thickness_mm": 10,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "cream",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_donut",
+      "nutrition": null
+    },
+    {
+      "id": "pie_shell",
+      "name_ja": "パイ生地",
+      "category": "dessert_base",
+      "unit": "piece",
+      "portion_quantity": 1,
+      "portion_cost_yen": 35,
+      "portion_mass_g": 45,
+      "unlock_id": null,
+      "flavor": [
+        75,
+        10,
+        5,
+        5,
+        0,
+        0,
+        45,
+        35
+      ],
+      "texture": [
+        70,
+        15,
+        15,
+        15
+      ],
+      "thickness_mm": 10,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "bake"
+      ],
+      "color_tag": "cream",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_pie_shell",
+      "nutrition": null
+    },
+    {
+      "id": "sugar",
+      "name_ja": "砂糖",
+      "category": "seasoning",
+      "unit": "g",
+      "portion_quantity": 5,
+      "portion_cost_yen": 2,
+      "portion_mass_g": 5,
+      "unlock_id": null,
+      "flavor": [
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "texture": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "thickness_mm": 1,
+      "flavor_intensity": 8,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "white",
+      "storage": "ambient",
+      "expiry_days": 30,
+      "asset_id": "food_sugar",
+      "nutrition": null
+    }
+  ]
+}
