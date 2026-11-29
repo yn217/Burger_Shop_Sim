@@ -359,9 +359,11 @@
         100,
         15
       ],
-      "score": 66.5275,
-      "display_score": 67,
-      "rank": "B"
+      "score": 39,
+      "display_score": 39,
+      "rank": "F",
+      "raw_score": 66.5275,
+      "cap_reason": "no_filling"
     },
     {
       "recipe_version_id": "fries_v1",
