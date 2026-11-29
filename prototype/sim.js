@@ -408,11 +408,14 @@
       S.customers.push(c); S.dayStats.arrivals++;
       S.dayStats.segments[seg] = (S.dayStats.segments[seg] || 0) + 1;
     }
+    // a visitor comes for a meal: a side / drink / dessert ordered alone is chosen less often (balance lever "セット比率",
+    // balance_and_playtest.md §2; data: city.economy.solo_side_drink_weight, default 1 = no effect)
+    function soloWeight(id) { var k = C.economy.solo_side_drink_weight; if (k == null || sets[id]) return 1; return getRecipe(id).category === "burger" ? 1 : k; }
     function choose(c) {
       var opts2 = S.menu.filter(function (m) { return m.active; }), cand = [], total = 0, soldOut = 0;
       opts2.forEach(function (m) {
         if (!canMake(m.id)) { soldOut++; return; }
-        var a = Math.min(100, appealOf(m, c.seg) + itemHype(m.id)), w = Math.pow(a / 100, 2) * (1 + itemBonus(m.id)); cand.push([m, w, a]); total += w;
+        var a = Math.min(100, appealOf(m, c.seg) + itemHype(m.id)), w = Math.pow(a / 100, 2) * (1 + itemBonus(m.id)) * soloWeight(m.id); cand.push([m, w, a]); total += w;
       });
       var none = .15; total += none;
       var r = rngFloat(R.choice) * total;

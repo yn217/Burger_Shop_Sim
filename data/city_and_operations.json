@@ -1009,6 +1009,7 @@
     }
   ],
   "economy": {
+    "solo_side_drink_weight": 0.4,
     "tick_sec": 5,
     "game_seconds_per_real_second": 240,
     "base_utilities_yen": 500,

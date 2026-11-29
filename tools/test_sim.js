@@ -149,6 +149,10 @@ const restock = (s) => {
 strategy("A 定番単品・スタッフ2人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
 strategy("A' 定番単品・スタッフ1人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.setStaffCount(1); }, restock);
 strategy("B 定番セット中心（初期メニュー）", () => {}, restock);
+{ const keep = master.events.fairs; master.events.fairs = [];
+  strategy("B' 定番セット中心・フェア無し", () => {}, restock);
+  strategy("A 定番単品・スタッフ2人・フェア無し", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
+  master.events.fairs = keep; }
 strategy("C ダブル・かつめし中心", (s) => { s.addToMenu("double_cheese_v1"); s.addToMenu("katsumeshi_v1"); s.addToMenu("double_set_v1"); }, restock);
 console.log(fail ? `\n${fail} FAILED` : "\nALL CHECKS PASS (strategy results are measurements, not pass/fail)");
 process.exit(fail ? 1 : 0);
