@@ -85,7 +85,11 @@
     if (k === "hire") {
       var n = sim.state.staff.length;
       if (sim.state.phase !== "PLANNING") return App.toast("スタッフ数は営業開始前（計画中）に変更できます");
-      return App.modal("スタッフ数（M2：1〜4人）", "現在 " + n + "人・人件費 " + fmtYen(n * 1100 * 12) + "/日\n1人：固定費は半減しますが、混雑時に待ち時間が増えます。", [["1人減らす", function () { sim.setStaffCount(n - 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }, "btn-cream"], ["1人増やす", function () { App.confirm("採用の確認", "時給 ¥1,100 × 12時間 = ¥13,200/日 の人件費が増えます。", "採用する", function () { sim.setStaffCount(n + 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }); }, "btn-red"]]);
+      return App.modal("スタッフ数（M2：1〜4人）", "現在 " + n + "人・人件費 " + fmtYen(n * 1100 * 12) + "/日\n1人：固定費は半減しますが、混雑時に待ち時間が増えます。", [["1人減らす", function () {
+        if (n <= 1) return App.toast("スタッフは最低1人必要です");
+        var nm = (ST.staff[n - 1] || {}).name || "最後に採用したスタッフ";
+        App.confirm("解雇の確認", nm + " が退職します。\n人件費は ¥13,200/日 減りますが、混雑時の待ち時間が増えます。\nこの人のシフト設定は失われます。", "解雇する", function () { sim.setStaffCount(n - 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); });
+      }, "btn-cream"], ["1人増やす", function () { App.confirm("採用の確認", "時給 ¥1,100 × 12時間 = ¥13,200/日 の人件費が増えます。", "採用する", function () { sim.setStaffCount(n + 1); App.game.notify(); renderList(); App.toast("スタッフ " + sim.state.staff.length + "人"); }); }, "btn-red"]]);
     }
     else if (k === "train") App.modal("育成・研修", "選択中：" + ST.staff[ST.sel].name + "\n調理研修（3日・¥15,000）でスキル経験値を得ます（試作）。");
     else if (k === "auto") {
