@@ -1,0 +1,951 @@
+{
+  "schema_version": 1,
+  "master_version": "0.3.0-draft",
+  "methods": [
+    {
+      "id": "ready",
+      "duration_sec": 0,
+      "yield_permille": 1000,
+      "equipment_id": null,
+      "batch_slots": 0,
+      "flavor_delta": {},
+      "texture_delta": {}
+    },
+    {
+      "id": "raw",
+      "duration_sec": 0,
+      "yield_permille": 1000,
+      "equipment_id": null,
+      "batch_slots": 0,
+      "flavor_delta": {},
+      "texture_delta": {}
+    },
+    {
+      "id": "toast",
+      "duration_sec": 20,
+      "yield_permille": 1000,
+      "equipment_id": "toaster",
+      "batch_slots": 2,
+      "flavor_delta": {
+        "aroma": 10
+      },
+      "texture_delta": {
+        "crisp": 15
+      }
+    },
+    {
+      "id": "griddle",
+      "duration_sec": 60,
+      "yield_permille": 850,
+      "equipment_id": "grill",
+      "batch_slots": 4,
+      "flavor_delta": {
+        "aroma": 15,
+        "umami": 5
+      },
+      "texture_delta": {}
+    },
+    {
+      "id": "fry",
+      "duration_sec": 90,
+      "yield_permille": 900,
+      "equipment_id": "fryer",
+      "batch_slots": 2,
+      "flavor_delta": {
+        "fat": 15
+      },
+      "texture_delta": {
+        "crisp": 40
+      }
+    },
+    {
+      "id": "steam",
+      "duration_sec": 75,
+      "yield_permille": 1000,
+      "equipment_id": "soup_warmer",
+      "batch_slots": 1,
+      "flavor_delta": {},
+      "texture_delta": {
+        "soft": 20
+      }
+    },
+    {
+      "id": "mix",
+      "duration_sec": 10,
+      "yield_permille": 1000,
+      "equipment_id": "worktop",
+      "batch_slots": 1,
+      "flavor_delta": {},
+      "texture_delta": {}
+    },
+    {
+      "id": "pour",
+      "duration_sec": 8,
+      "yield_permille": 1000,
+      "equipment_id": "drink_machine",
+      "batch_slots": 1,
+      "flavor_delta": {},
+      "texture_delta": {}
+    },
+    {
+      "id": "bake",
+      "duration_sec": 90,
+      "yield_permille": 1000,
+      "equipment_id": "oven",
+      "batch_slots": 2,
+      "flavor_delta": {},
+      "texture_delta": {}
+    },
+    {
+      "id": "blend",
+      "duration_sec": 25,
+      "yield_permille": 1000,
+      "equipment_id": "blender",
+      "batch_slots": 1,
+      "flavor_delta": {},
+      "texture_delta": {}
+    }
+  ],
+  "recipes": [
+    {
+      "id": "classic_v1",
+      "recipe_id": "classic",
+      "version": 1,
+      "name_ja": "ハンバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 350,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "ketchup",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "pickle",
+          "quantity": 10,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "onion",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 123
+    },
+    {
+      "id": "double_cheese_v1",
+      "recipe_id": "double_cheese",
+      "version": 1,
+      "name_ja": "ダブルチーズバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 690,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 211
+    },
+    {
+      "id": "teriyaki_chicken_v1",
+      "recipe_id": "teriyaki_chicken",
+      "version": 1,
+      "name_ja": "照焼チキンバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 450,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "mayo",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "chicken_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "teriyaki",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 108
+    },
+    {
+      "id": "katsumeshi_v1",
+      "recipe_id": "katsumeshi",
+      "version": 1,
+      "name_ja": "かつめしバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 720,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry"
+        },
+        {
+          "ingredient_id": "demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 178
+    },
+    {
+      "id": "tower10_v1",
+      "recipe_id": "tower10",
+      "version": 1,
+      "name_ja": "10段タワーバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 1680,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bbq",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 757
+    },
+    {
+      "id": "donut_bacon_v1",
+      "recipe_id": "donut_bacon",
+      "version": 1,
+      "name_ja": "ドーナツベーコンバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 680,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_donut_bottom",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "bacon",
+          "quantity": 20,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "bbq",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_donut_top",
+          "quantity": 1,
+          "method_id": "ready"
+        }
+      ],
+      "expected_cost_yen": 168
+    },
+    {
+      "id": "strawberry_cream_v1",
+      "recipe_id": "strawberry_cream",
+      "version": 1,
+      "name_ja": "イチゴクリームバーガー",
+      "category": "burger",
+      "style": "sweet_burger",
+      "template_id": null,
+      "price_yen": 480,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_brioche_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "whipped_cream",
+          "quantity": 30,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "strawberry",
+          "quantity": 30,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "chocolate",
+          "quantity": 15,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_brioche_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 130
+    },
+    {
+      "id": "hot_v1",
+      "recipe_id": "hot",
+      "version": 1,
+      "name_ja": "激辛バーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 550,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "hot_sauce",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 143
+    },
+    {
+      "id": "empty_v1",
+      "recipe_id": "empty",
+      "version": 1,
+      "name_ja": "空っぽバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "template_id": null,
+      "price_yen": 100,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "expected_cost_yen": 40
+    },
+    {
+      "id": "fries_v1",
+      "recipe_id": "fries",
+      "version": 1,
+      "name_ja": "フライドポテト",
+      "category": "side",
+      "style": "fried_side",
+      "template_id": "side_fries",
+      "price_yen": 280,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "potato",
+          "quantity": 100,
+          "method_id": "fry",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "salt",
+          "quantity": 1,
+          "method_id": "ready",
+          "slot_id": "seasoning"
+        }
+      ],
+      "expected_cost_yen": 44
+    },
+    {
+      "id": "bucket_fries_v1",
+      "recipe_id": "bucket_fries",
+      "version": 1,
+      "name_ja": "バケツポテト",
+      "category": "side",
+      "style": "fried_side",
+      "template_id": "side_fries",
+      "price_yen": 650,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "potato",
+          "quantity": 400,
+          "method_id": "fry",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "salt",
+          "quantity": 2,
+          "method_id": "ready",
+          "slot_id": "seasoning"
+        }
+      ],
+      "expected_cost_yen": 150
+    },
+    {
+      "id": "choco_fries_v1",
+      "recipe_id": "choco_fries",
+      "version": 1,
+      "name_ja": "チョコポテト",
+      "category": "side",
+      "style": "fried_side",
+      "template_id": "side_fries",
+      "price_yen": 350,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "potato",
+          "quantity": 100,
+          "method_id": "fry",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "chocolate",
+          "quantity": 15,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "expected_cost_yen": 58
+    },
+    {
+      "id": "nuggets_v1",
+      "recipe_id": "nuggets",
+      "version": 1,
+      "name_ja": "ナゲット",
+      "category": "side",
+      "style": "fried_side",
+      "template_id": "side_nuggets",
+      "price_yen": 320,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "nugget",
+          "quantity": 5,
+          "method_id": "fry",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "bbq",
+          "quantity": 10,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "expected_cost_yen": 106
+    },
+    {
+      "id": "onion_rings_v1",
+      "recipe_id": "onion_rings",
+      "version": 1,
+      "name_ja": "オニオンリング",
+      "category": "side",
+      "style": "fried_side",
+      "template_id": "side_rings",
+      "price_yen": 280,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "onion_ring",
+          "quantity": 5,
+          "method_id": "fry",
+          "slot_id": "main"
+        }
+      ],
+      "expected_cost_yen": 83
+    },
+    {
+      "id": "salad_v1",
+      "recipe_id": "salad",
+      "version": 1,
+      "name_ja": "サラダ",
+      "category": "side",
+      "style": "salad",
+      "template_id": "side_salad",
+      "price_yen": 350,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 45,
+          "method_id": "raw",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "tomato",
+          "quantity": 25,
+          "method_id": "raw",
+          "slot_id": "vegetable"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw",
+          "slot_id": "vegetable"
+        },
+        {
+          "ingredient_id": "mayo",
+          "quantity": 10,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "expected_cost_yen": 67
+    },
+    {
+      "id": "corn_soup_v1",
+      "recipe_id": "corn_soup",
+      "version": 1,
+      "name_ja": "コーンスープ",
+      "category": "side",
+      "style": "soup",
+      "template_id": "side_soup",
+      "price_yen": 280,
+      "packaging_cost_yen": 8,
+      "parts": [
+        {
+          "ingredient_id": "corn_soup",
+          "quantity": 150,
+          "method_id": "steam",
+          "slot_id": "main"
+        }
+      ],
+      "expected_cost_yen": 48
+    },
+    {
+      "id": "cola_v1",
+      "recipe_id": "cola",
+      "version": 1,
+      "name_ja": "コーラ",
+      "category": "drink",
+      "style": "drink",
+      "template_id": "drink_soda",
+      "price_yen": 200,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "cola",
+          "quantity": 250,
+          "method_id": "pour",
+          "slot_id": "main"
+        }
+      ],
+      "expected_cost_yen": 35
+    },
+    {
+      "id": "orange_v1",
+      "recipe_id": "orange",
+      "version": 1,
+      "name_ja": "オレンジジュース",
+      "category": "drink",
+      "style": "drink",
+      "template_id": "drink_juice",
+      "price_yen": 250,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "orange_juice",
+          "quantity": 250,
+          "method_id": "pour",
+          "slot_id": "main"
+        }
+      ],
+      "expected_cost_yen": 50
+    },
+    {
+      "id": "melon_v1",
+      "recipe_id": "melon",
+      "version": 1,
+      "name_ja": "メロンソーダ",
+      "category": "drink",
+      "style": "drink",
+      "template_id": "drink_soda",
+      "price_yen": 250,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "melon_soda",
+          "quantity": 250,
+          "method_id": "pour",
+          "slot_id": "main"
+        }
+      ],
+      "expected_cost_yen": 40
+    },
+    {
+      "id": "coffee_v1",
+      "recipe_id": "coffee",
+      "version": 1,
+      "name_ja": "コーヒー",
+      "category": "drink",
+      "style": "drink",
+      "template_id": "drink_coffee",
+      "price_yen": 250,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "coffee",
+          "quantity": 200,
+          "method_id": "pour",
+          "slot_id": "main"
+        }
+      ],
+      "expected_cost_yen": 45
+    },
+    {
+      "id": "shake_v1",
+      "recipe_id": "shake",
+      "version": 1,
+      "name_ja": "イチゴシェイク",
+      "category": "drink",
+      "style": "drink",
+      "template_id": "drink_shake",
+      "price_yen": 380,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "milk",
+          "quantity": 200,
+          "method_id": "blend",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "vanilla_ice",
+          "quantity": 80,
+          "method_id": "ready",
+          "slot_id": "ice"
+        },
+        {
+          "ingredient_id": "strawberry",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "fruit"
+        }
+      ],
+      "expected_cost_yen": 123
+    },
+    {
+      "id": "sundae_v1",
+      "recipe_id": "sundae",
+      "version": 1,
+      "name_ja": "チョコサンデー",
+      "category": "dessert",
+      "style": "dessert",
+      "template_id": "dessert_sundae",
+      "price_yen": 350,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "vanilla_ice",
+          "quantity": 80,
+          "method_id": "ready",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "chocolate",
+          "quantity": 15,
+          "method_id": "ready",
+          "slot_id": "chocolate"
+        }
+      ],
+      "expected_cost_yen": 65
+    },
+    {
+      "id": "donut_sweet_v1",
+      "recipe_id": "donut_sweet",
+      "version": 1,
+      "name_ja": "チョコドーナツ",
+      "category": "dessert",
+      "style": "dessert",
+      "template_id": "dessert_donut",
+      "price_yen": 220,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "donut",
+          "quantity": 1,
+          "method_id": "ready",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "chocolate",
+          "quantity": 15,
+          "method_id": "ready",
+          "slot_id": "chocolate"
+        }
+      ],
+      "expected_cost_yen": 65
+    },
+    {
+      "id": "strawberry_pie_v1",
+      "recipe_id": "strawberry_pie",
+      "version": 1,
+      "name_ja": "イチゴパイ",
+      "category": "dessert",
+      "style": "dessert",
+      "template_id": "dessert_pie",
+      "price_yen": 280,
+      "packaging_cost_yen": 10,
+      "parts": [
+        {
+          "ingredient_id": "pie_shell",
+          "quantity": 1,
+          "method_id": "bake",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "strawberry",
+          "quantity": 30,
+          "method_id": "raw",
+          "slot_id": "fruit"
+        },
+        {
+          "ingredient_id": "sugar",
+          "quantity": 5,
+          "method_id": "ready",
+          "slot_id": "sugar"
+        }
+      ],
+      "expected_cost_yen": 82
+    }
+  ],
+  "sets": [
+    {
+      "id": "classic_set_v1",
+      "recipe_id": "classic_set",
+      "version": 1,
+      "name_ja": "ハンバーガーセット",
+      "category": "set",
+      "price_yen": 700,
+      "packaging_cost_delta_yen": 0,
+      "components": [
+        {
+          "recipe_version_id": "classic_v1",
+          "count": 1
+        },
+        {
+          "recipe_version_id": "fries_v1",
+          "count": 1
+        },
+        {
+          "recipe_version_id": "cola_v1",
+          "count": 1
+        }
+      ],
+      "expected_cost_yen": 202
+    },
+    {
+      "id": "double_set_v1",
+      "recipe_id": "double_set",
+      "version": 1,
+      "name_ja": "ダブルチーズセット",
+      "category": "set",
+      "price_yen": 990,
+      "packaging_cost_delta_yen": 0,
+      "components": [
+        {
+          "recipe_version_id": "double_cheese_v1",
+          "count": 1
+        },
+        {
+          "recipe_version_id": "fries_v1",
+          "count": 1
+        },
+        {
+          "recipe_version_id": "cola_v1",
+          "count": 1
+        }
+      ],
+      "expected_cost_yen": 290
+    }
+  ],
+  "initial_menu": [
+    "classic_v1",
+    "fries_v1",
+    "cola_v1",
+    "classic_set_v1"
+  ]
+}
