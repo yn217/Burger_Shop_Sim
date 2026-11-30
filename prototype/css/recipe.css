@@ -99,3 +99,7 @@
 .syn-list { font-size: 16px; font-weight: 700; line-height: 1.7; }
 
 .bottom-band { position: absolute; left: 0; top: 842px; width: 1672px; height: 99px; background: linear-gradient(180deg, rgba(20,10,4,.6), rgba(20,10,4,.85)); }
+
+/* explicit placeholder marker (data_and_persistence_contract.md §2) */
+.ph-tag { position: absolute; right: 8px; top: 8px; z-index: 5; padding: 1px 8px; border-radius: 6px; background: rgba(60, 40, 20, .78); color: #ffe7a8; font-size: 13px; font-weight: 900; font-style: normal; letter-spacing: 0; line-height: 20px; white-space: nowrap; pointer-events: auto; }
+.ph-tag.static { position: static; margin-left: 12px; }

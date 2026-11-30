@@ -88,7 +88,7 @@
     var tabs = '<span class="eq-tabs"><button data-eqview="list" class="' + (EQ.view === "list" ? "on" : "") + '">一覧</button><button data-eqview="layout" class="' + (EQ.view === "layout" ? "on" : "") + '">配置図</button></span>';
     if (EQ.view === "layout") {
       h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（小型店 12×8タイル・増設枠 ' + used + " / " + max + "）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
-        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i class="dash"></i>空きの増設枠（購入すると順に置かれます）</p></div></div>';
+        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i class="dash"></i>空きの増設枠（購入すると順に置かれます）<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています">仮画像（図形で表示）</span></p></div></div>';
     } else {
     h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
     h += '<div class="eq-row eq-head"><span class="n">設備</span><span class="u">用途</span><span class="c">能力</span><span class="z">大きさ</span><span class="p">価格</span><span class="k">設置</span><span class="b"></span></div>';

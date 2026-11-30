@@ -414,7 +414,7 @@
     var h = '<div class="eva-dim"></div><img class="eva-plate" src="placeholder/plate_event_announce.png" alt="">';
     // title: the event's transparent title art when Codex has delivered one (mockup 21 lettering), else the name shrunk to fit 556px
     var tArt = TITLE_ART[def.id] || (TITLE_PLACEHOLDER.indexOf(def.id) >= 0 ? "placeholder/titles/" + def.id + ".png" : null), tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
-    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
+    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt && !TITLE_ART[def.id] ? '<i class="ph-tag" title="正式な題字画像が未納品のため仮表示しています">仮画像</i>' : "") + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
     h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
     h += '<div class="eva-hero abs" ' + box(500, 300, 580, 296) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
     h += '<div class="eva-per abs" ' + box(1166, 192, 360, 44) + ">" + range(s) + "</div>";

@@ -33,7 +33,7 @@
     bun_donut_top: "bun_plain_top", bun_donut_bottom: "bun_plain_bottom", bacon: "beef_cutlet", bbq: "demi", hot_sauce: "ketchup", teriyaki: "demi", chocolate: "demi", whipped_cream: "mayo", strawberry: "tomato", local_egg: "cheddar", local_pasta: "onion" };
   // sesame buns: same shape and colour as the plain bun at stack size, so they share its sprite
   ["top", "bottom"].forEach(function (k) { if (!LAYER_ART["bun_sesame_" + k]) LAYER_ART["bun_sesame_" + k] = LAYER_ART["bun_plain_" + k]; });
-  Object.keys(LAYER_VARIANT).forEach(function (id) { var b = LAYER_ART[LAYER_VARIANT[id]]; if (b && !LAYER_ART[id]) LAYER_ART[id] = { file: id + "_layer.png", dir: "placeholder/layers/", h: b.h, top: b.top, bottom: b.bottom }; });
+  Object.keys(LAYER_VARIANT).forEach(function (id) { var b = LAYER_ART[LAYER_VARIANT[id]]; var real = (M.layerArt || []).indexOf(id) >= 0; if (b && !LAYER_ART[id]) LAYER_ART[id] = { file: id + "_layer.png", dir: real ? null : "placeholder/layers/", h: b.h, top: b.top, bottom: b.bottom }; });
   // regional items that look like a base item reuse its stack sprite until Codex delivers their own (kakogawa_local_foods.md §5)
   [["local_katsumeshi_demi", "demi"], ["local_oval_tomato", "tomato"], ["shikata_beef_cutlet", "beef_cutlet"], ["local_wagyu_patty", "beef_patty"]].forEach(function (a) { if (!LAYER_ART[a[0]]) LAYER_ART[a[0]] = LAYER_ART[a[1]]; });
   /* stage fit (01_burger_development.png): the classic bun is ~435px wide, the whole burger ~418px tall,
@@ -398,6 +398,10 @@
           stack.appendChild(node);
         }
       }
+      // data_and_persistence_contract.md §2: missing art is shown as an explicit placeholder
+      var ph = {}; expanded.forEach(function (x) { if (!x.art || x.art.dir) ph[x.id] = eng.ingredient(x.id).name_ja; });
+      var phn = Object.keys(ph).map(function (k) { return ph[k]; });
+      if (phn.length) { var tag = el("div", "ph-tag", "仮画像：" + esc(phn.slice(0, 3).join("・")) + (phn.length > 3 ? " ほか" + (phn.length - 3) : "")); tag.title = "正式な積層画像が未納品のため仮表示しています：" + phn.join("・"); stack.appendChild(tag); }
     }
   }
   function render() { renderList(); renderStrip(); renderScore(); renderStage(); }
