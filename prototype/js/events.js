@@ -1,4 +1,4 @@
-﻿/* UI18 イベント — EVT01 年間カレンダー (11_event_festival_calendar.png), EVT02 発生告知 (12_…),
+/* UI18 イベント — EVT01 年間カレンダー (11_event_festival_calendar.png), EVT02 発生告知 (12_…),
  * EVT03 終了結果 (13_…), EVT04–09 イベント詳細 (14–19_…, one template, themes from data/events.json).
  * Every date, effect, mission and result comes from the simulation (sim.fairSchedule / state.events). */
 (function () {
