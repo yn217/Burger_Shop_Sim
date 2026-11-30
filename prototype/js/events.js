@@ -100,6 +100,16 @@
     if (r.cash) out.push("報奨金 " + fmtYen(r.cash)); if (r.reputation) out.push("評判 +" + r.reputation); if (r.decoration) out.push("店舗装飾「" + r.decoration + "」"); if (r.recipe_ja) out.push("レシピ解放「" + r.recipe_ja + "」"); if (r.rp) out.push("研究ポイント +" + r.rp);
     return out.join("・");
   }
+  var PROG_KIND = { sell: ["対象商品の販売数", "食"], sell_kinds: ["対象商品の販売種類", "種類"], purchase: ["対象食材の仕入れ数", "個"], visitors: ["期間中の来客数", "人"], revenue: ["期間中の売上", "円"] };
+  function rewardParts(r) { // icon keys match placeholder/rw_*.png (cut from mockup 12 by tools/make_plates.py)
+    var out = [];
+    if (r.recipe_ja) out.push({ icon: "recipe", k: "限定レシピ解放", v: "「" + r.recipe_ja + "」" });
+    if (r.decoration) out.push({ icon: "decoration", k: "店舗装飾", v: "「" + r.decoration + "」" });
+    if (r.cash) out.push({ icon: "cash", k: "報奨金", v: fmtYen(r.cash) });
+    if (r.reputation) out.push({ icon: "reputation", k: "評判アップ", v: "+" + r.reputation });
+    if (r.rp) out.push({ icon: "bonus", k: "研究ポイント", v: "+" + r.rp });
+    return out;
+  }
   function progText(m, p) {
     if (!p) return "";
     if (m.type === "revenue_ratio") return p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）";
@@ -499,34 +509,79 @@
   ["spring_new_life", "egg_tomato_fair", "river_marche", "summer_burger_fair", "river_festival", "fig_fair", "autumn_fair", "katsumeshi_fes", "meat_offal_fes", "strawberry_fair", "spring_gourmet"].forEach(function (id) { TITLE_ART[id] = "assets/events/titles/" + id + "_title_wide.png"; });
   // placeholder lettering until Codex delivers the title art (tools/make_title_placeholders.py)
   var TITLE_PLACEHOLDER = []; // fairs whose title art is not delivered yet (tools/make_title_placeholders.py); all 11 have art now
+  function hasScreen(kind, id) { var e = window.BURGER_MASTER.eventScreens || {}; return (e[kind] || []).indexOf(id) >= 0; }
   function announceModal(n) {
     var S = sim(), def = S.eventDef(n.id), s = schedule().filter(function (x) { return x.def.id === n.id && x.start === n.start; })[0] || S.fairSchedule(G.cal(n.start).year).filter(function (x) { return x.def.id === n.id; })[0];
-    var items = S.fairItems(def), a = s.live, m0 = def.missions.filter(function (m) { return m.type === "sell"; })[0];
+    var items = S.fairItems(def), a = s.live, m0 = def.missions.filter(function (m) { return m.type === "sell"; })[0] || def.missions.filter(function (m) { return PROG_KIND[m.type]; })[0];
     // plate = the 12_ mockup panel (character, frame, banner, labels, buttons); coordinates below are stage px
-    var h = '<div class="eva-dim"></div><img class="eva-plate" src="placeholder/plate_event_announce.png" alt="">';
+    // the fair's own announce image (Codex, layout of mockup 12, numbers left blank) is used as-is: only numbers and states are drawn.
+    // Without it the shared plate (12 with the title / art / texts painted out) is a fallback marked 仮画像.
+    var full = hasScreen("announce", def.id);
+    var h = '<div class="eva-dim"></div>' + (full ? '<img class="eva-full" src="assets/events/announce/' + def.id + '.png" alt="">' : '<img class="eva-plate" src="placeholder/plate_event_announce.png" alt=""><i class="ph-tag eva-ph" title="このフェア専用の告知画像が未納品のため、共通の下地に文字を重ねて仮表示しています">仮画像</i>');
     // title: the event's transparent title art when Codex has delivered one (mockup 21 lettering), else the name shrunk to fit 556px
     var tArt = TITLE_ART[def.id] || (TITLE_PLACEHOLDER.indexOf(def.id) >= 0 ? "placeholder/titles/" + def.id + ".png" : null), tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
-    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt && !TITLE_ART[def.id] ? '<i class="ph-tag" title="正式な題字画像が未納品のため仮表示しています">仮画像</i>' : "") + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
-    h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
-    h += '<div class="eva-hero abs" ' + box(500, 346, 580, 250) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
+    if (full) h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + "><b></b><em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
+    else h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt && !TITLE_ART[def.id] ? '<i class="ph-tag" title="正式な題字画像が未納品のため仮表示しています">仮画像</i>' : "") + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
+    if (!full) h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
+    if (!full) h += '<div class="eva-hero abs" ' + box(500, 346, 580, 250) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
     h += '<div class="eva-per abs" ' + box(1166, 192, 360, 44) + ">" + range(s) + "</div>";
     h += '<div class="eva-bonus abs" ' + box(1206, 318, 132, 52) + ">" + pct(def.effect.item_bonus) + "</div>";
     h += '<div class="eva-vis abs" ' + box(1424, 320, 124, 44) + ">" + (def.effect.visitors ? "（期間中は<br>来客数 " + pct(def.effect.visitors) + "）" : "（来客数の<br>補正なし）") + "</div>";
-    h += '<div class="eva-tg abs" ' + box(1128, 424, 444, 132) + ">" + items.slice(0, 4).map(function (it) { return "<div>" + itemArt(it) + "<span>" + esc(it.name || it.id) + (it.known ? "" : "<small>（未統合）</small>") + "</span></div>"; }).join("") + "</div>";
+    if (!full) h += '<div class="eva-tg abs" ' + box(1128, 424, 444, 132) + ">" + items.slice(0, 4).map(function (it) { return "<div>" + itemArt(it) + "<span>" + esc(it.name || it.id) + (it.known ? "" : "<small>（未統合）</small>") + "</span></div>"; }).join("") + "</div>";
     [602, 654, 706].forEach(function (y, i) {
       var m = def.missions[i]; if (!m) return;
       var done = a && a.missions[m.id];
       // long texts shrink to fit one line (digits are drawn 1.24× larger); at the 14px floor they wrap as one text block
       var mt = missionText(m), mfs = Math.max(14, Math.min(21, Math.floor(280 / (mt.length + (mt.match(/\d/g) || []).length * .3 + (done ? 2 : 0)))));
+      if (full) { if (done) h += '<div class="eva-done abs" ' + box(500, y, 40, 44) + ">✔</div>"; return; }
       h += '<div class="eva-mt abs' + (done ? " done" : "") + '" ' + box(546, y, 296, i === 2 ? 52 : 44) + ' style="font-size:' + mfs + 'px"><span>' + mt.replace(/(\d+%?)/g, "<em>$1</em>") + (done ? " ✔" : "") + "</span></div>";
-      h += '<div class="eva-rw abs" ' + box(916, y, 268, i === 2 ? 52 : 46) + ">" + esc(rewardText(m.reward)) + "</div>";
+      // mockup 12: icon + kind (brown) over value (red) inside each reward pill
+      var rp = rewardParts(m.reward), r0 = rp[0] || { icon: "bonus", k: "報酬", v: "" };
+      h += '<div class="eva-rw abs" ' + box(920, y, 258, i === 2 ? 50 : 42) + ' title="' + esc(rewardText(m.reward)) + '"><img src="placeholder/rw_' + r0.icon + '.png" alt=""><span><small>' + esc(r0.k) + "</small>" + esc([r0.v].concat(rp.slice(1).map(function (p) { return p.k + " " + p.v; })).join("・")) + "</span></div>";
     });
-    if (m0) { var sold = a ? a.sold : 0; h += '<div class="eva-prog abs" ' + box(1222, 634, 328, 108) + "><span>対象商品の販売数</span><b><em>" + sold + "</em> / " + m0.count + '食</b><i class="bar"><i style="width:' + Math.min(100, sold / m0.count * 100) + '%"></i></i></div>'; }
+    // 現在の進行状況: the first sell mission, else the first countable one (fairs without a sell mission, e.g. sell_kinds)
+    if (m0) {
+      var pk = PROG_KIND[m0.type], pp = a ? S.missionProgress(a, m0, false) : { value: 0, goal: m0.count || m0.target || 0 }, pg = pp.goal || 1;
+      var big = m0.type === "revenue", pv = big ? yen(pp.value) : pp.value, pgs = big ? yen(pp.goal) : pp.goal;
+      h += '<div class="eva-prog abs' + (big ? " big" : "") + '" ' + box(1222, 634, 328, 108) + "><span>" + pk[0] + "</span><b><em>" + pv + "</em> / " + pgs + pk[1] + '</b><i class="bar"><i style="width:' + Math.min(100, pp.value / pg * 100) + '%"></i></i></div>';
+    }
+    // fewer than 3 missions: the unused mockup rows are covered with one note instead of empty pills
+    if (!full && def.missions.length < 3) {
+      var ny = [602, 654, 706][def.missions.length];
+      h += '<div class="eva-none abs" ' + box(484, ny - 6, 704, 762 - ny) + ">このフェアのミッションは" + def.missions.length + "つです</div>";
+    }
     h += '<button class="hit abs" ' + box(374, 772, 572, 98) + ' data-eva="go" aria-label="イベント会場へ"></button><button class="hit abs" ' + box(990, 786, 308, 68) + ' data-eva="later" aria-label="あとで確認"></button>';
     var d = $("#ev-announce"); d.innerHTML = h; d.classList.remove("hidden"); d.dataset.id = def.id;
+    // long periods (e.g. 10月10日〜11月4日) shrink to stay inside the 開催期間 box
+    var per = d.querySelector(".eva-per"), pfs = 28;
+    while (per && per.scrollWidth > per.clientWidth && pfs > 16) per.style.fontSize = --pfs + "px";
+    // mission texts: shrink until one line (a one-line span is about 1.5× its font size high); at 14px they wrap
+    // (rows 1–2 are one line in mockup 12; the taller row 3 takes two lines, so it starts at 21px and only has to fit its box)
+    // row 3 first tries one line down to 18px (avoids a lone character on line two), then two lines from 21px.
+    d.querySelectorAll(".eva-mt").forEach(function (el, i) {
+      var sp = el.firstChild, fs = parseFloat(el.style.fontSize) || 21;
+      if (!sp) return;
+      if (i === 2) {
+        fs = 21; el.style.fontSize = fs + "px";
+        while (sp.offsetHeight > fs * 1.6 && fs > 18) el.style.fontSize = --fs + "px";
+        if (sp.offsetHeight <= fs * 1.6) return;
+        fs = 21; el.style.fontSize = fs + "px";
+        while (sp.offsetHeight > el.clientHeight + 2 && fs > 14) el.style.fontSize = --fs + "px";
+        return;
+      }
+      while (sp.offsetHeight > fs * 1.6 && fs > 14) el.style.fontSize = --fs + "px";
+    });
+    // reward pills: kind + value must stay inside the pill
+    d.querySelectorAll(".eva-rw").forEach(function (el) {
+      var sp = el.querySelector("span"), fs = 16;
+      while (sp && sp.scrollHeight > el.clientHeight + 1 && fs > 11) { fs--; sp.style.fontSize = fs + "px"; sp.firstChild.style.fontSize = (fs - 1) + "px"; }
+    });
     G.pause && G.pause(true);
   }
   function closeAnnounce() { $("#ev-announce").classList.add("hidden"); G.pause && G.pause(false); }
+  // a new game or a loaded save replaces the simulation: an announcement of the old game must not stay on screen
+  var annSim = null;
+  G.on(function (s) { if (s !== annSim) { annSim = s; var d = $("#ev-announce"); if (d && !d.classList.contains("hidden")) closeAnnounce(); } });
 
   /* ---------- EVT03 result report ---------- */
   var lastResult = null;
@@ -535,18 +590,20 @@
     if (!res) { App.show("events"); return; }
     lastResult = res;
     var S = sim(), st = S.state, def = S.eventDef(res.id), c = G.cal(), items = S.fairItems(def);
-    var h = '<div class="bg" style="background-image:url(placeholder/plate_event_result.jpg)"></div>';
+    // the fair's own result image (Codex, layout of mockup 13, numbers / ranking / TOP3 interiors blank) is used as-is
+    var full = hasScreen("result", def.id);
+    var h = '<div class="bg" style="background-image:url(' + (full ? "assets/events/result/" + def.id + ".png" : "placeholder/plate_event_result.jpg") + ')"></div>' + (full ? "" : '<i class="ph-tag er-ph" title="このフェア専用の結果画像が未納品のため、共通の下地に文字を重ねて仮表示しています">仮画像</i>');
     h += '<div class="er-season abs" ' + box(330, 10, 204, 46) + "><b>" + c.season + "</b><i>" + ({ "春": "🌸", "夏": "🌻", "秋": "🍁", "冬": "⛄" }[c.season]) + "</i><span>" + c.year + "年目</span></div>";
     h += '<div class="er-date abs" ' + box(548, 12, 238, 42) + ">📅 " + c.month + "月" + c.dom + "日（" + c.weekdayJa + "）</div>";
     h += '<div class="er-val abs" ' + box(948, 14, 200, 40) + ">" + yen(st.cash) + "<small>円</small></div>";
     h += '<div class="er-val abs" ' + box(1272, 14, 160, 40) + ">" + Math.round(st.reputation) + "<small> 評判</small></div>";
     h += '<div class="er-val abs" ' + box(1556, 14, 100, 40) + ">" + (1 + st.chain.branches.length) + "<small>店舗</small></div>";
     // the fair's title art (same lettering as its announcement); without art the name shrinks to fit the 520px box
-    h += '<div class="er-name abs" ' + box(440, 196, 520, 104) + ' style="color:' + theme(def).ink + ";font-size:" + Math.min(70, Math.floor(520 / Math.max(1, def.name_ja.length))) + 'px">' +
+    if (!full) h += '<div class="er-name abs" ' + box(440, 196, 520, 104) + ' style="color:' + theme(def).ink + ";font-size:" + Math.min(70, Math.floor(520 / Math.max(1, def.name_ja.length))) + 'px">' +
       (TITLE_ART[def.id] ? '<img src="' + TITLE_ART[def.id] + '" alt="' + esc(def.name_ja) + '">' : esc(def.name_ja)) + "</div>";
     h += '<div class="er-kind abs" ' + box(286, 196, 220, 34) + ">地域イベント（" + (res.cancelled ? "中止" : "終了") + "）</div>";
     h += '<div class="er-per abs" ' + box(1084, 198, 350, 30) + ">" + range(res) + "（" + res.byDay.length + "日間）</div>";
-    h += '<div class="er-lead abs" ' + box(1000, 234, 456, 56) + ' title="' + esc(def.lead_ja) + '">' + esc(def.lead_ja) + "</div>";
+    if (!full) h += '<div class="er-lead abs" ' + box(1000, 234, 456, 56) + ' title="' + esc(def.lead_ja) + '">' + esc(def.lead_ja) + "</div>";
     var bonusRev = res.byDay.reduce(function (s2, d) { return s2 + d.revenue; }, 0) - (res.baseline ? res.baseline.revenue * res.byDay.length : 0);
     var visRatio = res.baseline && res.baseline.visitors ? res.visitors / (res.baseline.visitors * res.byDay.length) - 1 : null;
     var top = Object.keys(res.soldBy).sort(function (x, y) { return res.soldBy[y] - res.soldBy[x]; });
@@ -563,7 +620,7 @@
     h += '<div class="er-chart abs" ' + box(890, 380, 350, 180) + '><div class="lg"><i class="a"></i>通常営業（開催前7日平均）<br><i class="b"></i>' + esc(def.name_ja) + "（今回）</div>";
     res.byDay.forEach(function (d, i) {
       var bh = d.revenue / max * 120, base = res.baseline ? res.baseline.revenue / max * 120 : 0;
-      h += '<i class="col a" style="left:' + (40 + i * gw + gw * .12) + "px;width:" + gw * .34 + "px;height:" + base + 'px"></i><i class="col b" style="left:' + (40 + i * gw + gw * .5) + "px;width:" + gw * .34 + "px;height:" + bh + 'px"></i><span class="x" style="left:' + (40 + i * gw) + "px;width:" + gw + 'px">' + (i + 1) + "日目</span>";
+      h += '<i class="col a" style="left:' + (40 + i * gw + gw * .12) + "px;width:" + gw * .34 + "px;height:" + base + 'px"></i><i class="col b" style="left:' + (40 + i * gw + gw * .5) + "px;width:" + gw * .34 + "px;height:" + bh + 'px"></i><span class="x" style="left:' + (40 + i * gw) + "px;width:" + gw + 'px">' + (i + 1) + (n <= 7 ? "日目" : "日") + "</span>";
     });
     h += "</div>";
     if (res.baseline) h += '<div class="er-bubble abs" ' + box(1146, 344, 92, 62) + ">売上<br>" + pct(res.revenue / res.byDay.length / res.baseline.revenue - 1) + "</div>";
@@ -583,15 +640,19 @@
     }).join("") + "</div>";
     h += '<div class="er-ach abs" ' + box(1296, 524, 334, 46) + ">ミッション達成 " + res.missionResults.filter(function (m) { return m.done; }).length + " / " + res.missionResults.length + "</div>";
     // top 3 event menu
-    [[330, 640], [784, 640], [1190, 640]].forEach(function (p, i) {
-      var id = top[i]; if (!id) return;
+    var cards = top.concat(def.items.filter(function (x) { return top.indexOf(x) < 0; }));
+    [[330, 640, 440], [784, 640, 396], [1190, 640, 404]].forEach(function (p, i) {
+      var id = cards[i];
+      if (!id) { h += '<div class="er-card empty abs" ' + box(p[0], p[1], p[2], 176) + ">対象商品は" + def.items.length + "品です</div>"; return; }
       var it = items.filter(function (x) { return x.id === id; })[0] || { id: id, known: true, category: S.itemCategory(id) };
       var price = (st.menu.filter(function (m) { return m.id === id; })[0] || {}).price || it.price || 0;
-      h += '<div class="er-card abs" ' + box(p[0], p[1], i === 2 ? 404 : 440, 176) + ">" + itemArt(it) + '<b class="nm">' + esc(App.menuName(id)) + '</b><div class="kv k1"><span>販売数</span><em>' + yen(res.soldBy[id]) + " 個</em></div><div class=\"kv k2\"><span>売上</span><em>" + yen(res.soldBy[id] * price) + " 円</em></div></div>";
+      h += '<div class="er-card abs" ' + box(p[0], p[1], p[2], 176) + ">" + itemArt(it) + '<i class="er-rk r' + (i + 1) + '">' + (i + 1) + '<small>位</small></i><b class="nm">' + esc(App.menuName(id)) + '</b><div class="kv k1"><span>販売数</span><em>' + yen(res.soldBy[id] || 0) + " 個</em></div><div class=\"kv k2\"><span>売上</span><em>" + yen((res.soldBy[id] || 0) * price) + " 円</em></div></div>";
     });
-    h += '<div class="er-voice abs" ' + box(30, 640, 260, 170) + ">" + (res.cancelled ? "フェアは中止しました。<br>次の機会にまた挑戦しましょう！" : esc(def.name_ja) + "、<br>" + (res.missionResults.some(function (m) { return m.done; }) ? "大成功です！" : "おつかれさまでした！") + "<br>加古川の魅力を<br>届けられましたね！") + "</div>";
+    if (!full) h += '<div class="er-voice abs" ' + box(30, 640, 260, 170) + ">" + (res.cancelled ? "フェアは中止しました。<br>次の機会にまた挑戦しましょう！" : '<span class="nm">' + esc(def.name_ja) + "、</span>" + (res.missionResults.some(function (m) { return m.done; }) ? "大成功です！" : "おつかれさまでした！") + "<br>加古川の魅力を<br>届けられましたね！") + "</div>";
     h += '<button class="hit abs" ' + box(214, 850, 332, 70) + ' data-er="detail"></button><button class="hit abs" ' + box(584, 848, 462, 74) + ' data-er="next"></button><button class="hit abs" ' + box(1084, 848, 372, 74) + ' data-er="normal"></button>';
-    $("#view-event-result").innerHTML = h;
+    var root = $("#view-event-result"); root.innerHTML = h;
+    var vn = root.querySelector(".er-voice .nm"), vfs = 20;
+    while (vn && vn.scrollWidth > 224 && vfs > 12) vn.style.fontSize = --vfs + "px";
   }
 
   /* ---------- notices (fired by the simulation; showing or skipping them never changes effects) ---------- */

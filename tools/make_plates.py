@@ -236,6 +236,33 @@ PLATES["event_result"] = ("events/13_event_result_report", 0, [
 
 # EVT02 イベント発生告知 (12): only the modal panel (+ banner) is used, over the dimmed current screen.
 # The character, frame, banner, labels and buttons stay; fair title, hero art, values and missions are drawn in HTML.
+def build_reward_icons():
+    # reward icons cut from the mockups (EVT02 reward pills, coin stack, header star): the background is removed by a
+    # flood fill from the crop border over pixels close to the border colour (the icons have dark outlines).
+    from collections import deque
+    srcs = {"recipe": ("12_event_announcement_modal", (932, 598, 992, 647)), "decoration": ("12_event_announcement_modal", (922, 652, 992, 701)),
+            "bonus": ("12_event_announcement_modal", (920, 708, 994, 758)), "cash": ("12_event_announcement_modal", (1136, 300, 1204, 362)),
+            "reputation": ("12_event_announcement_modal", (1200, 8, 1238, 44))}
+    for name, (mock, box) in srcs.items():
+        im = Image.open(os.path.join(ROOT, "assets", "mockups", "events", mock + ".png")).convert("RGBA").crop(box)
+        w, h = im.size; px = im.load(); seen = [[False] * h for _ in range(w)]; q = deque()
+        for x in range(w):
+            q.append((x, 0)); q.append((x, h - 1))
+        for y in range(h):
+            q.append((0, y)); q.append((w - 1, y))
+        bg = [px[x, y] for x, y in q]
+        def near(c): return min(sum(abs(c[i] - b[i]) for i in range(3)) for b in bg[::7]) < 60
+        while q:
+            x, y = q.popleft()
+            if x < 0 or y < 0 or x >= w or y >= h or seen[x][y]: continue
+            seen[x][y] = True
+            if not near(px[x, y]): continue
+            px[x, y] = (0, 0, 0, 0)
+            q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+        a = im.getchannel("A").filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.6)); im.putalpha(a)
+        im.save(os.path.join(OUT, "rw_" + name + ".png"), optimize=True)
+    print("reward icons")
+
 def build_announce():
     from PIL import ImageDraw
     im = Image.open(os.path.join(ROOT, "assets", "mockups", "events", "12_event_announcement_modal.png")).convert("RGB")
@@ -269,8 +296,13 @@ def build_announce():
     for b, c in (((84, 282, 244, 454), (255, 255, 255)), ((1166, 192, 1526, 236), (253, 248, 240)), ((1206, 318, 1338, 370), (253, 245, 217)),
                  ((1424, 320, 1548, 364), (250, 245, 222)), ((1128, 424, 1572, 556), (253, 252, 245)),
                  ((546, 602, 842, 646), (248, 247, 246)), ((546, 654, 842, 698), (248, 247, 246)), ((546, 706, 842, 758), (250, 250, 247)),
-                 ((916, 600, 1184, 760), (253, 252, 249)), ((1222, 634, 1550, 742), (251, 238, 222))):
+                 ((1222, 634, 1550, 742), (251, 238, 222))):
         flat_fill(im, b, c)
+    # reward pills: three separate rounded pills (the first with the gold "special" rim); only the inside
+    # (icon, sparkles, text) is painted, the rims stay. Icons per reward type are drawn in HTML.
+    for b, c in (((920, 600, 1178, 643), (254, 234, 215)), ((919, 655, 1178, 697), (253, 240, 212)), ((919, 707, 1178, 756), (254, 249, 235))):
+        im.paste(c, b)
+    build_reward_icons()
     x0, y0, x1, y1 = 70, 48, 1606, 892
     out = im.crop((x0, y0, x1, y1)).convert("RGBA")
     mask = Image.new("L", out.size, 0); d = ImageDraw.Draw(mask)
