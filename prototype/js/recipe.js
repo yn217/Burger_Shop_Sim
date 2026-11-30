@@ -29,7 +29,8 @@
   };
   /* stage fit (01_burger_development.png): the classic bun is ~435px wide, the whole burger ~418px tall,
      bottom of the bun at y≈438 of the 640×500 stage. Sprites have an 8px transparent margin; bun body = 360 of 512px. */
-  var STAGE_FIT = { bunW: 435, maxH: 418, bottom: 438, margin: 8, bunPx: 360 };
+  // bunW ≈ the mockup's burger width (~500px); fillings nest a little (squash) so the stack stays as flat as the mockup
+  var STAGE_FIT = { bunW: 500, maxH: 430, bottom: 448, margin: 8, bunPx: 360, squash: .68 };
   var EMOJI = { protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", sweet: "🍫", special: "⭐", sauce: "🥫", seasoning: "🧂", bun_top: "🍔", bun_bottom: "🍔" };
   var SPECIFIC_EMOJI = { chicken_patty: "🍗", bacon: "🥓", egg: "🍳", white_fish: "🐟", shrimp_cutlet: "🍤", pickle: "🥒", avocado: "🥑", pineapple: "🍍", strawberry: "🍓", anko: "🫘", whipped_cream: "🍦", chocolate: "🍫", natto: "🫘", takoyaki: "🐙", ketchup: "🍅", mayo: "🥚", tartar: "🥚", hot_sauce: "🌶", salt: "🧂", nori_salt: "🧂", mozzarella: "🧀", blue_cheese: "🧀" };
   var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放" };
@@ -326,12 +327,14 @@
         var ing = eng.ingredient(p.ingredient_id), count = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
         for (var n = 0; n < count; n++) expanded.push({ id: p.ingredient_id, art: LAYER_ART[p.ingredient_id] || null, ing: ing });
       });
-      var rawHeight = expanded.reduce(function (sum, x) { return sum + (x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5)); }, 0);
+      // fillings sit pressed into each other (contact overlap); the buns keep their full height
+      function step(x, i) { var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5); return i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash; }
+      var rawHeight = expanded.reduce(function (sum, x, i) { return sum + step(x, i); }, 0);
       var head = expanded[0].art ? expanded[0].art.top - STAGE_FIT.margin : 0; // visible part of the top bun above its anchor
       var scale = Math.min(STAGE_FIT.bunW / STAGE_FIT.bunPx, STAGE_FIT.maxH / (rawHeight + head)), canvasW = 512 * scale, currentAnchor = 0;
       expanded.forEach(function (x, i) {
         x.top = currentAnchor - (x.art ? x.art.top : 0) * scale;
-        currentAnchor += (x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5)) * scale;
+        currentAnchor += step(x, i) * scale;
       });
       var yOffset = STAGE_FIT.bottom - currentAnchor, xOffset = (640 - canvasW) / 2;
       // Paint from the bottom bun upward so each upper ingredient covers only its contact seam.
