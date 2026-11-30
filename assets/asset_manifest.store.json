@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "asset_id": "store_floor_kitchen",
+      "category": "store_tile",
+      "ingredient_or_equipment_id": null,
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/tiles/floor_kitchen.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 64,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "tile_origin": {
+        "x": 64,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Kitchen y=0–2, cool ceramic tile. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "0541db9db92ef3cbae791dd4694371891e8ea16d59be5829dfd1caa1297216bc"
+    },
+    {
+      "asset_id": "store_floor_aisle",
+      "category": "store_tile",
+      "ingredient_or_equipment_id": null,
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/tiles/floor_aisle.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 64,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "tile_origin": {
+        "x": 64,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Staff aisle y=3, light stone tile. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "9c59933c084f7c8b4eaf22a88ccfbf9aa9cf7d8e245b3f4b7b53e27c2ebacf3a"
+    },
+    {
+      "asset_id": "store_floor_dining",
+      "category": "store_tile",
+      "ingredient_or_equipment_id": null,
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/tiles/floor_dining.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 64,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "tile_origin": {
+        "x": 64,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Customer zone y=4–7, warm wooden planks. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "efd49f8a4dcaf313797c8c7e522e74a8ff4d839c269813e3cbfcd2d1035b6aac"
+    },
+    {
+      "asset_id": "store_grill",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "grill",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/grill.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 192,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 128,
+        "y": 150
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 54
+      },
+      "footprint": [
+        2,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Griddle plate, rear guard and four red controls. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "52f4e6d5a01169facaf8bb665ac2bcb37314a5d32346157c460c2f6c8f3a279f"
+    },
+    {
+      "asset_id": "store_fryer",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "fryer",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/fryer.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 192,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 128,
+        "y": 150
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 54
+      },
+      "footprint": [
+        2,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Fryer with two wire baskets and handles. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "7b23861459d0a78add69d2ff7b7958ff60ffbd36a1d903f68121613b84cb55f2"
+    },
+    {
+      "asset_id": "store_toaster",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "toaster",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/toaster.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Two top slots and an orange front control. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "778f38c0dc45fd9a3fe25e7e67fad830246d07bf765bf8418c07887090c412c5"
+    },
+    {
+      "asset_id": "store_worktop",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "worktop",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/worktop.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 192,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 128,
+        "y": 150
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 54
+      },
+      "footprint": [
+        2,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Steel assembly table with wooden work surface. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "b3e400bc3565d43abe970e678fe53c58c98dbc0763c603db093ca10872e56540"
+    },
+    {
+      "asset_id": "store_fridge",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "fridge",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/fridge.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Tall one-door upright refrigerator. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "6346254508691be3c972d85a68ffe4dfd673d7d1ccc6b8ff977bb1c1513a8d70"
+    },
+    {
+      "asset_id": "store_freezer",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "freezer",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/freezer.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Blue two-drawer freezer. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "2396cf09c765414a5bc178ab00fd9e2ce22a6a10fe19b5d69adb21812ac2bcd6"
+    },
+    {
+      "asset_id": "store_drink_machine",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "drink_machine",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/drink_machine.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Blue beverage dispenser with three controls and a drip tray. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "f073aebb84651f4b1147669aaa59adabaf5fe2bfe57bcacf4f4c262a13038b9f"
+    },
+    {
+      "asset_id": "store_packaging",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "packaging",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/packaging.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Low packaging table with two stacks of materials. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "eb6f9cc5bf44f3d0bcf7f2d48a4a1dad75bafbe0a5ebca1d8c3d70b31bd38c97"
+    },
+    {
+      "asset_id": "store_register",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "register",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/register.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Red counter with display and keyboard. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "90ea25995d1ba47415fccbfa8fa27972aed235ccfb9ab7cb52d595fa5c1ede72"
+    },
+    {
+      "asset_id": "store_seats",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "seats",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/seats.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 256,
+      "height": 216,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 128,
+        "y": 208
+      },
+      "tile_origin": {
+        "x": 128,
+        "y": 80
+      },
+      "footprint": [
+        2,
+        2
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Wooden table with four stools, drawn within the 2×2 footprint. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "c30829db2dada09b2a91a45b3eed72663e393ddddb3fbb99f653fb852dfa6e8a"
+    },
+    {
+      "asset_id": "store_blender",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "blender",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/blender.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Red motor base and translucent jug. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "292cc137523b29b3cc45d870eeeb49a9218cbea9cd501e59b3499e2e920db63d"
+    },
+    {
+      "asset_id": "store_soup_warmer",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "soup_warmer",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/soup_warmer.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Countertop warmer with inset lid and front control. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "ac4598fc8b6a4df58e500d0b39ccfbb53f06a7db233102314d2ec89938dfdbf3"
+    },
+    {
+      "asset_id": "store_oven",
+      "category": "equipment",
+      "ingredient_or_equipment_id": "oven",
+      "variant": "ui11_isometric_128x64",
+      "path": "prototype/assets/store/equipment/oven.png",
+      "source": "Original procedural SVG rasterized with Chromium at native size",
+      "license": "Original project artwork",
+      "width": 128,
+      "height": 156,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": {
+        "x": 64,
+        "y": 152
+      },
+      "tile_origin": {
+        "x": 64,
+        "y": 88
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Compact oven with a glazed door and handle. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "checksum": "a50d332482fdb834df53b4433a83b0947b0e5b997e83e0bc4145ab859fc34f4b"
+    }
+  ]
+}
