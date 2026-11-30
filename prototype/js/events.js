@@ -251,7 +251,7 @@
     if (notes) h += '<div class="evh-badge abs" ' + box(1484, 10, 32, 30) + ">" + notes + "</div>";
     h += '<button class="hit abs" ' + box(1404, 10, 116, 74) + ' data-ev="notices" aria-label="お知らせ"></button>';
     h += '<button class="hit abs" ' + box(1538, 10, 112, 74) + ' data-ev="settings" aria-label="設定"></button>';
-    h += '<div class="ev-yearpill abs" ' + box(598, 234, 168, 22) + ">" + y + "年目 4月〜翌3月</div>";
+    h += '<div class="ev-yearpill abs" ' + box(598, 234, 168, 22) + ">" + y + "年目 4月〜翌年3月</div>";
     // left menu (baked) → hit areas
     [["dashboard", 216], ["recipe", 283], ["inventory", 350], ["staff", 418], ["map", 485], ["research", 552], ["events", 622], ["report", 702], ["@save", 770]].forEach(function (m) {
       h += '<button class="hit abs" ' + box(16, m[1], 208, 58) + ' data-ev-go="' + m[0] + '"></button>';
