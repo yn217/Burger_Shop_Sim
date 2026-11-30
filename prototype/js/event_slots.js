@@ -232,6 +232,15 @@ window.EVT_SLOTS = {
   },
   "katsumeshi_fes": {
     "src": "events/24_event_katsumeshi_festival",
+    "png": [
+      {"v": "date", "drop": true},
+      {"v": "year_n", "box": [90, 8, 139, 33], "fs": 18, "cls": "dark c"},
+      {"v": "month_n", "box": [163, 6, 189, 36], "fs": 18, "cls": "top c"},
+      {"v": "dom_day", "box": [229, 6, 256, 36], "fs": 13, "cls": "top c"},
+      {"v": "left_text_dh", "drop": true},
+      {"v": "left_d", "box": [1013, 143, 1052, 168], "fs": 18, "cls": "dark c"},
+      {"v": "left_h", "box": [1080, 143, 1117, 168], "fs": 18, "cls": "dark c"}
+    ],
     "slots": [
       {"v": "date", "box": [86, 4, 388, 40], "fill": "flat", "fs": 18, "cls": "top c", "color": [58, 34, 14]},
       {"v": "weather", "box": [395, 4, 500, 40], "fill": "flat", "fs": 18, "cls": "top c", "color": [58, 34, 14]},
@@ -267,6 +276,10 @@ window.EVT_SLOTS = {
   },
   "summer_burger_fair": {
     "src": "events/20_event_summer_burger_fair",
+    "png": [
+      {"v": "left_text", "drop": true},
+      {"v": "left_days", "box": [1008, 139, 1166, 171], "fs": 19, "cls": "white"}
+    ],
     "slots": [
       {"v": "date", "box": [86, 4, 258, 40], "fill": "flat", "fs": 15, "cls": "top c"},
       {"v": "weather_icon", "box": [398, 4, 442, 40], "fill": "flat", "fs": 24, "cls": "top c"},

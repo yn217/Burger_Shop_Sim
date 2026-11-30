@@ -1042,7 +1042,7 @@
       post("sale", order.price - pack, order.price - order.cost - pack, order.id);
       order.status = "completed"; order.doneSec = S.sec;
       if (m) m.sold++;
-      S.events.active.forEach(function (a) { if (targets(eventDef(a.id), order.menuId)) { a.sold++; a.soldBy[order.menuId] = (a.soldBy[order.menuId] || 0) + 1; } });
+      S.events.active.forEach(function (a) { if (targets(eventDef(a.id), order.menuId)) { a.sold++; a.soldBy[order.menuId] = (a.soldBy[order.menuId] || 0) + 1; a.yenBy = a.yenBy || {}; a.yenBy[order.menuId] = (a.yenBy[order.menuId] || 0) + order.price; } }); // yenBy: charged prices (EVT03 売上TOP3)
       S.dayStats.completed++; S.dayStats.products[order.menuId] = (S.dayStats.products[order.menuId] || 0) + 1;
       var waited = S.sec - c.arrived; S.dayStats.waitTotal += waited;
       var over = Math.max(0, waited - c.waitLimit) / 10, clean = S.cleanliness < 50 ? 10 : 0;

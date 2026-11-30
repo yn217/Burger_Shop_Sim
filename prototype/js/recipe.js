@@ -27,6 +27,8 @@
     ketchup: { file: "ketchup_layer.png", h: 66, top: 29, bottom: 36 },
     mayo: { file: "mayo_layer.png", h: 66, top: 29, bottom: 36 }
   };
+  // every sprite in Codex's ledger uses its own height / anchors (a delivered variant must not borrow the base layer's)
+  Object.keys(M.layerAnchors || {}).forEach(function (id) { var a = M.layerAnchors[id], keep = LAYER_ART[id]; LAYER_ART[id] = { file: a.file, h: a.h, top: a.top, bottom: a.bottom }; if (keep && keep.drips) LAYER_ART[id].drips = keep.drips; });
   // regional stack sprites: placeholder recolours of the base sprite with the same anchors (tools/make_layer_variants.py)
   var LAYER_VARIANT = { local_durum_top: "bun_plain_top", local_durum_bottom: "bun_plain_bottom", shikata_rice_top: "bun_plain_top", shikata_rice_bottom: "bun_plain_bottom", local_blackrice_top: "bun_plain_top", local_blackrice_bottom: "bun_plain_bottom", local_miso_beef: "beef_patty", local_beef_hormone: "beef_patty", local_wagyu_steak: "beef_patty", local_leaf_arugula: "lettuce", local_leaf_mizuna: "lettuce", local_nori: "cheddar", local_miso: "demi", local_neginira: "demi", shikata_fig: "tomato", local_strawberry: "tomato", shikata_fig_jam: "ketchup", local_strawberry_jam: "ketchup",
     bun_brioche_top: "bun_plain_top", bun_brioche_bottom: "bun_plain_bottom", bun_rice_top: "bun_plain_top", bun_rice_bottom: "bun_plain_bottom", chicken_patty: "beef_cutlet", pork_patty: "beef_patty", wagyu: "beef_patty", chicken_cutlet: "beef_cutlet", egg: "cheddar", mozzarella: "cheddar",

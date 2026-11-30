@@ -71,9 +71,7 @@
   var ART_PH = {}; (window.BURGER_MASTER.productArtPlaceholder || []).forEach(function (id) { if (!PRODUCT_ART[id]) { PRODUCT_ART[id] = "placeholder/products/" + id + ".png"; ART_PH[id] = 1; } });
   function itemArt(it) {
     if (!it.known) return '<div class="ev-art pending"><span>?</span></div>';
-    // burgers without a finished-product photo (regional recipes): drawn from their own stack sprites
-    var stack = !PRODUCT_ART[it.id] && it.category === "burger" && App.stackSvg ? App.stackSvg(it.id) : null;
-    if (stack) return '<div class="ev-art stack">' + stack + "</div>";
+    // event screens show finished products only (Codex art or the mockup cut-out), never a re-stacked burger (coordination 20:08)
     var src = PRODUCT_ART[it.id] || (it.id.indexOf("katsumeshi") >= 0 ? "placeholder/stage_katsumeshi.png" : it.category === "burger" ? "assets/signature_burger.png" : it.category === "set" ? "placeholder/db_set.png" : null);
     if (src) return '<div class="ev-art' + (ART_PH[it.id] ? ' ph' : '') + '"><img src="' + src + '" alt=""' + (ART_PH[it.id] ? ' title="仮画像（モックから切り出し）"' : '') + '></div>';
     return '<div class="ev-art emoji">' + ({ drink: "🥤", dessert: "🍨", side: "🍗" }[it.category] || "🍔") + "</div>";
@@ -178,6 +176,11 @@
       case "start_short": var y0 = G.cal(s.start); return y0.month + "/" + y0.dom + "（" + y0.weekdayJa + "）";
       case "end_short": var y1 = G.cal(s.end); return y1.month + "/" + y1.dom + "（" + y1.weekdayJa + "）";
       case "left_d": return s.status === "active" ? s.end - S.state.day : s.status === "upcoming" ? ctx.left : "—";
+      case "year_n": return c.year;
+      case "month_n": return c.month;
+      case "dom_day": return c.dom + "日";
+      case "left_d": return s.status === "active" ? s.end - S.state.day : s.status === "upcoming" ? ctx.left : "—";
+      case "left_days": return s.status === "active" ? ctx.left + "日" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
       case "left_h": return s.status === "active" ? hoursToClose(S) : s.status === "upcoming" ? 0 : "—";
       case "left_text_dh": return s.status === "active" ? "残り " + (s.end - S.state.day) + "日 " + hoursToClose(S) + "時間" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
       case "pt_pt": return yen(sold) + " Pt";
@@ -291,8 +294,15 @@
   function slotDetail(id, def, s, items) {
     var spec = window.EVT_SLOTS[id], S = sim(), left = s.status === "active" ? s.end - S.state.day + 1 : s.start - S.state.day;
     var ctx = { S: S, s: s, a: s.live || s.result, def: def, items: items, left: left };
-    var h = '<div class="evd-back" data-evd="close"></div><div class="evd evd-slots" style="background-image:url(placeholder/plate_evt_' + id + '.jpg)">';
-    spec.slots.forEach(function (sl) {
+    var png = hasScreen("detail", id), slots = spec.slots;
+    // Codex's mockup copy (values erased, fixed labels kept) wins over our plate; its blanks sit apart from the plate's, so spec.png re-places slots by v (drop: true removes one)
+    if (png && spec.png) {
+      var by = {}; spec.png.forEach(function (o) { by[o.v] = o; });
+      slots = slots.filter(function (sl) { return !by[sl.v] || !by[sl.v].drop; }).map(function (sl) { return by[sl.v] ? Object.assign({}, sl, by[sl.v]) : sl; });
+      spec.png.forEach(function (o) { if (!o.drop && !spec.slots.some(function (sl) { return sl.v === o.v; })) slots.push(o); });
+    }
+    var h = '<div class="evd-back" data-evd="close"></div><div class="evd evd-slots" style="background-image:url(' + (png ? "assets/events/detail/" + id + ".png" : "placeholder/plate_evt_" + id + ".jpg") + ')">';
+    slots.forEach(function (sl) {
       if (sl.v === "-") return;
       var v = sl.t != null ? sl.t : slotValue(sl.v, ctx); if (v == null) return;
       var b = sl.box, st = "left:" + b[0] + "px;top:" + b[1] + "px;width:" + (b[2] - b[0]) + "px;height:" + (b[3] - b[1]) + "px" + (sl.fs ? ";font-size:" + sl.fs + "px" : "");
@@ -528,6 +538,7 @@
     d.insertAdjacentHTML("beforeend", h);
   }
   function hasScreen(kind, id) { var e = window.BURGER_MASTER.eventScreens || {}; return (e[kind] || []).indexOf(id) >= 0; }
+  var ANNOUNCE_ROWS = { fig_fair: { x: 503, w: 19, h: 20, ys: [610, 649, 688, 727] }, meat_offal_fes: { x: 503, w: 19, h: 20, ys: [603, 629, 655, 681, 707, 733] } };
   function announceModal(n) {
     var S = sim(), def = S.eventDef(n.id), s = schedule().filter(function (x) { return x.def.id === n.id && x.start === n.start; })[0] || S.fairSchedule(G.cal(n.start).year).filter(function (x) { return x.def.id === n.id; })[0];
     var items = S.fairItems(def), a = s.live, m0 = def.missions.filter(function (m) { return m.type === "sell"; })[0] || def.missions.filter(function (m) { return PROG_KIND[m.type]; })[0];
@@ -541,7 +552,8 @@
     var h = '<div class="eva-dim"></div>' + (full ? '<img class="eva-full" src="assets/events/announce/' + def.id + '.png" alt="">' : '<img class="eva-plate" src="placeholder/plate_event_announce.png" alt=""><i class="ph-tag eva-ph" title="このフェア専用の告知画像が未納品のため、共通の下地に文字を重ねて仮表示しています">仮画像</i>');
     // title: the event's transparent title art when Codex has delivered one (mockup 21 lettering), else the name shrunk to fit 556px
     var tArt = TITLE_ART[def.id] || (TITLE_PLACEHOLDER.indexOf(def.id) >= 0 ? "placeholder/titles/" + def.id + ".png" : null), tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
-    if (full) h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + "><b></b><em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
+    // per-fair image: the title is drawn; the state goes into the blank red plate under it (x546–920, y256–300)
+    if (full) h += '<div class="eva-state abs" ' + box(556, 254, 356, 46) + ">" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</div>";
     else h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt && !TITLE_ART[def.id] ? '<i class="ph-tag" title="正式な題字画像が未納品のため仮表示しています">仮画像</i>' : "") + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
     if (!full) h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
     if (!full) h += '<div class="eva-hero abs" ' + box(500, 346, 580, 250) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
@@ -549,12 +561,14 @@
     h += '<div class="eva-bonus abs" ' + box(1206, 318, 132, 52) + ">" + pct(def.effect.item_bonus) + "</div>";
     h += '<div class="eva-vis abs" ' + box(1424, 320, 124, 44) + ">" + (def.effect.visitors ? "（期間中は<br>来客数 " + pct(def.effect.visitors) + "）" : "（来客数の<br>補正なし）") + "</div>";
     if (!full) h += '<div class="eva-tg abs" ' + box(1128, 424, 444, 132) + ">" + items.slice(0, 4).map(function (it) { return "<div>" + itemArt(it) + "<span>" + esc(it.name || it.id) + (it.known ? "" : "<small>（未統合）</small>") + "</span></div>"; }).join("") + "</div>";
-    [602, 654, 706].forEach(function (y, i) {
+    // per-fair announce images list every mission; fig (4) and meat (6) use Codex's own row boxes (coordination 20:39)
+    var rowBox = full && ANNOUNCE_ROWS[def.id], rows = rowBox ? rowBox.ys : [602, 654, 706];
+    rows.forEach(function (y, i) {
       var m = def.missions[i]; if (!m) return;
       var done = a && a.missions[m.id];
       // long texts shrink to fit one line (digits are drawn 1.24× larger); at the 14px floor they wrap as one text block
       var mt = missionText(m), mfs = Math.max(14, Math.min(21, Math.floor(280 / (mt.length + (mt.match(/\d/g) || []).length * .3 + (done ? 2 : 0)))));
-      if (full) { if (done) h += '<div class="eva-done abs" ' + box(500, y, 40, 44) + ">✔</div>"; return; }
+      if (full) { if (done) h += rowBox ? '<div class="eva-done sm abs" ' + box(rowBox.x - 3, y - 6, rowBox.w + 10, rowBox.h + 10) + ">✔</div>" : '<div class="eva-done abs" ' + box(500, y, 40, 44) + ">✔</div>"; return; }
       h += '<div class="eva-mt abs' + (done ? " done" : "") + '" ' + box(546, y, 296, i === 2 ? 52 : 44) + ' style="font-size:' + mfs + 'px"><span>' + mt.replace(/(\d+%?)/g, "<em>$1</em>") + (done ? " ✔" : "") + "</span></div>";
       // mockup 12: icon + kind (brown) over value (red) inside each reward pill
       var rp = rewardParts(m.reward), r0 = rp[0] || { icon: "bonus", k: "報酬", v: "" };
@@ -627,7 +641,11 @@
     if (!full) h += '<div class="er-lead abs" ' + box(1000, 234, 456, 56) + ' title="' + esc(def.lead_ja) + '">' + esc(def.lead_ja) + "</div>";
     var bonusRev = res.byDay.reduce(function (s2, d) { return s2 + d.revenue; }, 0) - (res.baseline ? res.baseline.revenue * res.byDay.length : 0);
     var visRatio = res.baseline && res.baseline.visitors ? res.visitors / (res.baseline.visitors * res.byDay.length) - 1 : null;
-    var top = Object.keys(res.soldBy).sort(function (x, y) { return res.soldBy[y] - res.soldBy[x]; });
+    // 売上TOP3: by the money actually charged during the fair (res.yenBy); saves from before yenBy fall back to count × price.
+    // Items that sold nothing are not ranked.
+    var priceOf = function (id) { return (st.menu.filter(function (m) { return m.id === id; })[0] || {}).price || (items.filter(function (x) { return x.id === id; })[0] || {}).price || 0; };
+    var yenOf = function (id) { return res.yenBy && res.yenBy[id] != null ? res.yenBy[id] : (res.soldBy[id] || 0) * priceOf(id); };
+    var top = Object.keys(res.soldBy).filter(function (id) { return res.soldBy[id] > 0; }).sort(function (x, y) { return yenOf(y) - yenOf(x) || res.soldBy[y] - res.soldBy[x]; });
     var contrib = res.sold * 10 + res.missionResults.filter(function (m) { return m.done; }).length * 100;
     h += '<div class="er-total abs" ' + box(470, 352, 340, 58) + ">" + yen(res.revenue) + "</div>";
     h += '<div class="er-rows abs" ' + box(598, 426, 262, 140) + ">" +
@@ -661,13 +679,13 @@
     }).join("") + "</div>";
     h += '<div class="er-ach abs" ' + box(1296, 524, 334, 46) + ">ミッション達成 " + res.missionResults.filter(function (m) { return m.done; }).length + " / " + res.missionResults.length + "</div>";
     // top 3 event menu
-    var cards = top.concat(def.items.filter(function (x) { return top.indexOf(x) < 0; }));
+    var cards = top;
     [[330, 640, 440], [784, 640, 396], [1190, 640, 404]].forEach(function (p, i) {
       var id = cards[i];
-      if (!id) { h += '<div class="er-card empty abs" ' + box(p[0], p[1], p[2], 176) + ">対象商品は" + def.items.length + "品です</div>"; return; }
+      if (!id) { h += '<div class="er-card empty abs" ' + box(p[0], p[1], p[2], 176) + ">" + (i + 1) + "位 — ランク外<br><small>売上のある対象商品は" + top.length + "品です</small></div>"; return; }
       var it = items.filter(function (x) { return x.id === id; })[0] || { id: id, known: true, category: S.itemCategory(id) };
-      var price = (st.menu.filter(function (m) { return m.id === id; })[0] || {}).price || it.price || 0;
-      h += '<div class="er-card abs" ' + box(p[0], p[1], p[2], 176) + ">" + itemArt(it) + '<i class="er-rk r' + (i + 1) + '">' + (i + 1) + '<small>位</small></i><b class="nm">' + esc(App.menuName(id)) + '</b><div class="kv k1"><span>販売数</span><em>' + yen(res.soldBy[id] || 0) + " 個</em></div><div class=\"kv k2\"><span>売上</span><em>" + yen((res.soldBy[id] || 0) * price) + " 円</em></div></div>";
+
+      h += '<div class="er-card abs" ' + box(p[0], p[1], p[2], 176) + ">" + itemArt(it) + '<i class="er-rk r' + (i + 1) + '">' + (i + 1) + '<small>位</small></i><b class="nm">' + esc(App.menuName(id)) + '</b><div class="kv k1"><span>販売数</span><em>' + yen(res.soldBy[id] || 0) + " 個</em></div><div class=\"kv k2\"><span>売上</span><em>" + yen(yenOf(id)) + " 円</em></div></div>";
     });
     if (!full) h += '<div class="er-voice abs" ' + box(30, 640, 260, 170) + ">" + (res.cancelled ? "フェアは中止しました。<br>次の機会にまた挑戦しましょう！" : '<span class="nm">' + esc(def.name_ja) + "、</span>" + (res.missionResults.some(function (m) { return m.done; }) ? "大成功です！" : "おつかれさまでした！") + "<br>加古川の魅力を<br>届けられましたね！") + "</div>";
     h += '<button class="hit abs" ' + box(214, 850, 332, 70) + ' data-er="detail"></button><button class="hit abs" ' + box(584, 848, 462, 74) + ' data-er="next"></button><button class="hit abs" ' + box(1084, 848, 372, 74) + ' data-er="normal"></button>';

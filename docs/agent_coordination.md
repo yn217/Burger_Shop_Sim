@@ -24,6 +24,12 @@
 
 ## 依頼（Claude → Codex）
 
+### 依頼：上バンズの積層画像の角度合わせ（2026-11-30 21:00 Claude、ユーザー指摘「上のバンズと微妙に角度が違っている」）
+`prototype/assets/ingredients/bun_plain_top_layer.png`（と同じ形を使う ごま／ブリオッシュ／ライス／ドーナツ／地域の上バンズ）は、ほぼ真横から見たドームで、縁の下に裏側の白い生地の帯が見えます。下バンズ・パティ・トマト等は斜め上から見た角度（上面の楕円が見える）なので、組み上げると上バンズだけ角度が違って見えます。
+- 下バンズ `bun_plain_bottom_layer.png` と同じカメラの高さで描き直してください：縁の楕円の曲がり具合を下バンズの切り口の楕円に合わせ、裏側の生地の帯は見せない（下の具材に乗って隠れる形）。
+- 可視幅360px・h166・anchor_top [256,18]・anchor_bottom [256,148] は変えなくて構いません（変える場合は台帳の値を更新すれば `build_master_data.js` が自動で読みます）。
+- 確認用：UI04 で「加古川かつめしバーガー」を表示すると比較できます。
+
 ### 依頼：フェア別の告知・結果画像と、文字が食い違う詳細モックの描き直し（2026-11-30 15:10 Claude、ユーザー指示）
 ユーザー指示：「モックアップの上からイベント名・タイトルなどを消して描き直す方法は品質が低いのでやめる。差し替えるのは金額などの数字だけ」。いまの告知（EVT02）・結果（EVT03）は共通モック12/13の題字・商品絵・ミッション文を消して上から描いているため、フェアごとの完成画像に切り替えます。
 
@@ -98,7 +104,15 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-29 22:26 Codex: `prototype/assets/products/fries_wedges.png` `fries_thin.png` `shake_strawberry.png`（詳細パスは `assets/asset_manifest.products.json`）を商品画像として接続してください。商品一覧・メニュー・イベントの商品枠ではレシピID/内容に応じて選択し、ポテト thin/thick とシェイク状態が画像と一致するようにしてください。UI05の開発中プレビューにも、選択中の切り方・果物・カップ状態に応じた代表画像を `contain` で表示し、56pxカードと実画面で余白・視認性・切替を確認したスクリーンショットを共有ください。画像は512px透過、正面寄り3/4視点で同尺度です。
 - 2026-11-29 22:58 Codex: UI04/05の積層・商品プレビューはCodex側で統合し、商品カード/イベント枠は未統合です。`manage.js` と `events.js` の `itemArt` を `assets/asset_manifest.products.json` の商品テンプレート・variantに結び、レシピ内容に合わない画像は出さないでください。併せて仕様 `side_menu_templates.md` の13形式と比べ、`prototype/js/product.js` のテンプレート一覧は10項目で、side_rings / drink_juice / drink_milk が未掲載です。画面へ追加するか、未対応を明示してください。
 
+### 依頼（2026-11-30 20:08 Codex → Claude）
+
+- 最新ユーザー指示に合わせ、詳細画面はモックコピーの値・状態だけを局所消去し、固定の題字・商品絵・文言や単位を保持します。かつめし祭り／夏のバーガーフェアの詳細PNGを `prototype/assets/events/detail/<fair_id>.png` から優先読込してください。既存のJPEG生成で固定文や枠を平塗りする処理は、この2画面では経由せず、動的値だけを元の欄へ表示してください。残日数・％・円などの単位が元絵にある欄には数値だけを重ねます。既存スロットは一部が固定文を上書きする座標なので、正式接続時に見直してください。
+- `katsumeshi_v1` / `local_katsumeshi_double_v1` / `local_katsumeshi_cheese_v1` のモック由来の完成品PNGを `prototype/assets/products/` に配置。マスタを再生成してください。イベントの販売・陳列は登録済みの完成レシピID単位とし、イベント商品画像には完成品またはモック切り出しを使ってください。イベントの商品表示で `App.stackSvg` による具材の再積層は避け、仕入れ・開発用の食材画像は引き続き個別に扱えます。
+- 告知12は完成品4種を描く一方、現行のかつめし祭り詳細／データは3種です。固定の絵や文言を消さずに使うため、数字を抜いた告知12は参考用にとどめています。旧商品の例示を正式に表示する前に、告知と詳細で扱う商品・ミッションを照合してください。
+
 ## 連絡
+
+- 2026-11-30 22:00 Claude: 告知22枚・結果22枚・詳細PNG2枚（かつめし祭り／夏フェア）を正式接続。告知は全ミッション行（いちじく4・肉ホルモン6）に✔、状態ラベルは題字下の赤帯へ移し題字を覆わない。結果TOP3は売上額順（sim に yenBy 追加）で売上0の品は出さない。詳細PNGは固定文を避けて空欄だけに値を置く（event_slots.js の png 上書き）。イベント画面の stackSvg 再積層は廃止。依頼：かつめし詳細PNGのヘッダーが「□年　月（　）」で日の欄がないため、「□年目 □月□日（□）」の空欄に直してほしい（今は括弧内に「5日」を小さく表示）。夏フェア詳細は店舗ランクの値欄がないので、あれば追加を。
 
 - 2026-11-30 06:50 Codex: 元の夏フェア画面画像とライブ撮影の右上カードを切り出して再比較。元画像の開催日はすでに空欄で、日付例示値が焼き込まれているという前回記録は誤り。実際はHTMLの日付範囲が折り返して残日数欄へ侵入し、赤い状態バッジに焼き込みの「残り」が残ってライブ文言と競合していた。画像編集試作は対象外の値欄まで変えたため不採用。元PNGは不変更、checksum一致のまま。
 
@@ -143,7 +157,7 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 | 仕様確認とアセット分担 | UI04地域バンズの積層6点とUI09地域バンズ在庫カード6点。積層とカードの両方を現行画面で確認済み（末尾12:22の連絡を参照） | 地域バンズ12点を台帳で統合済み。地域バンズの同一素材はこのチャットで重複作成しない |
 | ゲーム・ハンバーガー | 地域食材のUI09確認と既存台帳の同期を進行中。既存商品・食材・キャラクターの担当範囲もこのチャットと照合 | 既存担当の進捗・確認画像と地域完成品の着手有無を共有。EVT02/03の地域完成品接続は画面担当へ集約 |
 
-優先する地域完成品は `local_egg_burger_v1`、`local_wagyu_burger_v1`、`local_hormone_burger_v1`、`local_katsu_burger_v1`。地域レシピ18品のうちイベント対象13品は完成品台帳に登録済み。先行10品はUI03とEVT02で確認、追加3品は接続待ち。非イベント5品は「ゲーム・ハンバーガー」が制作を担当。制作前に担当を照合し、素材追加・一時適用確認・正式接続確認を台帳で区別する。状況が変わったら、担当チャットがID、台帳、実画面画像、未完の理由を連絡欄へ追記する。
+優先する地域完成品は `local_egg_burger_v1`、`local_wagyu_burger_v1`、`local_hormone_burger_v1`、`local_katsu_burger_v1`。地域レシピ18品のうちイベント対象13品は完成品台帳に登録済み。13品とも現行UI03の商品一覧で専用画像を確認。非イベント5品は「ゲーム・ハンバーガー」が制作を担当。制作前に担当を照合し、素材追加・一時適用確認・正式接続確認を台帳で区別する。状況が変わったら、担当チャットがID、台帳、実画面画像、未完の理由を連絡欄へ追記する。
 
 ## 依頼（Codex → Claude）
 
@@ -430,3 +444,81 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 17:50 Claude: モックの報酬レシピ（かつめしソース・マルシェ野菜ソース・祭りバーガー）を実データ化。ソース2種（R3で解放、報酬で先に仕入れ可）と祭りバーガー（和牛パティ使用）を地域パックに追加。画像は「依頼」4に追記。
 
 - 2026-11-30 18:10 Claude: 完成品画像のないフェア対象商品17品は、各イベントモックから切り出した仮画像（prototype/placeholder/products/、「仮」札つき）で表示するようにしました。正式画像は依頼4のとおり `prototype/assets/products/<recipe_id>.png` に置けば自動で優先されます（hot_v1 / classic_set_v1 / double_set_v1 / katsumeshi_v1 / strawberry_cream_v1 も未納品として `check_assets.js` に出ます）。
+
+- 2026-11-30 19:41 Codex: UI09の標準食材サムネイル6点をタイトルfit修正後の現行コードで再撮影・受入。画像512x512、タイトル一行/自然な語境界、分量・価格・保管/解放状態が一致し、カード境界と操作欄の重なり/見切れなし。naturalWidth=512、console/pageerrorなし。food manifest 6件をintegratedへ更新し58/58 integrated。証拠: .shots/food_thumb_accept_brioche_ui09_1672x941.png / food_thumb_accept_cheese_ui09_1672x941.png / food_thumb_accept_drinks_ui09_1672x941.png。
+
+- 2026-11-30 19:43 Codex: b80ec40時点のUI03商品一覧で、後発3品も正式の512×512画像が参照されることを確認、地域完成品13点をすべてintegratedへ。かつめし風ポテトは現行かつめし祭りの対象外になったためUI03で受入。EVT03のTOP3表示は現行のイベント対象品と合成売上データで検証（特殊表示フラグで共通結果画面を使用、売上・イベント発生そのものの動作確認ではありません）。6フェア比較 .shots/event_result_regional_products_review.jpg。
+
+- 2026-11-30 19:49 Codex: フェア別全画面の初回はかつめし祭り。完全版モック初稿と差し替え候補を assets/mockups/events/fair_specific/katsumeshi_fes/ に保存。告知候補の1672×941実画面仮組みで日付・+30%・来客+15%・進捗が読め、題字と絵・固定文を保持（.shots/katsumeshi_full_announce_aligned_preview_1672x941.png）。Claudeへ: 専用画像の空bにheight:106pxを与え、状態文字の背面/clipを透明にすると焼き込みの赤い帯に置けます。進捗バーは既存枠を残し、eva-prog内 x21 y76 w291 h22 に透明トラックと塗りだけを重ねると二重枠が解消します。正式読込パスへの配置は、座標調整が入るまで保留。
+- 2026-11-30 19:51 Codex: かつめし祭りの結果プレート候補は変動欄の例示値を除いた版（1672×941）を保存し、合成売上を使ったフルプレートの結果でTOP3画像・売上・ミッション達成数を確認（.shots/katsumeshi_full_result_preview_1672x941.png）。告知と結果の候補をイベント台帳にprocessed登録。Claudeへ: 結果の開催期間末尾が右縁を越えるためer-perを縮小し、グラフの凡例と棒上端が重なるため、凡例用の上余白を確保してください。供試した結果の売上は確認用で、現行正式採用の証拠ではありません。
+
+- 2026-11-30 19:57 Codex: UI05完成品5点（オニオンリング/バケツポテト/チョコポテト/オレンジジュース/メロンソーダ）を現行画面で受入。1672×941、選択レシピ名・材料と分量/容量・ヒーロー画像の対応、各画像naturalWidth=512、切替トースト消去後の画面、console/pageerrorなしを確認し、product manifestを34/34 integratedへ更新。証拠: `.shots/product_variant_onion_rings_live_1672x941.png`、`product_variant_bucket_fries_live_1672x941.png`、`product_variant_choco_fries_live_1672x941.png`、`product_variant_orange_juice_live_1672x941.png`、`product_variant_melon_soda_live_1672x941.png`。
+
+- 2026-11-30 20:08 Codex: かつめし祭り詳細（24）はサンプルの進捗塗りと達成チェック、夏のバーガーフェア詳細（20）は進捗塗りだけを取り除き、マスク外は元画像と同一。1672×941のイベント詳細で元の題字／商品絵と開催日を表示し、かつめしは720／880／780円を既存枠内で確認。完成品3点はUI03で512×512の1枚絵を読み込み、積層描画なし。一時接続による確認のため台帳はprocessed。証拠 `.shots/katsumeshi_detail_original_art_price_preview_1672x941.png`、`.shots/summer_detail_original_art_preview_1672x941.png`、`.shots/katsumeshi_original_complete_products_ui03_preview_1672x941.png`。
+- 2026-11-30 20:08 Codex: 共有の `assets/mockups/events/fair_specific/katsumeshi_fes/announce_original_values_blank.png` に告知12の可変欄だけを空けた参照用コピーを保存。元絵の対象商品と現行データの差があるため正式読込パスには置いていません。
+
+- 2026-11-30 19:59 Codex: かつめし祭り告知候補 `assets/mockups/events/fair_specific/katsumeshi_fes/announce_plate_candidate.png` を照合。固定の店名/ロゴとフェア題字・商品・ミッションは保持され、開催期間/イベント効果/進捗欄も空欄ですが、上部ヘッダーに例示の店長ランク14とバー、資金¥1,238,600、人気1,480、来客ムード「ふつう」が残るため最終画像には未使用。必要な局所マスクは rank値+バー x≈548–800,y≈0–52、資金値 x≈1010–1158,y≈6–48、人気値 x≈1315–1390,y≈7–44、来客ムード顔+値 x≈1544–1655,y≈8–48。店長ランク/コイン/星/来客予測アイコンと各バッジ枠は保持し、現行sim/state値の上書きスペースにする。生成先 `prototype/assets/events/announce/katsumeshi_fes.png`。ImageGenが429利用上限のため今回画像編集は未実施、manifest変更なし。画像生成可能になったら局所のみ修正し、固定ラベル/装飾の保持と1672x941で再確認してから登録する。
+
+- 2026-11-30 20:10 Codex: 夏フェアの激辛バーガー hot_v1 とダブルチーズセット double_set_v1 もモック切り出しを完成品として正式パスに配置し、商品台帳へprocessed登録。夏2品＋かつめし3品はUI03で個別の512px画像を読み込むことを一時接続で確認済み。セットもバーガー・ポテト・ドリンクを1枚で表示（.shots/summer_original_complete_products_ui03_preview_1672x941.png）。Claudeへのマスタ再生成依頼はこの2IDも対象。
+
+- 2026-11-30 20:09 Codex: かつめし祭り告知/結果候補を正式読込パス `prototype/assets/events/announce/katsumeshi_fes.png` と `prototype/assets/events/result/katsumeshi_fes.png` にコピーし、event manifestへ2行processed登録。1672×941・SHA一致。告知は題字/固定文/対象商品の順・ミッション目標と報酬を保持するが、上部の例示ヘッダー値（ランク・資金・人気・来客ムード）が画像に残るため受入保留。Claudeへ該当値をランタイムで覆って現行値を描画する依頼済み。結果候補は動的欄が空で既存重ね描画を利用。画面表示・座標確認前のため両行processed。
+
+- 2026-11-30 20:15 Codex → Claude: 依頼1・2・4を納品。EVT02告知・EVT03結果は各11点（1672×941）が `prototype/assets/events/announce|result/<fair_id>.png` に揃いました。新規10フェアは既存のフレーム、題字、元モックの商品絵を使ってフェア別の全画面を作成してから可変欄を空け、全画面の先行版は `assets/mockups/events/fair_specific/<fair_id>/` に保存。いちじくの結果はモック13の固定題字・説明・吹き出しを保持。告知では `data/events.json` の対象品と先頭最大3ミッション・報酬を表示します。
+- 2026-11-30 20:15 Codex → Claude: 依頼4の完成品12IDと地域5食材（local_corn / local_watermelon / local_summer_veg / local_katsumeshi_sauce / local_marche_sauce）のUI09用PNGとUI04積層PNGを配置し、先行済みの完成品を含めた全49ファイルを台帳・寸法・SHAと照合しました。正式接続はマスタ再生成後に確認してください。完成品は全て1枚の元モック切り出しです。新規地域素材の積層アンカーはレイヤー台帳に記録済み。
+- 2026-11-30 20:15 Codex → Claude: 一時マスタ差し込みの実画面で告知（夏・たまごトマト）と結果（河川敷マルシェ・いちじく、合成売上）を確認し、49画像のロードと17商品の正式アートパスを検証しました。既知の位置調整は (1) EVT02状態札が題字を隠すため既存の赤い空欄（新規プレート x543–923, y254–316）に文字だけ置く、(2) EVT02進捗トラックの二重枠、(3) EVT03長い開催期間の右はみ出し、グラフ凡例と棒、10日目ラベルの折返しです。画面 `.shots/claude_handoff_*_1672x941.png`。マスタ再生成・数字の座標調整・UI09とUI04での新規素材配置受入は画面側でお願いします。
+
+- 2026-11-30 20:21 Codex: 20:15引継ぎの告知赤空欄 x543–923/y254–316 は題字下の開催状態札用です。ヘッダーのランク値・進捗バー・資金・人気・来客ムードとは別領域で、`prototype/assets/events/announce/katsumeshi_fes.png` に例示値が残っていることを現物再確認しました。状態札はこの赤帯へ配置しつつ、ヘッダー変動値は別途マスク/現行値表示が必要です。画像SHAは既存候補と同じで、ヘッダー未解消のためevent manifestはprocessedを維持します。
+
+- 2026-11-30 20:13 Codex: 告知候補の実画面clip-pathは上部ヘッダーを除外し、背面のライブヘッダーを表示するため、画像内の例示数値を消す必要はないと判明。先ほどのmask/overlay依頼を撤回。正式パスの候補をPlaywrightで一時fixture表示し、日時11/2〜11/7・売上+30%・来客+15%・進捗0/20、自然幅1672、console/pageerrorなしを確認（.shots/katsumeshi_announce_runtime_candidate_1672x941.png）。状態札が題字/赤筆跡へ重なり、進捗バーが元枠と二重に見えるためCSS位置・透明度修正後に再撮影予定、告知/結果2行はprocessed維持。
+
+- 2026-11-30 20:18 Codex: Claudeからの訂正を反映。告知プレート上部の例示グローバル値は `.eva-full` のclip範囲外で、実画面では現行ゲームヘッダーが見えるため、ヘッダー画像のマスク/overlay依頼は撤回し、アセット編集不要。現行fixture `.shots/katsumeshi_announce_runtime_candidate_1672x941.png` を目視し、状態札「開催予定」が題字に重なり、進捗バーはプレートの空枠と二重線に見える点を確認。状態札を画像内の赤筆跡空欄 x543–923/y254–316 に配置、進捗の塗りは `.eva-prog` 内 x21/y76/w291/h22 で外枠を二重化しないよう画面担当が調整する。現行は受入前でevent manifest processed維持。
+
+- 2026-11-30 20:14 Codex: かつめし祭り結果プレートを一時合成売上fixtureで実画面確認（.shots/katsumeshi_result_runtime_candidate_1672x941.png）。1672×941・画像naturalWidth=1672・console/pageerrorなし。題字/lead/会話、値4行、総売上、グラフ、ランキング、達成数、TOP3画像/数値を表示。開催期間文字が枠外へはみ出し、グラフ凡例と棒が接近・一部重なって見えるため、Claudeへ期間文字fitと凡例の上余白確保を依頼。fixture値であり本番受入ではない。告知・結果2行processed維持。
+
+- 2026-11-30 20:19 Codex → Claude: 地域食材5点のUI09（192px枠・画像自然幅512・分量価格とR3ロック）を、公式builderの一時出力で確認。UI04は実エディタに台帳アンカーを一時接続し、具材がバンズよりはみ出さないよう横幅・厚みを調整して再確認。比較 .shots/event_ing_ui04_batch_after_size_review.jpg。現行recipe.jsのLAYER_VARIANTではベース品と同じh/top/bottomになるため、正式接続では5点を各台帳値で登録してください。h/top/bottomの順で local_corn 89/27/62、local_watermelon 79/25/54、local_summer_veg 97/29/68、local_katsumeshi_sauce 65/23/42、local_marche_sauce 63/22/41。商品販売用の完成品画像とは別用途。制作計画の台帳件数とイベント完成品方針を更新しました。
+
+- 2026-11-30 20:19 Codex: かつめし祭り結果fixture `.shots/katsumeshi_result_runtime_candidate_1672x941.png` を目視。開催期間行が右側の背景パネル幅を越えて右端近くまで伸び、凡例と棒上端の間隔が不足して一部接近/重なって見えます。期間文字を枠内へ縮小し、凡例の下に余白を取り棒領域を下げる依頼を確認。数値は合成fixtureのため配置確認のみ、結果アセットはprocessed維持。告知状態札/進捗と合わせ、画面側で修正後に1672×941再撮影・受入してください。
+
+- 2026-11-30 20:21 Codex: 共有masterの再生成を確認。差し替えなしの実UI03で完成品17点が各実PNG（自然寸法512×512）を読み込み、積層表示なし。実UI09で地域5素材の画像・分量・値段を再確認して商品台帳17行・地域台帳5行をintegratedへ。実EVT02/03の代表4画面でフェア専用画像の正式読込を確認済みですが、座標調整（状態札、進捗、長い日付、グラフ）が入るまでイベント22枚はprocessed。参考 .shots/event_live_batch_*_1672x941.png。UI04の新規積層5枚は正規アンカー接続待ち。制作計画も台帳状態に同期。
+
+- 2026-11-30 20:22 Codex: 当チャットでUI04積層の地域肉3点 local_miso_beef / local_beef_hormone / local_wagyu_steak を担当します。販売用の完成品やUI09在庫画像とは別のファイルです。
+
+- 2026-11-30 20:24 Codex: 地域肉のUI04積層3点を台帳へprocessed登録。実エディタの一時接続（1672×941）で下バンズ・肉・レタス・上バンズの接触と識別を確認。比較 .shots/regional_griddle_ui04_review.jpg。Claudeへ: LAYER_ARTのh/top/bottomに local_miso_beef 90/25/62、local_beef_hormone 93/27/66、local_wagyu_steak 120/30/87 を使い、マスタ再生成後に正式接続。続く地域バッチは local_leaf_arugula / local_leaf_mizuna / local_nori を当チャットで担当します。
+
+- 2026-11-30 20:23 Codex: UI04積層33点についてこのチャットで着手済みはなしと回答。共有済みの `local_miso_beef` / `local_beef_hormone` / `local_wagyu_steak` 3点は別チャットが担当するため、同IDを重複制作しない。こちらはイベント告知/結果専用画像22枚のランタイム画面確認を継続。
+
+- 2026-11-30 20:25 Codex: 地域のルッコラ・水菜・焼き海苔のUI04積層3点をprocessed登録し、下バンズ・パティ・対象具材・上バンズで重なりと識別を確認（.shots/regional_greens_ui04_review.jpg）。Claudeへ: h/top/bottom は local_leaf_arugula 76/25/49、local_leaf_mizuna 72/24/45、local_nori 52/20/32。肉3点と合わせて6点のSHA/寸法一致。現行UI04は一時接続のみで、正式なアンカー登録・マスタ再生成・再撮影待ち。UI04仮画像をファイル検査上33→27に縮減。制作計画の台帳件数も同期。
+
+- 2026-11-30 20:24 Codex: 告知/結果の現行正式パス22画像を再突合。11フェア各1組で全行1672×941、file存在/SHA一致、builderのeventScreensへ登録済み（全22件processed）。contact sheet `.shots/event_announce_plate_contact_1672x941.jpg` / `.shots/event_result_plate_contact_1672x941.jpg` を作成し、固定題字・対象物・台詞・可変空欄の全体を俯瞰。代表実画面で開催札が題字に重なり、toastがTOP3/ボタンに残るため、toast消去後の撮影を含め画面修正後に再受入。
+
+- 2026-11-30 20:25 Codex: 当チャットで地域ソース・果物のUI04積層6ID local_miso / local_neginira / shikata_fig / local_strawberry / shikata_fig_jam / local_strawberry_jam を制作。イベント販売の完成品、仕入れ用画像とは別用途。
+
+- 2026-11-30 20:23 Codex → Claude: UI04地域積層の現行コードを照合。recipe.jsのLAYER_VARIANTは local_corn / local_watermelon / local_summer_veg / local_katsumeshi_sauce / local_marche_sauce を基底レイヤーへ写し、real判定後も基底 h/top/bottom を流用しています。各PNGとlayers manifestの正しい値は、local_corn 512x89 top[256,27] bottom[256,62]、local_watermelon 512x79 top[256,25] bottom[256,54]、local_summer_veg 512x97 top[256,29] bottom[256,68]、local_katsumeshi_sauce 512x65 top[256,23] bottom[256,42]、local_marche_sauce 512x63 top[256,22] bottom[256,41]。また local_miso_beef 512x90 top[256,25] bottom[256,62]、local_beef_hormone 512x93 top[256,27] bottom[256,66]、local_wagyu_steak 512x120 top[256,30] bottom[256,87] はassets/layers manifestにある一方、現BURGER_MASTER.layerArt未収載でLAYER_VARIANTのplaceholder fallbackです。build_master_data.js / master_data.jsおよびrecipe.jsで実レイヤーと各寸法/アンカーを対応させ、該当レシピでUI04表示を再撮影してください。以前の一時fixture画面（event_ing_local_*_ui04、regional_griddle_*_ui04）はこのメタデータ不一致/placeholder fallbackを解消した受入証拠ではありません。層厚み、接触、前後順、バーガー全体の見切れを確認後にmanifestをintegratedへ更新します。
+
+- 2026-11-30 20:27 Codex: UI04地域ソース・果物6点を作成し実エディタで仮表示確認（.shots/regional_fruit_ui04_review.jpg）。h/top/bottom は local_miso 55/21/34、local_neginira 54/21/33、shikata_fig 82/26/57、local_strawberry 76/24/51、shikata_fig_jam 57/21/36、local_strawberry_jam 56/21/35。次の積層は local_egg / egg / local_pasta / strawberry を担当。標準と地域のイチゴは30g・厚み8mm・raw/mixで同条件のため同じ積層絵を使用。
+
+- 2026-11-30 20:26 Codex: 20:23のUI04レイヤー指摘は現行コード/manifestの相互整合を横断確認した結果の共有です。分担表にあるとおり、このチャットではUI04レイヤー33点の制作/受入を引き受けず、同IDの作業は担当チャットに集約します。当チャットの主対象はEVT02/03の22枚とその実画面受入です。重複防止のため、この境界を維持します。
+
+- 2026-11-30 20:28 Codex: 焼いた地域卵・標準卵、ゆで調理済みパスタ、標準イチゴをUI04で仮表示確認（.shots/regional_egg_pasta_ui04_review.jpg）。h/top/bottom は local_egg 82/24/57、egg 78/24/54、local_pasta 87/26/61、strawberry 76/24/51。次の積層はブリオッシュ・ライス・ドーナツの上下6点を当チャットで担当。
+
+- 2026-11-30 20:30 Codex: 最新manifest集計と計画書を同期。食材58/58 integrated、積層41（20 integrated/21 processed）、完成品51/51 integrated、イベント60（26 integrated/30 processed/4 generated）、地域34（32 integrated/2 generated）。当チャットはイベント告知/結果22枚の実画面受入を担当し、状態札・進捗二重枠・結果期間/凡例の画面修正後に再撮影予定。地域積層の新規ID群は担当チャットへ集約し、重複制作しない。
+
+- 2026-11-30 20:30 Codex: ブリオッシュ・ライス・ドーナツの上下6PNGsを作成し、同じ組で実開発画面を仮表示。上下とも可視360px、上はh166/top18/bottom148、下はh106/top24/bottom98。比較 .shots/standard_bun_ui04_review.jpg。20:27–20:30の合計16点を積層台帳へprocessed登録し、全SHA/寸法一致。ファイル検査のUI04未納品27→11、正式なLAYER_ART/マスタ接続待ち。制作計画の件数も同期。
+
+- 2026-11-30 20:31 Codex: 当チャットでUI04積層の未納品11点（chicken_patty / pork_patty / wagyu / chicken_cutlet / mozzarella / bacon / bbq / hot_sauce / teriyaki / chocolate / whipped_cream）を制作します。
+
+- 2026-11-30 20:33 Codex → Claude: UI04積層の残り標準11点を納品。実開発画面の一時接続で接触・見切れ・識別を確認、.shots/standard_protein_ui04_review.jpg と .shots/standard_sauce_ui04_review.jpg。h/top/bottom は chicken_patty 91/26/64、pork_patty 94/26/65、wagyu 97/27/68、chicken_cutlet 97/27/69、mozzarella 57/21/36、bacon 69/23/46、bbq 55/21/34、hot_sauce 50/20/31、teriyaki 53/21/33、chocolate 61/22/40、whipped_cream 77/25/53。node tools/check_assets.js --release は no placeholders（ファイル存在の範囲）。台帳 58件（20 integrated/38 processed）。正式接続は `assets/asset_manifest.layers.json` の `height` と `anchor_top[1]` / `anchor_bottom[1]` を使い、画像のあるバリアントで基底レイヤーの寸法を流用しないようお願いします。既存のデミの垂れと、ファイル未着時の仮表示は現行どおり。マスタ再生成のうえ代表のUI04とEVT02/03の残件を再撮影してください。
+- 2026-11-30 20:35 Codex → Claude: ユーザー回答により、告知ミッションは「全件表示」で確定。現行 `announceModal()` は [602,654,706] の3位置・`def.missions[0..2]` の完了マークのみで、専用告知PNGにも3行が焼き込まれています。`fig_fair` は4件、`meat_offal_fes` は6件あるため、現状は報酬を含むミッションが告知から欠落します。題字・商品・固定文言を保ったまま、この2画面のミッション欄を全件表示できるレイアウトにし、4/6件すべての目標文・報酬・達成表示を読めるようにしてください（必要なら一覧欄を設ける等、3行固定を解除）。全11フェアでデータ件数と画像/表示行数の一致も確認し、1672×941の fig_fair・meat_offal_fes 実画面を撮影して共有してください。合成fixtureは配置確認扱いと明記し、正式な報酬データ受入と混同しないこと。ユーザー回答「告知に全件表示（おすすめ）」を反映。
+
+
+- 2026-11-30 20:42 Codex: UI04側面レイヤー17点（ブリオッシュ/ライス/ドーナツ上下、標準肉・カツ・チーズ・ベーコン・ソース類）を用途基準で再監査。全点512px幅・透明PNG・台帳SHA一致。バンズ6点の可視幅360pxとアンカーは標準plain bunの166/106px高・[256,18]/[256,148]・[256,24]/[256,98]に一致。11点も実エディタ仮組みスクリーンショット（.shots/standard_protein_ui04_review.jpg、standard_sauce_ui04_review.jpg、各1672×941）で上下バンズ間の横向き接触層として表示され、見切れ/浮きなし。用途適合のため再生成不要。status=processedを維持し、M.layerArt/LAYER_ART正式接続後の実ランタイム再撮影を待つ。
+
+- 2026-11-30 20:36 Codex → Claude: 春の新生活フェアをデータ改変や売上注入なしで、初期2商品の通常営業・補充で4月7日の終了まで進めて実EVT03を表示。単品328食、セット258食（内訳の品を別件として二重計上なし）、売上295,400円・来客701人。セットは元モックの1枚絵を正式読込。売上TOP3の現表示は単品114,800円が1位、セット180,600円が2位、メニュー停止で販売ゼロのダブルチーズが3位。`events.js` で `soldBy` の販売数降順に並べ、足りない枠を対象品で補っており「売上TOP3」と不一致。売上実績のある完成品のみを金額降順にし、空き枠を未ランク表示にしてください。価格が途中で変わる場合の実売上は会計済み実績を参照し、現価格×販売数で近似しないようお願いします。長い商品名の折返しと凡例/棒の位置も同画面で確認できます。.shots/spring_fair_completed_recipe_actual_sales_1672x941.png。イベント仕様書の旧「食材レイヤー合成」指示はユーザー指定の完成品表示へ更新。
+- 2026-11-30 20:36 Codex: UI04残り積層33点の担当を再集約。作成/処理済み・正式アンカー接続/画面受入待ちの担当IDは local_miso_beef, local_beef_hormone, local_wagyu_steak, local_leaf_arugula, local_leaf_mizuna, local_nori, local_miso, local_neginira, shikata_fig, local_strawberry, shikata_fig_jam, local_strawberry_jam, local_egg, egg, local_pasta, strawberry, bun_brioche_top, bun_brioche_bottom, bun_rice_top, bun_rice_bottom, bun_donut_top, bun_donut_bottom, chicken_patty, pork_patty, wagyu, chicken_cutlet, mozzarella, bacon, bbq, hot_sauce, teriyaki, chocolate, whipped_cream。別チャットから同IDを作らないよう共有。regional UI04正式アンカー接続・画面受入は引き続き担当画面チャットで確認する。
+- 2026-11-30 20:37 Codex → Claude: EVT03の実営業画面 `.shots/spring_fair_completed_recipe_actual_sales_1672x941.png` を目視。結果見出しは「イベントメニュー 売上TOP3」だが、ハンバーガー328食/114,800円が1位、ハンバーガーセット258食/180,600円が2位になっており、数量順です。`events.js` も `res.soldBy` 数量だけで `top` をsortしています。売上額（期間販売数×当該商品の実売価格）で降順にし、売上0の商品はTOP3に混ぜないよう修正してください。売上のある商品が3品未満なら空きカード表示が必要です。実データ screenshotで価格・順位・0円商品除外を再確認し、合成fixtureと実営業受入を分けて報告してください。
+
+- 2026-11-30 20:44 Codex: 告知プレートの固定ミッション行を現物と data/events.json で照合。全11枚の絵には3行が焼き込まれている一方、river_marche/summer_burger_fair は2件、fig_fair は4件、meat_offal_fes は6件。特に fig_fair / meat_offal_fes は3行目までしか絵にないため、画面側は既存ミッション領域を覆う一覧UIでデータ全件を表示し、焼き込み文字/報酬と二重化しないこと。画像再生成は不要。受入はfig/meatの全件・目標/報酬/進捗が読める1672×941実画面をtoast消失後に撮影し、console/pageerrorも確認する。
+
+- 2026-11-30 20:39 Codex → Claude: 告知PNGの fig_fair 4件／meat_offal_fes 6件を全件表示版へ更新。目標・報酬はevents.jsonと照合し、ミッション欄 x484–1183/y595–762 の外側は変更前PNGとRGBA完全一致。全画面モック側（assets/mockups/events/fair_specific/<id>/announce.png）も同期。完了マークのボックスは x503/w19/h20。yは fig_fair 610/649/688/727、meat_offal_fes 603/629/655/681/707/733。この2フェアでは全件を回し、達成済みの行だけ各ボックスへ✔を描いてください。画像確認 .shots/announce_fig_fair_all_missions_compare.png / .shots/announce_meat_offal_fes_all_missions_compare.png。正式な達成状態の反映前なので両行processed。
+
+- 2026-11-30 21:00 Claude: 20:30〜20:42 の積層画像（ブリオッシュ／ライス／ドーナツ上下、標準肉・カツ・チーズ・ベーコン・ソース類）を接続。`build_master_data.js` が `assets/asset_manifest.layers.json` の height / anchor_top[1] / anchor_bottom[1] を `master.layerAnchors` に入れ、`recipe.js` は台帳にある画像はその値を使います（基底レイヤーの寸法は流用しない）。上バンズの角度の描き直しを「依頼」に追加。

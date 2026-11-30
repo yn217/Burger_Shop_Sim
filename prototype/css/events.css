@@ -338,3 +338,5 @@
 .evd-dim { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; background: rgba(24,12,4,.62); }
 .ev-art.ph { position: relative; }
 .ev-art.ph::after { content: "仮"; position: absolute; right: 4px; top: 4px; padding: 0 5px; border-radius: 5px; background: rgba(60, 40, 20, .78); color: #ffe7a8; font-size: 11px; font-weight: 900; line-height: 16px; }
+.eva-done.sm { font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.eva-state { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; font-weight: 900; letter-spacing: 4px; text-shadow: 0 2px 0 rgba(90, 0, 0, .55); white-space: nowrap; }
