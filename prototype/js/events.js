@@ -65,8 +65,13 @@
     melon_v1: "assets/products/melon_soda.png"
   };
   /* item art: recipe-id driven (no fixed burger art in event screens, event_mockup_baseline §3) */
+  // Codex pictures named by recipe id (M.productArt, built from prototype/assets/products/<id>.png) join the table above
+  (window.BURGER_MASTER.productArt || []).forEach(function (id) { if (!PRODUCT_ART[id]) PRODUCT_ART[id] = "assets/products/" + id + ".png"; });
   function itemArt(it) {
     if (!it.known) return '<div class="ev-art pending"><span>?</span></div>';
+    // burgers without a finished-product photo (regional recipes): drawn from their own stack sprites
+    var stack = !PRODUCT_ART[it.id] && it.category === "burger" && App.stackSvg ? App.stackSvg(it.id) : null;
+    if (stack) return '<div class="ev-art stack">' + stack + "</div>";
     var src = PRODUCT_ART[it.id] || (it.id.indexOf("katsumeshi") >= 0 ? "placeholder/stage_katsumeshi.png" : it.category === "burger" ? "assets/signature_burger.png" : it.category === "set" ? "placeholder/db_set.png" : null);
     if (src) return '<div class="ev-art"><img src="' + src + '" alt=""></div>';
     return '<div class="ev-art emoji">' + ({ drink: "🥤", dessert: "🍨", side: "🍗" }[it.category] || "🍔") + "</div>";

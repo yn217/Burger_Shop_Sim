@@ -492,5 +492,30 @@
     render(); App.show("recipe");
     App.toast(mode === "revise" ? "「" + rec.name_ja + "」を改版します（販売登録で新しい版に置き換え）" : mode === "draft" ? "仮保存の「" + rec.name_ja + "」を開きました" : "「" + rec.name_ja + "」を複製しました");
   }
+  /* A burger drawn from its stack sprites as one SVG (same anchors / squash as the UI04 stage), for screens that need a
+     product picture but have no finished-product photo (regional recipes in the event screens). Bottom-up paint order.
+     Returns null when a layer has no sprite. The svg scales to its container (viewBox, meet). */
+  function stackSvg(parts) {
+    var ex = [];
+    for (var i = parts.length - 1; i >= 0; i--) { // parts are bottom→top; the stage list is top→bottom
+      var p = parts[i], ing = eng.ingredient(p.ingredient_id), art = LAYER_ART[p.ingredient_id];
+      if (!art) return null;
+      var c = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
+      for (var n = 0; n < c; n++) ex.push({ art: art, ing: ing });
+    }
+    function step(x, i) { var h = Math.max(1, x.art.bottom - x.art.top); return i === 0 || i === ex.length - 1 ? h : h * STAGE_FIT.squash; }
+    var anchor = 0, minTop = 1e9;
+    ex.forEach(function (x, i) { x.top = anchor - x.art.top; minTop = Math.min(minTop, x.top); anchor += step(x, i); });
+    var g = "", bottom = 0;
+    for (var j = ex.length - 1; j >= 0; j--) {
+      var x = ex[j], src = (x.art.dir || "assets/ingredients/") + x.art.file;
+      g += '<image href="' + src + '" x="0" y="' + (x.top - minTop).toFixed(1) + '" width="512" height="' + x.art.h + '"/>';
+      bottom = Math.max(bottom, x.top - minTop + x.art.h);
+      if (x.art.drips) g += '<image href="assets/ingredients/' + x.art.drips.file + '" x="0" y="' + (x.top - minTop + x.art.top - x.art.drips.top).toFixed(1) + '" width="512" height="' + x.art.drips.h + '"/>';
+    }
+    var ph = ex.some(function (x) { return x.art.dir; });
+    return '<svg class="stack-svg" viewBox="40 0 432 ' + Math.ceil(bottom) + '" preserveAspectRatio="xMidYMid meet"' + (ph ? ' data-ph="1"' : "") + ">" + g + "</svg>";
+  }
+  App.stackSvg = function (recipeId) { var r = App.game.sim.getRecipe(recipeId); return r && r.category === "burger" ? stackSvg(r.parts) : null; };
   App.recipe = { state: R, recipe: recipe, engine: eng, render: render, saveRecipe: saveRecipe, register: register, load: load };
 })();

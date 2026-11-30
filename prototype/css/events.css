@@ -308,3 +308,6 @@
 /* EVT03: title art in the name box; long leads clamp to the box's two lines (full text in the tooltip) */
 .er-name img { display: block; height: 104px; max-width: 520px; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }
 .er-lead { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* regional burgers drawn from their stack sprites (App.stackSvg) */
+.ev-art.stack svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }

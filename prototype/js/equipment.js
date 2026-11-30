@@ -59,7 +59,13 @@
       var base = [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], mid = P(x + w / 2, y + d / 2);
       if (dashed) return poly(base, "rgba(255,255,255,.35)", ' stroke="#c4301f" stroke-width="2.5" stroke-dasharray="8 6"') + txt(mid, label, "#c4301f");
       var ea = SA.equipment[id];
-      if (ea && ea.fp[0] === w && ea.fp[1] === d) { // delivered art with the same footprint; label above its visible top
+      if (ea && (ea.fp[0] !== w || ea.fp[1] !== d)) { // a larger unit in a 1×1 expansion slot (e.g. a 2×1 grill): shrunk to the
+        // slot's projected width, centred on it, standing on its front vertex, so it does not cover the next slot
+        var fit = (w + d) / (ea.fp[0] + ea.fp[1]), sw = ea.w * k * fit, sh = ea.h * k * fit, fb = P(x + w, y + d);
+        return '<image href="' + ea.path + '" x="' + (mid[0] - sw / 2).toFixed(1) + '" y="' + (fb[1] - ea.fy * k * fit).toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '"/>' +
+          txt([mid[0], fb[1] - ea.fy * k * fit + 8], label, "#1e140c");
+      }
+      if (ea) { // delivered art with the same footprint; label above its visible top
         var f = P(x + w, y + d);
         return img({ path: ea.path, w: ea.w, h: ea.h, ox: ea.fx, oy: ea.fy }, f[0], f[1]) + txt([mid[0], f[1] - ea.fy * k + (ea.h > 200 ? 84 : 8) * (ea.h > 200 ? k : 1)], label, "#1e140c"); // seats canvas has ~80px of empty top
       }

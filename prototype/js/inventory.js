@@ -24,9 +24,9 @@
   }
   /* long regional names: break only at word boundaries (加古川産|イチゴ, not 加古川産イチ|ゴ) and shrink so the longest
      piece fits the ~103px title column */
-  var NAME_BREAK = /(かつめし風|加古川産|加古川の|加古川沖の|加古川|志方米|志方牛|志方|紫黒米|デュラム|小麦|ライス|バンズ|味噌漬け|仕込み|ネギニラ風|いちじく風?|イチゴ|海苔)/g;
+  var NAME_BREAK = /(かつめし風|加古川産|加古川の|加古川沖の|加古川|志方米|志方牛|志方|紫黒米|デュラム|小麦|ライス|バンズ|味噌漬け|仕込み|ネギニラ風|いちじく風?|イチゴ|海苔|ブリオッシュ|オニオン|コーン|オレンジ|コーヒー|ブルー)/g; // word starts where a long name may wrap (Codex 12:36: no breaks inside a word)
   function titleFit(name) {
-    if (!/^(加古川|志方|紫黒米|かつめし)/.test(name)) return ">" + esc(name);
+    if (name.length <= 5) return ">" + esc(name);
     var parts = name.replace(NAME_BREAK, "$1").split("").filter(Boolean);
     var longest = Math.max.apply(null, parts.map(function (x) { return x.length; }));
     return ' style="word-break:keep-all;font-size:' + Math.max(14, Math.min(20, Math.floor(104 / longest))) + 'px">' + parts.map(esc).join("<wbr>");

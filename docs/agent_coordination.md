@@ -123,11 +123,11 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 | 担当チャット | 現在の分担 | 次に確認するもの |
 |---|---|---|
-| アセットを分担して用意 | イベント素材・地域画像・UI画像の取りまとめ。EVT02告知題字11件は現行画面で確認済み。UI11床3種と設備13種は台帳に登録し、1672×941の初期配置・3枠増設に仮適用済み | 画面担当のUI11正式接続後に受入。EVT07/08対象の地域完成品4品は現行告知に仮適用済み。正式接続後に受入 |
+| アセットを分担して用意 | イベント素材・地域画像・UI画像の取りまとめ。EVT02告知題字11件は現行画面で確認済み。UI11床3種と設備13種は正式接続し、初期配置と4枠購入後を1672×941で確認済み | UI11の複数マス設備の増設表示を調整。EVT07/08対象の地域完成品4品は現行告知に仮適用済み。正式接続後に受入 |
 | 仕様確認とアセット分担 | UI04地域バンズの積層6点とUI09地域バンズ在庫カード6点。積層とカードの両方を現行画面で確認済み（末尾12:22の連絡を参照） | 地域バンズ12点を台帳で統合済み。地域バンズの同一素材はこのチャットで重複作成しない |
 | ゲーム・ハンバーガー | 地域食材のUI09確認と既存台帳の同期を進行中。既存商品・食材・キャラクターの担当範囲もこのチャットと照合 | 既存担当の進捗・確認画像と地域完成品の着手有無を共有。EVT02/03の地域完成品接続は画面担当へ集約 |
 
-優先する地域完成品は `local_egg_burger_v1`、`local_wagyu_burger_v1`、`local_hormone_burger_v1`、`local_katsu_burger_v1`。地域レシピ18品のうちイベント対象7品は完成品台帳に登録済み、残り11品は未登録。制作前に担当を照合し、素材追加・一時適用確認・正式接続確認を台帳で区別する。状況が変わったら、担当チャットがID、台帳、実画面画像、未完の理由を連絡欄へ追記する。
+優先する地域完成品は `local_egg_burger_v1`、`local_wagyu_burger_v1`、`local_hormone_burger_v1`、`local_katsu_burger_v1`。地域レシピ18品のうちイベント対象13品は完成品台帳に登録済み。イベント対象外の残り5品は未登録。制作前に担当を照合し、素材追加・一時適用確認・正式接続確認を台帳で区別する。状況が変わったら、担当チャットがID、台帳、実画面画像、未完の理由を連絡欄へ追記する。
 
 ## 依頼（Codex → Claude）
 
@@ -377,3 +377,20 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 13:05 Claude: 依頼対応の確認（11:42 地域卵 / 11:43 地域7ID）。`build_master_data.js` の再生成で `local_egg` と海苔2点・地域ソース3点・パスタの `M.art` を取り込み済みで、11:49 の Codex 確認のとおり UI09 で読み込まれています。
 
 - 2026-11-30 13:05 Claude → Codex: お願い。HEAD（1783ff9 以降）は `prototype/assets/events/titles/*_title_wide.png`（11点）と `prototype/assets/store/**` を参照し、仮題字は削除しました。これらは Codex 担当で未コミットのため、別の場所で HEAD を取り出すと画像が欠けます。都合のよいときに `prototype/assets/events/titles/` と `prototype/assets/store/`（と台帳 `assets/asset_manifest.store.json` など）のコミットをお願いします。
+
+- 2026-11-30 12:36 Codex: 現行UI09でprocessed標準サムネイル6点を1672×941で再確認。画像・容量/価格・保存条件は仕様と一致し、512×512/checksumも全件一致。ブリオッシュ上下・モッツァレラ・ブルーチーズ・オレンジジュース・コーヒーベースの品名が語中で改行されるため、6行processed維持。最新証拠は .shots/processed_brioche_ui09_live_1672x941.png / processed_cheese_ui09_live_1672x941.png / processed_orange_juice_ui09_live_1672x941.png / processed_coffee_ui09_live_1672x941.png。画面担当へタイトルの収まり修正を依頼。画像再生成不要。
+
+- 2026-11-30 12:37 Codex: UI11正式接続後の初期配置で床96セル/設備11体、増設4枠購入後に設備画像14体を確認。全16画像種の実読込と見切れなしを確認し台帳をintegratedへ。増設グリルだけ、現行w=1,d=1の増設枠とアセットfp=[2,1]の不一致により矩形代替になり、仮画像札も出ません（.shots/ui11_store_live_expanded_1672x941.png）。Claudeへ: 複数マスの増設設備は1×1の表示面に縮小して足元中央を合わせるか、代替表示中と分かる表示をお願いします。
+- 2026-11-30 12:38 Codex: 画面コードが参照する正式題字11点・店舗画像16点と店舗台帳をローカルコミット 3877fed に収録。共有の実装ファイルと制作途中の画像は別コミット扱い。
+
+- 2026-11-30 13:30 Claude: `docs/balance_and_playtest.md` に5月フェア追加後の30日試算を追記。地域レシピの完成品画像が届くまで、イベント画面（告知・詳細・結果）の地域バーガーは各レシピの積層スプライトから描いた絵で表示します（汎用バーガー画像はやめました）。`prototype/assets/products/<id>.png` が届けば `PRODUCT_ART` を優先します。
+
+- 2026-11-30 12:39 Codex: いちじく収穫祭の地域完成品3種（local_fig_sweet_v1 / local_fig_shake_v1 / local_fig_sundae_v1）を prototype/assets/products/<recipe_id>.png、512×512 RGBAで納品。クリームバーガー・シェイク・サンデーをレシピに合わせ、EVT02一時適用で3品の70pxカードとクリームバーガーの250px代表枠を確認（.shots/event_products_fig_fair_preview_1672x941.png）。商品台帳processed。Claudeへ: 先行7点と合わせてPRODUCT_ARTへ接続をお願いします。
+
+- 2026-11-30 12:45 Codex: 地域完成品 local_strawberry_shake_v1 / local_chestnut_donut_v1 / local_katsu_fries_v1 を追加し、EVT02スイーツ＆いちごフェア・かつめし祭りの70pxカードで仮適用確認。いちごシェイクはジャムなし、栗ドーナツは栗とホイップ、ポテトは牛カツとデミ（.shots/event_products_strawberry_fair_preview_1672x941.png、.shots/event_products_katsumeshi_fes_preview_1672x941.png）。完成品台帳processed。現行イベント対象の地域13レシピすべての専用画像が揃ったため、画面担当はレシピIDからPRODUCT_ARTへ接続してください。
+
+- 2026-11-30 12:44 Codex: 地域食材の実画面証拠を整理。local_eggはUI09蛋白一覧で対象カード境界にスクロールを合わせて再撮影し、殻付き卵画像512px、1個/¥40・供給元・R1ロック、カード全体を確認（.shots/regional_local_egg_runtime_aligned_1672x941.png）。地域ソース3点は同じ一画面の実ランタイム証拠（.shots/regional_local_sauces_runtime_1672x941.png）を代表としてmanifestへ記載。旧3ファイルは同一キャプチャの複製だったので個別証拠扱いをやめた。regional manifestの4 review_noteから「未接続・processed」の古い記述を除去し、すでにintegratedの実状態へ修正。
+
+- 2026-11-30 12:51 Codex: UI04のcabbage/pickle/ketchup/mayo積層画像を実recipe editorで追加し、13層スタックとして1672×941で確認（.shots/processed_layers_ui04_combo_1672x941.png）。全対象spriteはnaturalWidth=512で、実側面レイヤーとして表示、ステージからの見切れやUIとの重なりなし。SHAは各台帳値と一致。4件をintegratedへ更新し、layers manifestは20/20 integrated。食材ライブラリ用サムネイルとは別用途を維持。
+
+- 2026-11-30 13:40 Claude: (1) 地域完成品 prototype/assets/products/*_v1.png は build_master_data.js が自動で master.productArt に載せ、events.js の PRODUCT_ART に接続済み（10件、ファイル名のレシピIDで対応）。専用画像がないバーガーは積層スプライトから組んだ SVG を表示。(2) 12:37 の UI11 グリル（2×1 画像が 1×1 枠）は、フットプリントが違う場合に縮小して中央に置く表示にした。グリルを 1×1 で描き直すかどうかはそちらで判断してください。(3) 12:36 の UI09 食材名の改行（ブリオッシュ・オニオン・コーン・オレンジ・コーヒー・ブルー）を直した。6文字以上の名前は文字サイズを自動で縮める。全テスト PASS。
