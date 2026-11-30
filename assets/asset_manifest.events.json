@@ -683,8 +683,8 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "processed",
-      "review_note": "Only the sample progress fill was removed. Original baked title line breaks and product art preserved. Existing event detail modal previewed with calendar dates and current points overlaid at 1672x941; standard runtime path and remaining fields pending. .shots/summer_detail_original_art_preview_1672x941.png. Also removed the source sample weather in rectangle [401,2,439,38); all pixels outside it remained identical.",
-      "checksum": "9d78f0665569a05bb63f5b3bceb7e8d681d58a1d9680848a4368b71db3f7b454"
+      "review_note": "Only the sample progress fill was removed. Original baked title line breaks and product art preserved. Existing event detail modal previewed with calendar dates and current points overlaid at 1672x941; standard runtime path and remaining fields pending. .shots/summer_detail_original_art_preview_1672x941.png. Also removed the source sample weather in rectangle [401,2,439,38); all pixels outside it remained identical. Cleared the sample checkbox and coin in the unused third mission row; summer has two missions. Original row spacing and all pixels outside two icon boxes retained.",
+      "checksum": "7c4aacb54cf663c57051dc8cb3d672e0a944f996ac03042cc6546b15432bac20"
     },
     {
       "asset_id": "event_announce_katsumeshi_fes_plate",
@@ -719,7 +719,7 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "processed",
-      "review_note": "Full runtime preview displayed fair title, lead/dialogue, report values, chart, ranking, missions and TOP3 using the 1672x941 plate; natural size and browser errors were clean. Synthetic result data used only for layout review. Period text overflows its field and chart bars approach the legend; awaiting CSS alignment and final runtime capture. See .shots/katsumeshi_result_runtime_candidate_1672x941.png.",
+      "review_note": "Full runtime preview displayed fair title, lead/dialogue, report values, chart, ranking, missions and TOP3 using the 1672x941 plate; natural size and browser errors were clean. Synthetic result data used only for layout review. In the latest capture the period text fits its field, but chart bars still overlap the legend labels; awaiting chart alignment and final runtime capture. See .shots/katsumeshi_full_result_aligned_preview_1672x941.png.",
       "checksum": "27b731114ed1f0d2389eabd908ea134fa27e1f24f8a051b32bd9b4535c59de33"
     },
     {
@@ -1081,6 +1081,24 @@
       "status": "processed",
       "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
       "checksum": "e8a8597bb7b91d8459f1096a266584869d40686138ebb9fe0850ae6e113282a9"
+    },
+    {
+      "asset_id": "event_screen_summer_detail_countdown_candidate",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "summer_burger_fair_detail_one_countdown",
+      "path": "assets/mockups/events/fair_specific/summer_burger_fair/detail_countdown_candidate.png",
+      "source": "prototype/assets/events/detail/summer_burger_fair.png, local removal of the baked state prefix",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "processed",
+      "review_note": "Use with the standard left_text slot only in {v: left_text, box: [942,139,1170,171], fs: 19, cls: white c}; remove the PNG-specific left_days slot. Upcoming/active combinations verified at 1672x941 with an in-memory override. Keep paired with the slot change. .shots/summer_detail_countdown_preview_review.jpg.",
+      "checksum": "9bce4a222a5864c15a5d0169cc033109db6a0d21a509a394e4a3bd099f1e1f31"
     }
   ]
 }
