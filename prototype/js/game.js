@@ -117,9 +117,9 @@
   App.settings = function () {
     var P = App.prefs, EFFECT = { normal: "通常（約3秒）", fast: "速い（約1秒）", off: "なし" }, DISPLAY = { fit: "画面に合わせる", fit_small: "縮小のみ（拡大しない）", native: "等倍 1672×941" };
     var body = "保存枠\n1：" + slotLine("1") + "\n2：" + slotLine("2") + "\n3：" + slotLine("3") + "\n自動：" + slotLine("auto") +
-      "\n\n音量：" + P.volume + "%（効果音・BGMは未実装。初期値オフ）\n演出速度：" + EFFECT[P.effect] + "（試食の演出。クリックでもスキップ可）\n表示サイズ：" + DISPLAY[P.display] +
+      "\n\n音量：" + P.volume + "%（効果音とBGM。0%＝オフが初期値）\n演出速度：" + EFFECT[P.effect] + "（試食の演出。クリックでもスキップ可）\n表示サイズ：" + DISPLAY[P.display] +
       "\n\n下のボタンで設定を切り替えられます（この端末にだけ保存）。";
-    function cycle(k, list) { var i = list.indexOf(P[k]); App.setPref(k, list[(i + 1) % list.length]); App.settings(); }
+    function cycle(k, list) { var i = list.indexOf(P[k]); App.setPref(k, list[(i + 1) % list.length]); if (k === "volume" && App.soundRefresh) { App.soundRefresh(); App.sfx("coin"); } App.settings(); }
     App.modal("システム（セーブ／ロード・設定）", body, [
       ["音量 " + P.volume + "%", function () { cycle("volume", [0, 50, 100]); }, "btn-cream"],
       ["演出 " + EFFECT[P.effect].replace(/（.*/, ""), function () { cycle("effect", ["normal", "fast", "off"]); }, "btn-cream"],
