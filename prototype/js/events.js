@@ -179,6 +179,8 @@
       case "year_n": return c.year;
       case "month_n": return c.month;
       case "dom_day": return c.dom + "日";
+      case "dom_n": return c.dom;
+      case "weekday": return c.weekdayJa;
       case "left_d": return s.status === "active" ? s.end - S.state.day : s.status === "upcoming" ? ctx.left : "—";
       case "left_h": return s.status === "active" ? hoursToClose(S) : s.status === "upcoming" ? 0 : "—";
       case "left_text_dh": return s.status === "active" ? "残り " + (s.end - S.state.day) + "日 " + hoursToClose(S) + "時間" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];

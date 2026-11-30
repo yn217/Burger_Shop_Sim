@@ -242,8 +242,9 @@ window.EVT_SLOTS = {
     "png": [
       {"v": "date", "drop": true},
       {"v": "year_n", "box": [90, 8, 139, 33], "fs": 18, "cls": "dark c"},
-      {"v": "month_n", "box": [163, 6, 189, 36], "fs": 18, "cls": "top c"},
-      {"v": "dom_day", "box": [229, 6, 256, 36], "fs": 13, "cls": "top c"},
+      {"v": "month_n", "box": [197, 8, 238, 33], "fs": 18, "cls": "dark c"},
+      {"v": "dom_n", "box": [259, 8, 289, 33], "fs": 18, "cls": "dark c"},
+      {"v": "weekday", "box": [345, 8, 373, 33], "fs": 18, "cls": "dark c"},
       {"v": "left_text_dh", "drop": true},
       {"v": "left_d", "box": [1013, 143, 1052, 168], "fs": 18, "cls": "dark c"},
       {"v": "left_h", "box": [1080, 143, 1117, 168], "fs": 18, "cls": "dark c"},
@@ -288,7 +289,10 @@ window.EVT_SLOTS = {
     "pngNav": 130,
     "src": "events/20_event_summer_burger_fair",
     "png": [
-      {"v": "left_text", "box": [942, 139, 1170, 171], "fs": 19, "cls": "white c"}
+      {"v": "left_text", "box": [942, 139, 1170, 171], "fs": 19, "cls": "white c"},
+      {"v": "priceyen0", "box": [42, 982, 262, 1003], "fs": 17, "cls": "price c"},
+      {"v": "priceyen1", "box": [284, 982, 504, 1003], "fs": 17, "cls": "price c"},
+      {"v": "priceyen2", "box": [526, 982, 746, 1003], "fs": 17, "cls": "price c"}
     ],
     "slots": [
       {"v": "date", "box": [86, 4, 258, 40], "fill": "flat", "fs": 15, "cls": "top c"},
