@@ -28,7 +28,7 @@
     mayo: { file: "mayo_layer.png", h: 66, top: 29, bottom: 36 }
   };
   // every sprite in Codex's ledger uses its own height / anchors (a delivered variant must not borrow the base layer's)
-  Object.keys(M.layerAnchors || {}).forEach(function (id) { var a = M.layerAnchors[id], keep = LAYER_ART[id]; LAYER_ART[id] = { file: a.file, h: a.h, top: a.top, bottom: a.bottom }; if (keep && keep.drips) LAYER_ART[id].drips = keep.drips; });
+  Object.keys(M.layerAnchors || {}).forEach(function (id) { var a = M.layerAnchors[id], keep = LAYER_ART[id]; LAYER_ART[id] = { file: a.file, h: a.h, top: a.top, bottom: a.bottom, alts: a.alts }; if (keep && keep.drips) LAYER_ART[id].drips = keep.drips; });
   // regional stack sprites: placeholder recolours of the base sprite with the same anchors (tools/make_layer_variants.py)
   var LAYER_VARIANT = { local_durum_top: "bun_plain_top", local_durum_bottom: "bun_plain_bottom", shikata_rice_top: "bun_plain_top", shikata_rice_bottom: "bun_plain_bottom", local_blackrice_top: "bun_plain_top", local_blackrice_bottom: "bun_plain_bottom", local_miso_beef: "beef_patty", local_beef_hormone: "beef_patty", local_wagyu_steak: "beef_patty", local_leaf_arugula: "lettuce", local_leaf_mizuna: "lettuce", local_nori: "cheddar", local_miso: "demi", local_neginira: "demi", shikata_fig: "tomato", local_strawberry: "tomato", shikata_fig_jam: "ketchup", local_strawberry_jam: "ketchup",
     bun_brioche_top: "bun_plain_top", bun_brioche_bottom: "bun_plain_bottom", bun_rice_top: "bun_plain_top", bun_rice_bottom: "bun_plain_bottom", chicken_patty: "beef_cutlet", pork_patty: "beef_patty", wagyu: "beef_patty", chicken_cutlet: "beef_cutlet", egg: "cheddar", mozzarella: "cheddar",
@@ -352,6 +352,14 @@
       box.textContent = SEGS.map(function (s) { return s[1] + " " + Math.round(segAppeal(res, s[0])); }).join("　／　") + "（販売価格 " + fmtYen(R.price) + " 時の魅力）";
     }
   }
+  /* a portion that repeats (1.5人前 lettuce = two sheets) should not show the same picture twice: the n-th copy uses the
+     layer's alternate sprites (manifest variant "layer_alt") in turn; without one it is drawn mirrored */
+  function repeatLook(art, n) {
+    if (!n || !art) return { art: art, flip: false };
+    var alts = art.alts || [];
+    if (alts.length) return { art: Object.assign({}, art, alts[(n - 1) % alts.length], { dir: null }), flip: Math.floor((n - 1) / alts.length) % 2 === 1 };
+    return { art: art, flip: n % 2 === 1 };
+  }
   function renderStage() {
     var same = JSON.stringify(R.layers) === initialSig;
     var allLayered = R.layers.every(function (p) { return !!LAYER_ART[p.ingredient_id]; });
@@ -362,7 +370,7 @@
       var expanded = [];
       R.layers.forEach(function (p) {
         var ing = eng.ingredient(p.ingredient_id), count = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
-        for (var n = 0; n < count; n++) expanded.push({ id: p.ingredient_id, art: LAYER_ART[p.ingredient_id] || null, ing: ing });
+        for (var n = 0; n < count; n++) { var lk = repeatLook(LAYER_ART[p.ingredient_id] || null, n); expanded.push({ id: p.ingredient_id, art: lk.art, flip: lk.flip, ing: ing }); }
       });
       // fillings sit pressed into each other (contact overlap); the buns keep their full height. No sprite: about 5 px/mm (buns), 3 px/mm (fillings)
       function step(x, i) { var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(10, x.ing.thickness_mm * (/^bun_/.test(x.ing.category) ? 5 : 3)); return i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash; }
@@ -381,6 +389,7 @@
           node = el("img", "stk"); node.src = (layer.art.dir || "assets/ingredients/") + layer.art.file; node.alt = eng.ingredient(layer.id).name_ja;
           node.style.width = canvasW + "px"; node.style.height = layer.art.h * scale + "px";
           node.style.left = xOffset + "px"; node.style.top = (yOffset + layer.top) + "px"; node.style.position = "absolute"; node.style.objectFit = "contain"; node.style.marginTop = "0px";
+          if (layer.flip) node.style.transform = "scaleX(-1)";
           stack.appendChild(node);
           if (layer.art.drips) {
             var drips = el("img", "stk"); drips.src = "assets/ingredients/" + layer.art.drips.file; drips.alt = "";
@@ -503,7 +512,7 @@
       var p = parts[i], ing = eng.ingredient(p.ingredient_id), art = LAYER_ART[p.ingredient_id];
       if (!art) return null;
       var c = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
-      for (var n = 0; n < c; n++) ex.push({ art: art, ing: ing });
+      for (var n = 0; n < c; n++) { var lk = repeatLook(art, n); ex.push({ art: lk.art, flip: lk.flip, ing: ing }); }
     }
     function step(x, i) { var h = Math.max(1, x.art.bottom - x.art.top); return i === 0 || i === ex.length - 1 ? h : h * STAGE_FIT.squash; }
     var anchor = 0, minTop = 1e9;
@@ -511,7 +520,7 @@
     var g = "", bottom = 0;
     for (var j = ex.length - 1; j >= 0; j--) {
       var x = ex[j], src = (x.art.dir || "assets/ingredients/") + x.art.file;
-      g += '<image href="' + src + '" x="0" y="' + (x.top - minTop).toFixed(1) + '" width="512" height="' + x.art.h + '"/>';
+      g += '<image href="' + src + '" x="0" y="' + (x.top - minTop).toFixed(1) + '" width="512" height="' + x.art.h + '"' + (x.flip ? ' transform="matrix(-1 0 0 1 512 0)"' : "") + "/>";
       bottom = Math.max(bottom, x.top - minTop + x.art.h);
       if (x.art.drips) g += '<image href="assets/ingredients/' + x.art.drips.file + '" x="0" y="' + (x.top - minTop + x.art.top - x.art.drips.top).toFixed(1) + '" width="512" height="' + x.art.drips.h + '"/>';
     }
