@@ -240,6 +240,7 @@
 .eva-plate { position: absolute; left: 70px; top: 48px; width: 1536px; height: 844px; }
 .eva-title { text-align: center; }
 .eva-title b.art { height: 130px; line-height: 0; -webkit-text-stroke: 0; text-shadow: none; }
+.eva-title b.art img.ph { max-height: 112px; margin-top: 4px; }
 .eva-title b.art img { max-width: 556px; max-height: 130px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .3)); }
 .eva-title b { display: block; font-size: 84px; line-height: 110px; font-weight: 900; color: #a8160e; letter-spacing: -3px; white-space: nowrap; -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-shadow: 0 5px 0 #f6c34a, 0 8px 10px rgba(0, 0, 0, .35); }
 .eva-title em { display: inline-block; margin-top: 2px; font-style: normal; font-size: 46px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #d42a1c, #a3140c); padding: 0 34px; transform: rotate(-2deg); clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); text-shadow: 0 2px 0 #600; }

@@ -405,14 +405,16 @@
 
   /* ---------- EVT02 announcement modal (over the dimmed current screen) ---------- */
   var TITLE_ART = { spring_new_life: "assets/events/titles/spring_new_life_title_wide.png" };
+  // placeholder lettering until Codex delivers the title art (tools/make_title_placeholders.py)
+  var TITLE_PLACEHOLDER = ["river_marche", "summer_burger_fair", "river_festival", "fig_fair", "autumn_fair", "katsumeshi_fes", "strawberry_fair", "spring_gourmet"];
   function announceModal(n) {
     var S = sim(), def = S.eventDef(n.id), s = schedule().filter(function (x) { return x.def.id === n.id && x.start === n.start; })[0] || S.fairSchedule(G.cal(n.start).year).filter(function (x) { return x.def.id === n.id; })[0];
     var items = S.fairItems(def), a = s.live, m0 = def.missions.filter(function (m) { return m.type === "sell"; })[0];
     // plate = the 12_ mockup panel (character, frame, banner, labels, buttons); coordinates below are stage px
     var h = '<div class="eva-dim"></div><img class="eva-plate" src="placeholder/plate_event_announce.png" alt="">';
     // title: the event's transparent title art when Codex has delivered one (mockup 21 lettering), else the name shrunk to fit 556px
-    var tArt = TITLE_ART[def.id], tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
-    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt ? '<b class="art"><img src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
+    var tArt = TITLE_ART[def.id] || (TITLE_PLACEHOLDER.indexOf(def.id) >= 0 ? "placeholder/titles/" + def.id + ".png" : null), tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
+    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
     h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
     h += '<div class="eva-hero abs" ' + box(500, 300, 580, 296) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
     h += '<div class="eva-per abs" ' + box(1166, 192, 360, 44) + ">" + range(s) + "</div>";
