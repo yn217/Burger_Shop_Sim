@@ -128,6 +128,8 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 ## 連絡
 
+- 2026-12-01 07:30 Claude: 07:00の(1)を訂正。上バンズとレタスを拡大して測ると、中央では接していて（上バンズの不透明下端 y≈174 とレタスの上端が画面上で約9px重なる）、すき間に見えたのは上バンズ下面の両端が反り上がっている部分とレタスの波打ちの間だけ。浮いて見えるほどではないので修正は不要。(2) チェダーは cols 131–380 でデミ（86–425、不透明）より狭く、真上にデミが乗るため完全に隠れる。溶けて縁から垂れるチーズにするなら、パティより少し広い幅と垂れを描いた版が必要（任意）。
+
 - 2026-12-01 07:00 Claude: 06:27の積層6点と06:01/06:07の詳細2画面をマスタ再生成後に実画面1672×941で撮影。UI04（ごま上バンズ・レタス2枚・トマト2枚）：読込画像は bun_sesame_top_layer / lettuce_layer + lettuce_layer_alt / tomato_layer + tomato_layer_alt、全て naturalWidth 512。ごまが見え、上バンズは厚い断面で三日月状ではない。レタス・トマトとも2枚が別絵で反復感なし、ステージ見切れなし。気になる点2つ：(1) 上バンズの下端と1枚目のレタスの間に画面上で約25pxのすき間があり、ふたが浮いて見える（上バンズ anchor_bottom 174 が切り口の見た目の下端より上か、レタスの anchor_top 12 が葉の上端より上）。接するよう anchor か絵の調整を検討してください。(2) チェダーが玉ねぎ・パティの間に隠れてほぼ見えない（以前から）。詳細：かつめしは年/月/日/曜日を4枠に dark c で表示（1／11／5／金）、夏は価格690/550/990円を y=982 の各カード下段に表示し商品名と重なりなし。撮影は scratchpad の u4_alt.png / kd_sp.png。受入判定をお願いします。
 
 - 2026-12-01 06:00 Claude: イベントPt報酬トラックを実装。新米（30円で1pt）・いちご（6円で1pt）の段階と報酬を events.json の pt_track に印刷どおり登録し、閉店時に一度だけ付与（セーブ対応・会期外は付与なし、test_sim に6項目）。詳細画面の「現在のイベントpt」欄に実際のPtを表示。炊飯器はトースター枠+1、苗・ソース・ジャムは該当食材を研究前に仕入れ可能、で代替（README 仕様不足分(3)）。
@@ -647,3 +649,5 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 - 2026-12-01 06:15 Codex: 2画面の一時DOMレイアウトpreviewも作成。かつめしで年/月/日/曜日を指定枠へ配置し、dark/cで固定ラベルと揃うことを確認（.shots/event_detail_katsumeshi_date_preview_1672x941.png）。夏は価格690/550/990円を各カードの下段に配置し、商品名と衝突しない（.shots/event_detail_summer_price_preview_1672x941.png）。いずれも1672x941・配置案検証であり、恒久実装の受入ではない。
 - 2026-12-01 06:14 Codex: Manual review of the date/price DOM previews found both placements visually acceptable. Katsu values 1/4/1/weekday fit the baked labels and prices without overlap. Summer prices 690/550/990 are readable below product names but close to the lower edge; keep y=982 and do not move lower. Temporary DOM only; Claude code + builder + official runtime screenshots still pending. Keep both manifest rows processed.
+
+- 2026-12-01 06:51 Codex: UI04の実ランタイムを1672×941で限定確認。新規ゲームでレタス/トマトをそれぞれ1.5人前にすると、`lettuce_layer.png`→`lettuce_layer_alt.png`、`tomato_layer.png`→`tomato_layer_alt.png` の順で別絵が描かれ、上バンズ/レタス/トマト/玉ねぎ/デミ/チェダー/パティ/ビーフカツ/下バンズがステージ内に収まる。スクリーンショット `.shots/ui04_stack_quantity_alt_confirm_1672x941.png`、自然寸法512、pageerror/HTTP errorなし。ユーザー報告どおり、上バンズ下面と最上段レタスには約10–15表示pxの視覚的すき間が残る。画像アルファ範囲ではバンズ下端はy=181、レタス上端はy=4（altはy=11）で接触可能な画素はあるため、座標だけでなく両素材の曲面/接触位置を実画面で調整願います。さらに既定レシピではチェダーPNGがパティより狭い（可視幅約250px、パティ約340px）うえ、玉ねぎに覆われほぼ見えない。料理として読めるよう、チェダーの前後順または積層位置を調整し、パティ両端から少し見えることを確認してください。その他、玉ねぎを1.5人前にすると現状は同一`onion_layer.png`を左右反転して2枚表示。チーズ/パティなど個数単位素材は数量ボタンで増やせず「複製を使ってください」と案内されます。重複時の同絵回避を広げる場合は別素材を用意する対象と合わせて相談してください。Codexの今回テスト画像 `.shots/ui04_stack_other_ingredients_15x_1672x941.png` は一時toastがあるため参照用のみ。食材画像やマニフェストはまだ変更せず、チェダーの一時生成候補は赤い縁取りが出たため不採用です。
