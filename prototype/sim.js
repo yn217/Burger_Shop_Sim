@@ -365,6 +365,7 @@
       var r = mis.reward || {};
       if (r.cash) post("event_reward", r.cash, r.cash, a.id + ":" + mis.id);
       if (r.reputation) S.reputation = Math.min(100, S.reputation + r.reputation);
+      if (r.rp) S.research.rp += r.rp; // research points (EVT07 reward)
       if (r.decoration && S.events.decorations.indexOf(r.decoration) < 0) S.events.decorations.push(r.decoration);
       if (r.recipe_ja) { // learn a reference recipe: its research-locked ingredients become buyable before the research
         var rr = recipeByName(r.recipe_ja);
@@ -386,6 +387,10 @@
       if (mis.type === "revenue") return { value: a.revenue, goal: mis.count, done: a.revenue >= mis.count };
       if (mis.type === "research") return { value: a.researched ? 1 : 0, goal: 1, done: !!a.researched }; // a new composition with the fair's ingredient tasted during the fair
       if (mis.type === "visitors") return { value: a.visitors, goal: mis.count, done: a.visitors >= mis.count };
+      if (mis.type === "satisfaction") { // average customer satisfaction (0–100) over the fair's days, judged when it ends
+        var sv = a.satN ? Math.round(a.satSum / a.satN) : null;
+        return { value: sv, goal: mis.count, done: !!final && sv != null && sv >= mis.count };
+      }
       if (mis.type === "revenue_ratio") {
         var days = a.byDay.length, avg = days ? a.revenue / days : 0, ratio = a.baseline && a.baseline.revenue > 0 ? avg / a.baseline.revenue : null;
         return { value: ratio, goal: mis.ratio, done: !!final && ratio != null && ratio >= mis.ratio, noBaseline: ratio == null };
@@ -409,6 +414,7 @@
       S.events.active.slice().forEach(function (a) {
         var def = eventDef(a.id), daySold = a.byDay.reduce(function (s, d) { return s - d.sold; }, a.sold);
         a.visitors += S.dayStats.arrivals; a.revenue += rev;
+        S.dayStats.satisfaction.forEach(function (v) { a.satSum = (a.satSum || 0) + v; a.satN = (a.satN || 0) + 1; });
         a.byDay.push({ day: S.day, revenue: rev, visitors: S.dayStats.arrivals, sold: daySold });
         var final = S.day >= a.end;
         def.missions.forEach(function (m) { if (missionProgress(a, m, final).done) grant(a, m); });
@@ -829,8 +835,10 @@
     function recordTasting(parts) {
       // fair "research" missions: tasting a new composition that uses the fair's discounted ingredient (ソース等) during the fair
       S.events.active.forEach(function (a) {
-        var d = eventDef(a.id), ids = ((d && d.effect && d.effect.discount_ingredients) || []);
-        if (d && d.missions.some(function (mm) { return mm.type === "research"; }) && (parts || []).some(function (p) { return ids.indexOf(p.ingredient_id) >= 0 && /jam|sauce|demi|miso/.test(p.ingredient_id + eng.ingredient(p.ingredient_id).category); })) a.researched = a.researched || S.day;
+        var d = eventDef(a.id), ids = ((d && d.effect && d.effect.discount_ingredients) || []), rm = d && d.missions.filter(function (mm) { return mm.type === "research"; })[0];
+        // a mission may name its ingredients (ingredient_ids); otherwise the fair's discounted sauce / jam counts
+        var hit = rm && (parts || []).some(function (p) { return rm.ingredient_ids ? rm.ingredient_ids.indexOf(p.ingredient_id) >= 0 : ids.indexOf(p.ingredient_id) >= 0 && /jam|sauce|demi|miso/.test(p.ingredient_id + eng.ingredient(p.ingredient_id).category); });
+        if (hit) a.researched = a.researched || S.day;
       });
       var sig = JSON.stringify((parts || []).map(function (p) { return [p.ingredient_id, p.quantity, p.method_id]; }));
       if (S.research.tastedDay !== S.day) { S.research.tastedDay = S.day; S.research.tastedToday = 0; }

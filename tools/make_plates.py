@@ -244,7 +244,28 @@ def build_announce():
         soft = im.filter(ImageFilter.GaussianBlur(r))
         m = Image.new("L", im.size, 0); D.Draw(m).rounded_rectangle(b, 40, fill=255)
         im.paste(soft, (0, 0), m.filter(ImageFilter.GaussianBlur(f)))
-    feather_blur((405, 132, 968, 326), 18); feather_blur((468, 300, 1110, 598), 20)
+    # title + hero area (L-shape that keeps the character): filled from the surrounding scene by normalized blur
+    # (blur(image outside) / blur(mask outside)), so no letter shapes of the mockup's own fair stay behind every
+    # fair's title; a plain blur kept the 24_ fair name readable. Pasted with a short feather.
+    def inpaint(boxes, k=8, iters=400):
+        # membrane fill: on a 1/k image, hole pixels repeatedly take the mean of their 4 neighbours (outside pixels fixed)
+        import numpy as np
+        from PIL import ImageDraw as D
+        hole = Image.new("L", im.size, 0); d = D.Draw(hole)
+        for b in boxes: d.rounded_rectangle(b, 30, fill=255)
+        sw, sh = im.size[0] // k, im.size[1] // k
+        a = np.asarray(im.resize((sw, sh), Image.BOX), dtype=np.float32)
+        hm = np.asarray(hole.resize((sw, sh), Image.BOX), dtype=np.float32) > 8
+        a[hm] = a[~hm].mean(0)
+        for _ in range(iters):
+            p = np.pad(a, ((1, 1), (1, 1), (0, 0)), mode="edge")
+            avg = (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4
+            a[hm] = avg[hm]
+        fill = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).resize(im.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(k))
+        # the membrane mean of a busy scene is muddy: lift it toward the panel's warm cream so the title and art read on it
+        fill = Image.blend(fill, Image.new("RGB", im.size, (253, 240, 222)), .62)
+        im.paste(fill, (0, 0), hole.filter(ImageFilter.GaussianBlur(8)))
+    inpaint([(400, 126, 1108, 320), (460, 296, 1108, 612)])
     for b, c in (((84, 282, 244, 454), (255, 255, 255)), ((1166, 192, 1526, 236), (253, 248, 240)), ((1206, 318, 1338, 370), (253, 245, 217)),
                  ((1424, 320, 1548, 364), (250, 245, 222)), ((1128, 424, 1572, 556), (253, 252, 245)),
                  ((546, 602, 842, 646), (248, 247, 246)), ((546, 654, 842, 698), (248, 247, 246)), ((546, 706, 842, 758), (250, 250, 247)),

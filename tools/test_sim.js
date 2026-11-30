@@ -426,6 +426,23 @@ const restock = (s) => {
   check("fig fair research mission starts open", !Z.missionProgress(act, m4).done);
   Z.recordTasting([{ ingredient_id: "bun_brioche_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "shikata_fig_jam", quantity: 15, method_id: "ready" }, { ingredient_id: "bun_brioche_top", quantity: 1, method_id: "toast" }]);
   check("tasting a fig-sauce burger during the fair completes it", Z.missionProgress(act, m4).done);
+  // EVT07 たまご&トマト: research names its ingredients (egg is not a sauce), satisfaction is judged at the end, RP reward
+  const E7 = Sim.createSim(master, { seed: 6 }), egg = E7.fairSchedule(1).find((x) => x.def.id === "egg_tomato_fair");
+  check("EVT07/EVT08 fairs are on the calendar in free months", egg && egg.def.trigger.calendar.month === 5 && E7.fairSchedule(1).some((x) => x.def.id === "meat_offal_fes" && x.def.trigger.calendar.month === 12));
+  E7.state.day = egg.start; E7.state.events.active.push({ id: "egg_tomato_fair", key: "e", start: egg.start, end: egg.end, sold: 0, soldBy: {}, revenue: 0, visitors: 0, byDay: [], missions: {}, bought: {}, boughtTimes: {} });
+  const a7 = E7.state.events.active[0], [r7, , s7] = egg.def.missions;
+  E7.recordTasting([{ ingredient_id: "bun_plain_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "local_egg", quantity: 1, method_id: "griddle" }, { ingredient_id: "bun_plain_top", quantity: 1, method_id: "toast" }]);
+  check("tasting an egg burger during the egg fair completes its research mission", E7.missionProgress(a7, r7).done);
+  a7.satSum = 920; a7.satN = 10;
+  check("satisfaction mission waits for the fair's end, then passes at avg >= 90", !E7.missionProgress(a7, s7, false).done && E7.missionProgress(a7, s7, true).done && E7.missionProgress(a7, s7, true).value === 92);
+  a7.satSum = 850; check("avg 85 fails the 90% satisfaction mission", !E7.missionProgress(a7, s7, true).done);
+  // RP reward: the fair starts from the schedule, the egg burger is tasted that morning, the day's close grants m1 (+5 RP)
+  const E8 = Sim.createSim(master, { seed: 6 }); E8.state.day = egg.start; E8.state.research.done.R1 = E8.state.day;
+  const rpBefore = E8.state.research.rp; E8.startDay();
+  E8.recordTasting([{ ingredient_id: "bun_plain_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "local_egg", quantity: 1, method_id: "griddle" }, { ingredient_id: "local_oval_tomato", quantity: 25, method_id: "raw" }, { ingredient_id: "bun_plain_top", quantity: 1, method_id: "toast" }]);
+  while (E8.state.phase !== "REPORT" && E8.state.phase !== "PLANNING") E8.step(); // run the day to its close
+  const a8 = E8.state.events.active.find((x) => x.id === "egg_tomato_fair");
+  check("RP reward (+5) is paid when the egg fair's research mission is granted", a8 && a8.missions.m1 && E8.state.research.rp >= rpBefore + 5 + 1, a8 && JSON.stringify(a8.missions) + " rp " + rpBefore + "→" + E8.state.research.rp);
   // a save made with the base master (no pack) still loads with the pack enabled
   const B0 = Sim.createSim(baseMaster, { seed: 4 }); B0.runDay();
   check("a base-master save loads with the pack enabled", (() => { try { Sim.createSim(master, { seed: 4 }).load(B0.save("auto")); return true; } catch (e) { return e.message; } })() === true);

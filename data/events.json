@@ -26,6 +26,20 @@
       ]
     },
     {
+      "id": "egg_tomato_fair", "name_ja": "加古川たまご&トマトフェア", "short_ja": "たまご&\nトマトフェア", "icon": "egg", "theme": "tomato",
+      "trigger": { "calendar": { "month": 5, "day": 2, "days": 7 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "地元のたまごとトマトで、期間限定のご当地バーガーを開発しよう！",
+      "story_ja": "加古川の自慢のたまごと\n肉厚トマトを使った\n特別なバーガーで、\n街を盛り上げましょう！",
+      "items": ["local_egg_burger_v1", "local_wagyu_burger_v1"],
+      "ingredients_ja": ["加古川のこだわり卵", "加古川の肉厚トマト"],
+      "effect": { "visitors": 0.15, "item_bonus": 0.20, "hype": 10, "purchase_discount": 0.10, "discount_ingredients": ["local_egg", "local_oval_tomato"] },
+      "missions": [
+        { "id": "m1", "type": "research", "label_ja": "地元のたまご・トマト", "ingredient_ids": ["local_egg", "local_oval_tomato"], "reward": { "rp": 5 } },
+        { "id": "m2", "type": "sell", "count": 50, "reward": { "recipe_ja": "加古川和牛プレミアム" } },
+        { "id": "m3", "type": "satisfaction", "count": 90, "reward": { "decoration": "限定のれん" } }
+      ]
+    },
+    {
       "id": "river_marche", "name_ja": "加古川河川敷マルシェ連動フェア", "short_ja": "加古川\n河川敷マルシェ\n連動フェア", "icon": "leaf", "theme": "green",
       "trigger": { "calendar": { "month": 6, "day": 4, "days": 3 } }, "priority": 40, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "河川敷のマルシェに合わせて、野菜たっぷりのメニューを届けましょう！",
@@ -98,6 +112,22 @@
         { "id": "m1", "type": "sell", "count": 20, "reward": { "cash": 30000 } },
         { "id": "m2", "type": "sell", "count": 50, "reward": { "decoration": "かつめし祭りののぼり" } },
         { "id": "m3", "type": "revenue_ratio", "ratio": 1.2, "reward": { "reputation": 3 } }
+      ]
+    },
+    {
+      "id": "meat_offal_fes", "name_ja": "加古川 肉とホルモンうまいもん祭", "short_ja": "肉とホルモン\nうまいもん祭", "icon": "meat", "theme": "meat",
+      "trigger": { "calendar": { "month": 12, "day": 2, "days": 7 } }, "priority": 60, "cooldown_days": 120, "once": false, "district": null,
+      "lead_ja": "加古川の食肉文化を味わう、期間限定のグルメイベント！地域食材を使った特別なバーガーで来店客の心をつかもう！",
+      "items": ["local_wagyu_burger_v1", "local_hormone_burger_v1", "local_katsu_burger_v1"],
+      "ingredients_ja": ["加古川和牛", "牛ホルモン", "加古川仕込み味噌"],
+      "effect": { "visitors": 0.20, "item_bonus": 0.30, "hype": 15, "purchase_discount": 0.10, "discount_ingredients": ["local_wagyu_patty", "local_beef_hormone", "local_miso"] },
+      "missions": [
+        { "id": "m1", "type": "sell", "count": 100, "reward": { "reputation": 2 } },
+        { "id": "m2", "type": "purchase", "ingredient_id": "local_wagyu_patty", "label_ja": "加古川和牛", "count": 30, "reward": { "cash": 10000 } },
+        { "id": "m3", "type": "visitors", "count": 1000, "reward": { "reputation": 2 } },
+        { "id": "m4", "type": "revenue", "count": 300000, "reward": { "cash": 30000 } },
+        { "id": "m5", "type": "revenue", "count": 600000, "reward": { "decoration": "屋台の装飾" } },
+        { "id": "m6", "type": "revenue", "count": 1000000, "reward": { "recipe_ja": "ホルモン味噌バーガー" } }
       ]
     },
     {

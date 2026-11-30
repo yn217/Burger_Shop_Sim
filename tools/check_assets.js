@@ -13,10 +13,10 @@ const rjs = src("js/recipe.js"), m = rjs.match(/var LAYER_VARIANT = \{([\s\S]*?)
 const layerIds = m ? [...m[1].matchAll(/(\w+):\s*"/g)].map((x) => x[1]) : [];
 groups.push({ name: "UI04 積層スプライト（placeholder/layers の色替え）", missing: layerIds.filter((id) => !exists("assets/ingredients/" + id + "_layer.png")) });
 
-// 2. EVT02 title art: events.js TITLE_PLACEHOLDER ids without assets/events/titles/<id>_title_wide.png
-const ejs = src("js/events.js"), t = ejs.match(/var TITLE_PLACEHOLDER = \[([^\]]*)\]/);
-const titleIds = t ? [...t[1].matchAll(/"(\w+)"/g)].map((x) => x[1]) : [];
-groups.push({ name: "EVT02 告知の題字（placeholder/titles）", missing: titleIds.filter((id) => !exists("assets/events/titles/" + id + "_title_wide.png")) });
+// 2. EVT02 title art: every fair in data/events.json needs assets/events/titles/<id>_title_wide.png (else events.js draws a
+//    placeholder from placeholder/titles or the name as text)
+const fairIds = JSON.parse(fs.readFileSync(path.join(root, "data", "events.json"), "utf8")).fairs.map((f) => f.id);
+groups.push({ name: "EVT02 告知の題字（assets/events/titles）", missing: fairIds.filter((id) => !exists("assets/events/titles/" + id + "_title_wide.png")) });
 
 // 3. Store tiles / equipment sprites for the UI11 layout (map_and_store_layout.md §3, 128×64 tiles)
 const tileDir = path.join(proto, "assets", "store");

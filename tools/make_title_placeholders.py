@@ -1,7 +1,7 @@
 """Placeholder title lettering for the EVT02 announcement modal (one transparent PNG per fair).
 
-Codex makes the real title art from the event mockups (prototype/assets/events/titles/<id>_title_wide.png; only
-spring_new_life exists so far). Until then this draws the fair name in the announcement style of mockup 21:
+Codex makes the real title art from the event mockups (prototype/assets/events/titles/<id>_title_wide.png; delivered so far:
+spring_new_life, summer_burger_fair, katsumeshi_fes, egg_tomato_fair, meat_offal_fes). Until then this draws the fair name in the announcement style of mockup 21:
 two lines (small lead + big main), red fill, thick white outline, yellow offset shadow, 3:1 canvas like the wide art.
 Output: prototype/placeholder/titles/<id>.png. Usage: python tools/make_title_placeholders.py
 """
@@ -14,12 +14,12 @@ FONT = "C:/Windows/Fonts/YuGothB.ttc"
 W, H = 2172, 724
 # accent colour of the small lead line per fair theme (main line stays the mockup red)
 LEAD = {"sakura": (214, 74, 120), "green": (46, 128, 60), "sky": (30, 110, 190), "night": (60, 50, 140), "fig": (120, 40, 100),
-        "harvest": (176, 104, 20), "festival": (196, 60, 20), "berry": (210, 40, 70)}
+        "harvest": (176, 104, 20), "festival": (196, 60, 20), "berry": (210, 40, 70), "tomato": (214, 120, 20), "meat": (120, 30, 20)}
 # lead / main split: a place name or season in front, the event itself big
 SPLIT = {
-    "river_marche": ("加古川河川敷", "マルシェ連動フェア"), "summer_burger_fair": ("夏の", "バーガーフェア"),
+    "river_marche": ("加古川河川敷", "マルシェ連動フェア"),
     "river_festival": ("加古川", "河川敷まつり"), "fig_fair": ("加古川 志方", "いちじく収穫祭"), "autumn_fair": ("加古川産", "新米フェア"),
-    "katsumeshi_fes": ("加古川名物", "かつめし祭り"), "strawberry_fair": ("加古川スイーツ&", "いちごフェア"), "spring_gourmet": ("加古川", "ご当地グルメフェア"),
+    "strawberry_fair": ("加古川スイーツ&", "いちごフェア"), "spring_gourmet": ("加古川", "ご当地グルメフェア"),
 }
 
 

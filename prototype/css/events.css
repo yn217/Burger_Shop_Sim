@@ -241,7 +241,7 @@
 .eva-title { text-align: center; }
 .eva-title b.art { height: 130px; line-height: 0; -webkit-text-stroke: 0; text-shadow: none; }
 .eva-title b.art img.ph { max-height: 112px; margin-top: 4px; }
-.eva-title b.art img { max-width: 556px; max-height: 130px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .3)); }
+.eva-title b.art img { display: block; margin: 0 auto; max-width: 556px; max-height: 130px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .3)); }
 .eva-title b { display: block; font-size: 84px; line-height: 110px; font-weight: 900; color: #a8160e; letter-spacing: -3px; white-space: nowrap; -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-shadow: 0 5px 0 #f6c34a, 0 8px 10px rgba(0, 0, 0, .35); }
 .eva-title em { display: inline-block; margin-top: 2px; font-style: normal; font-size: 46px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #d42a1c, #a3140c); padding: 0 34px; transform: rotate(-2deg); clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); text-shadow: 0 2px 0 #600; }
 .eva-bubble { font-size: 17px; font-weight: 900; color: #3b2414; text-align: center; display: flex; align-items: center; justify-content: center; line-height: 1.4; }
@@ -257,7 +257,7 @@
 .eva-tg span { display: block; font-size: 15px; font-weight: 900; line-height: 1.15; color: #3b2414; }
 .eva-tg small { display: block; font-size: 11px; color: #a8302a; }
 .eva-mt { font-size: 21px; font-weight: 900; color: #3b2414; display: flex; align-items: center; line-height: 1.15; }
-.eva-mt em { font-style: normal; color: #d1201e; font-size: 26px; margin: 0 1px; }
+.eva-mt em { font-style: normal; color: #d1201e; font-size: 1.24em; margin: 0 1px; }
 .eva-mt.done { color: #2f8a3c; }
 .eva-rw { font-size: 17px; font-weight: 900; color: #b0201a; display: flex; align-items: center; line-height: 1.2; padding-left: 10px; }
 .eva-prog { text-align: center; color: #3b2414; font-weight: 900; }
@@ -291,3 +291,20 @@
 /* explicit placeholder marker (data_and_persistence_contract.md §2) */
 .ph-tag { position: absolute; right: 8px; top: 8px; z-index: 5; padding: 1px 8px; border-radius: 6px; background: rgba(60, 40, 20, .78); color: #ffe7a8; font-size: 13px; font-weight: 900; font-style: normal; letter-spacing: 0; line-height: 20px; white-space: nowrap; pointer-events: auto; }
 .ph-tag.static { position: static; margin-left: 12px; }
+
+/* EVT07 / EVT08 slot styles (17_ たまご&トマト, 18_ 肉とホルモン) */
+.evd-slots .sl.pre { white-space: pre-line; line-height: 1.5; align-items: center; }
+.evd-slots .sl.ok { color: #2f7d22; }
+.evd-slots .sl.tag { color: #fff; justify-content: center; background: #c8352c; border-radius: 12px; }
+.evd-slots .sl.bar.pink i { background: linear-gradient(180deg, #ff9ab0, #e8566f); box-shadow: none; }
+.evd-slots .sl.bar.pink::before { background: #5a3a2a; }
+.evd-slots .sl.bar.orange i { background: linear-gradient(180deg, #ffd34a, #f39a1c); box-shadow: none; }
+.evd-slots .sl.bar.orange::before { background: #e6dccd; }
+.evd-slots .sl.bar.track::before, .evd-slots .sl.bar.track i { height: 10px; }
+.evd-slots .sl.bar.track::before { background: #e8e0d2; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
+.evd-slots .sl.bar.track i { background: linear-gradient(180deg, #ffdc5a, #f0b020); box-shadow: none; }
+.evd-slots .sl.bar s { position: absolute; top: 50%; width: 22px; height: 22px; margin-left: -11px; transform: translateY(-50%); border-radius: 50%; background: #fff; border: 3px solid #5a4a3a; box-sizing: border-box; }
+.evd-slots .sl.bar s.on { background: #ffd040; border-color: #b8860b; }
+/* EVT03: title art in the name box; long leads clamp to the box's two lines (full text in the tooltip) */
+.er-name img { display: block; height: 104px; max-width: 520px; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }
+.er-lead { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

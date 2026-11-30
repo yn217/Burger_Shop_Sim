@@ -17,6 +17,8 @@
     fig: { cell: "linear-gradient(180deg,#fbe7ef,#f3c4d6)", ink: "#8a1f45", band: "#f2c2d3", strong: "linear-gradient(180deg,#d9507e,#b02a59)" },
     harvest: { cell: "linear-gradient(180deg,#fff6e6,#fde6c0)", ink: "#8a4a0c", band: "#f6dcae" },
     festival: { cell: "linear-gradient(180deg,#fff0e2,#fbd9bd)", ink: "#8f2a12", band: "#f6cfb0" },
+    tomato: { cell: "linear-gradient(180deg,#fff3e8,#fdd9c4)", ink: "#b3261e", band: "#f9cbb2" },
+    meat: { cell: "linear-gradient(180deg,#f8ebe6,#ecc9bd)", ink: "#7a1f14", band: "#e6bfb2" },
     berry: { cell: "linear-gradient(180deg,#fff0f2,#fdd6dd)", ink: "#b0203d", band: "#f8c6cf" }
   };
   /* Theme backgrounds are composed behind this template's HTML title, products and panels. */
@@ -28,13 +30,15 @@
     fig_fair: "kakogawa_shikata_fig_harvest_bg.png",
     autumn_fair: "kakogawa_shikata_rice_fair_bg.png",
     katsumeshi_fes: "kakogawa_meat_offal_festival_bg.png",
+    egg_tomato_fair: "kakogawa_riverside_fair_bg.png",
+    meat_offal_fes: "kakogawa_meat_offal_festival_bg.png",
     strawberry_fair: "kakogawa_strawberry_fig_sweets_bg.png",
     spring_gourmet: "kakogawa_spring_riverside_fair_bg.png"
   };
   var MOCKUP_SCREEN = {
     spring_new_life: { file: "spring_new_life_screen.png", layout: "mockup-spring" }
   };
-  var ICON = { sakura: "🌸", leaf: "🍃", sun: "☀️", fireworks: "🎆", rice: "🌾", katsu: "🍽️", strawberry: "🍓",
+  var ICON = { sakura: "🌸", leaf: "🍃", sun: "☀️", fireworks: "🎆", rice: "🌾", katsu: "🍽️", strawberry: "🍓", egg: "🍳", meat: "🥩",
     fig: '<svg viewBox="0 0 40 40" width="1em" height="1em" style="vertical-align:-.12em"><path d="M20 6c2 0 3 1 3 3 7 3 11 10 11 17a14 14 0 0 1-28 0c0-7 4-14 11-17 0-2 1-3 3-3z" fill="#7a2a55"/><path d="M20 15c5 0 9 5 9 11a9 9 0 0 1-18 0c0-6 4-11 9-11z" fill="#e8708f"/><path d="M20 4c3-3 7-2 9 0-3 2-6 2-9 0z" fill="#5c8a2a"/></svg>' };
   function theme(def) { return THEME[def.theme] || THEME.sakura; }
   function icon(def) { return ICON[def.icon] || "🎉"; }
@@ -83,12 +87,20 @@
     if (m.type === "purchase") return (m.label_ja || m.ingredient_id) + "を" + m.count + (m.unit === "times" ? "回入荷する" : "個仕入れる");
     if (m.type === "revenue") return "期間中の売上を" + fmtYen(m.count) + "以上にする";
     if (m.type === "research") return "「" + (m.label_ja || "") + "」を使った新作を試食する";
+    if (m.type === "satisfaction") return "期間中の顧客満足度を" + m.count + "%以上にする";
     return m.type;
   }
   function rewardText(r) {
     var out = [];
-    if (r.cash) out.push("報奨金 " + fmtYen(r.cash)); if (r.reputation) out.push("評判 +" + r.reputation); if (r.decoration) out.push("店舗装飾「" + r.decoration + "」"); if (r.recipe_ja) out.push("レシピ解放「" + r.recipe_ja + "」");
+    if (r.cash) out.push("報奨金 " + fmtYen(r.cash)); if (r.reputation) out.push("評判 +" + r.reputation); if (r.decoration) out.push("店舗装飾「" + r.decoration + "」"); if (r.recipe_ja) out.push("レシピ解放「" + r.recipe_ja + "」"); if (r.rp) out.push("研究ポイント +" + r.rp);
     return out.join("・");
+  }
+  function progText(m, p) {
+    if (!p) return "";
+    if (m.type === "revenue_ratio") return p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）";
+    if (m.type === "satisfaction") return p.value == null ? "（まだ記録なし）" : "（現在 " + p.value + "%）";
+    if (m.type === "research") return "（" + (p.done ? "達成" : "未達成") + "）";
+    return "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）";
   }
   function storeRank(rep) {
     var t = [[90, "S"], [85, "A+"], [80, "A"], [70, "B+"], [60, "B"], [50, "C+"], [40, "C"], [0, "D"]];
@@ -107,15 +119,18 @@
     function frac(v, g) { return g ? Math.max(0, Math.min(1, v / g)) : 0; }
     if (m) {
       var mis = def.missions[+m[1]]; if (!mis) return null;
-      var p = a ? S.missionProgress(a, mis, !!s.result) : { value: 0, goal: mis.type === "research" ? 1 : mis.count || 0 };
+      var p = a ? S.missionProgress(a, mis, !!s.result) : { value: mis.type === "satisfaction" ? null : 0, goal: mis.type === "research" ? 1 : mis.count || 0 };
       var done = !!(a && a.missions[mis.id]), money = mis.type === "revenue";
       if (m[2] === "n") return yen(mis.count);
-      if (m[2] === "bar") return { bar: frac(p.value, p.goal) };
+      if (m[2] === "bar") return { bar: p.value == null ? 0 : frac(p.value, p.goal) };
       if (m[2] === "pcnt") return "(" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + ")";
-      if (m[2] === "cnt") return (money ? "¥" : "") + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal);
+      if (m[2] === "cnt") return mis.type === "satisfaction" ? (p.value == null ? "—" : p.value + "%") + " / " + p.goal + "%" : (money ? "¥" : "") + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal);
+      if (m[2] === "recipe") return mis.reward && mis.reward.recipe_ja ? "「" + mis.reward.recipe_ja + "」" : "";
+      if (m[2] === "rp") return mis.reward && mis.reward.rp ? "+" + mis.reward.rp : "";
       if (m[2] === "rw") return rewardShort(mis.reward);
       if (m[2] === "chk") return done ? "✔" : "";
-      if (m[2] === "txt") return missionText(mis) + (mis.type === "revenue_ratio" ? (p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）") : "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）");
+      if (m[2] === "t") return missionText(mis);
+      if (m[2] === "txt") return missionText(mis) + progText(mis, a ? p : { value: mis.type === "satisfaction" || mis.type === "revenue_ratio" ? null : 0, goal: p.goal });
       return null;
     }
     var sell = def.missions.filter(function (x) { return x.type === "sell"; }).sort(function (x, y) { return y.count - x.count; })[0], goal = sell ? sell.count : 0, sold = a ? a.sold : 0;
@@ -165,20 +180,90 @@
       case "weather": return (S.state.weather === "雨" ? "☂ " : "☀ ") + (S.state.weather || "晴れ");
     }
     if (k === "rep5") return (Math.round(S.state.reputation / 2) / 10).toFixed(1);
-    var pm = /^(price|pricey|priceyen|rank)(\d)$/.exec(k);
+    var x8 = slotValue78(k, ctx); if (x8 !== undefined) return x8;
+    var pm = /^(price|pricey|priceyen|rank|name)(\d)$/.exec(k);
     if (pm) {
       var it = ctx.items[+pm[2]]; if (!it || !it.known) return pm[1] === "price" ? "準備中" : "—";
       if (pm[1] === "price") return yen(it.price);
       if (pm[1] === "pricey") return "¥" + yen(it.price);
       if (pm[1] === "priceyen") return yen(it.price) + "円";
+      if (pm[1] === "name") return it.name;
       var rec = S.getRecipe(it.id), e = rec ? S.engine.evaluate(rec) : null; return e ? e.display_score + "（" + e.rank + "）" : "—";
     }
     return null;
   }
+  /* EVT07 (17_ たまご&トマト) / EVT08 (18_ 肉とホルモン) panels. Spec gaps filled here:
+     - イベントポイント: 1 pt per ¥10 of the fair's own items sold; the five marks (500–3000 pt) are progress marks only.
+     - 売上ランキング: the main store's fair revenue against each rival's completed orders on the fair days × the main
+       store's average ticket over those days × the rival's price index (chain history keeps 30 days). An estimate.
+     - 特別仕入れ契約: no contract system; each row is one of the fair's discounted ingredients with its local supplier,
+       and the state is whether it can be bought now (research) — buying stays on the 仕入れ screen.
+     - 限定コンボ: no set builder for fair items; the panel shows the fair's best seller and the fair's item bonus. */
+  var EPT_MARKS = [500, 1000, 1500, 2000, 3000];
+  function fairItemYen(ctx) { var a = ctx.a; if (!a) return 0; return ctx.items.reduce(function (t, it) { return t + (a.soldBy[it.id] || 0) * (it.price || 0); }, 0); }
+  var EPT_POS = [.104, .313, .521, .732, .943]; // where the mockup puts the five marks on its track
+  function eptFrac(pt) {
+    var n = EPT_MARKS.length, i = 0;
+    if (pt <= 0) return 0;
+    while (i < n && pt >= EPT_MARKS[i]) i++;
+    if (i >= n) return 1;
+    var lo = i ? EPT_MARKS[i - 1] : 0, p0 = i ? EPT_POS[i - 1] : 0;
+    return p0 + (EPT_POS[i] - p0) * (pt - lo) / (EPT_MARKS[i] - lo);
+  }
+  function fairRanking(ctx) {
+    var S = ctx.S, a = ctx.a; if (!a) return [];
+    var hist = (S.state.chain && S.state.chain.history || []).filter(function (h) { return h.day >= a.start && h.day <= (a.endedDay || a.end); });
+    var mainDone = 0; hist.forEach(function (h) { h.stores.forEach(function (st) { if (st[0] === "main") mainDone += st[1]; }); });
+    var ticket = mainDone ? a.revenue / mainDone : 700, out = [{ name: G.storeName ? G.storeName() : "本店", yen: a.revenue, me: true }];
+    (S.state.chain ? S.state.chain.rivals : []).forEach(function (r) {
+      var n = 0; hist.forEach(function (h) { h.stores.forEach(function (st) { if (st[0] === r.id) n += st[1]; }); });
+      if (n) out.push({ name: r.name_ja, yen: Math.round(n * ticket * (r.priceIndex || 1) / 100) * 100 });
+    });
+    return out.sort(function (x, y) { return y.yen - x.yen; });
+  }
+  function revTop(def) { return def.missions.filter(function (x) { return x.type === "revenue"; }).reduce(function (g, x) { return Math.max(g, x.count); }, 0); }
+  function slotValue78(k, ctx) {
+    var S = ctx.S, s = ctx.s, a = ctx.a, def = ctx.def, c = G.cal(), m;
+    var ings = (def.effect && def.effect.discount_ingredients) || [];
+    switch (k) {
+      case "day_n": return S.state.day + "日目（" + c.weekdayJa + "）";
+      case "season_year": return c.season + "　" + c.year + "年目";
+      case "date_ymd": return c.year + "年目 " + c.month + "月 " + c.dom + "日";
+      case "rep_bar": return { bar: Math.max(0, Math.min(1, S.state.reputation / 100)) };
+      case "rep_text": return "評判 " + Math.round(S.state.reputation) + " / 100";
+      case "rank_lv": return "ランク " + storeRank(S.state.reputation);
+      case "rp": return S.state.research.rp + " RP";
+      case "left_ato_end": return s.status === "active" ? "終了まで あと " + ctx.left + "日" : s.status === "upcoming" ? "開始まで あと " + ctx.left + "日" : STATUS_JA[s.status];
+      case "period_days": return G.cal(s.start).year + "年目　" + slotValue("period_short", ctx) + "（" + (s.end - s.start + 1) + "日間）";
+      case "story": return def.story_ja || def.lead_ja;
+      case "ept": return yen(Math.round(fairItemYen(ctx) / 10)) + " pt";
+      case "ept_track": var pt = Math.round(fairItemYen(ctx) / 10); return { bar: eptFrac(pt), dots: EPT_MARKS.map(function (v) { return pt >= v; }), pos: EPT_POS };
+      case "rev_goal": return yen(a ? a.revenue : 0) + "円 / " + yen(revTop(def)) + "円";
+      case "rev_bar": return { bar: revTop(def) && a ? Math.min(1, a.revenue / revTop(def)) : 0 };
+      case "combo_name": case "combo_desc": case "combo_price":
+        var best = ctx.items.filter(function (it) { return it.known; }).map(function (it) { return { it: it, n: a ? a.soldBy[it.id] || 0 : 0 }; }).sort(function (x, y) { return y.n - x.n; })[0];
+        if (!best) return "—";
+        if (k === "combo_name") return best.it.name;
+        if (k === "combo_desc") return a ? "（期間中の売れ筋・" + yen(best.n) + "食）" : "（開催前・おすすめ商品）";
+        return yen(best.it.price) + "円";
+    }
+    if ((m = /^ept_c(\d)$/.exec(k))) return Math.round(fairItemYen(ctx) / 10) >= EPT_MARKS[+m[1]] ? "✔" : "";
+    if ((m = /^rk(\d)_(name|val)$/.exec(k))) { var r = fairRanking(ctx)[+m[1]]; if (!r) return m[2] === "name" && +m[1] === 0 && !a ? "開催後に集計します" : ""; return m[2] === "name" ? r.name : yen(r.yen) + "円"; }
+    if ((m = /^(ing|sup)(\d)_(name|sub|tag|st)$/.exec(k))) {
+      var id = ings[+m[2]]; if (!id) return "";
+      var ing = S.engine.ingredient(id), sup = S.supplierOf ? S.supplierOf(id) : null, ok = S.isUnlocked ? S.isUnlocked(id) : true;
+      var off = s.status === "active" && def.effect.purchase_discount ? Math.round(def.effect.purchase_discount * 100) + "%OFF" : "";
+      if (m[3] === "name") return m[1] === "sup" ? (sup ? sup.name_ja : "地元の仕入れ先") : ing.name_ja;
+      if (m[3] === "sub") return m[1] === "sup" ? ing.name_ja : "（" + (sup ? sup.name_ja : "加古川産") + "）";
+      if (m[3] === "tag") return !ok ? "研究で解放" : off || "仕入れ可";
+      return ok ? "✔ 仕入れ可" + (off ? "（" + off + "）" : "") : "研究で解放";
+    }
+    return undefined;
+  }
   // hours left in today's business (until 22:00); before opening the whole day counts
   function hoursToClose(S) { var sec = S.state.sec || 0; return sec < 36000 || S.state.phase === "PLANNING" ? 12 : Math.max(0, Math.ceil((79200 - sec) / 3600)); }
   function rewardShort(r) {
-    if (!r) return ""; if (r.cash) return fmtYen(r.cash); if (r.reputation) return "評判+" + r.reputation; if (r.decoration) return "装飾"; if (r.recipe_ja) return "レシピ解放"; return "";
+    if (!r) return ""; if (r.cash) return fmtYen(r.cash); if (r.reputation) return "評判+" + r.reputation; if (r.decoration) return "装飾"; if (r.recipe_ja) return "レシピ解放"; if (r.rp) return "RP+" + r.rp; return "";
   }
   function slotDetail(id, def, s, items) {
     var spec = window.EVT_SLOTS[id], S = sim(), left = s.status === "active" ? s.end - S.state.day + 1 : s.start - S.state.day;
@@ -186,9 +271,10 @@
     var h = '<div class="evd-back" data-evd="close"></div><div class="evd evd-slots" style="background-image:url(placeholder/plate_evt_' + id + '.jpg)">';
     spec.slots.forEach(function (sl) {
       if (sl.v === "-") return;
-      var v = slotValue(sl.v, ctx); if (v == null) return;
+      var v = sl.t != null ? sl.t : slotValue(sl.v, ctx); if (v == null) return;
       var b = sl.box, st = "left:" + b[0] + "px;top:" + b[1] + "px;width:" + (b[2] - b[0]) + "px;height:" + (b[3] - b[1]) + "px" + (sl.fs ? ";font-size:" + sl.fs + "px" : "");
-      if (typeof v === "object") h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '"><i style="width:' + Math.round(v.bar * 100) + '%"></i>' + (v.pct ? "<b>" + Math.round(v.bar * 100) + "%</b>" : "") + "</div>";
+      if (typeof v === "object") h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '"><i style="width:' + Math.round(v.bar * 100) + '%"></i>' + (v.pct ? "<b>" + Math.round(v.bar * 100) + "%</b>" : "") +
+        (v.dots ? v.dots.map(function (on, i) { return '<s class="' + (on ? "on" : "") + '" style="left:' + ((v.pos ? v.pos[i] : i / (v.dots.length - 1)) * 100) + '%"></s>'; }).join("") : "") + "</div>";
       else h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '">' + esc(String(v)) + "</div>";
     });
     (spec.hits || []).forEach(function (t) {
@@ -203,7 +289,7 @@
     var S = sim(), s = schedule().filter(function (x) { return x.def.id === def.id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === def.id; })[0], a = s.live || s.result;
     return def.missions.map(function (m) {
       var p = a ? S.missionProgress(a, m, !!s.result) : null, done = a && a.missions[m.id];
-      return (done ? "✔ " : "□ ") + missionText(m) + (p && m.type === "research" ? "（" + (p.done ? "達成" : "未達成") + "）" : p && m.type !== "revenue_ratio" ? "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）" : "") + "\n　報酬：" + rewardText(m.reward);
+      return (done ? "✔ " : "□ ") + missionText(m) + progText(m, p) + "\n　報酬：" + rewardText(m.reward);
     }).join("\n");
   }
 
@@ -221,7 +307,7 @@
     items.slice(0, 3).forEach(function (it, i) { h += '<span class="ml menu-price p' + i + '">' + (it.known ? yen(it.price) + "円" : "未統合") + "</span>"; });
     def.missions.slice(0, 3).forEach(function (m, i) {
       var p = a ? S.missionProgress(a, m, !!s.result) : null, done = a && a.missions[m.id];
-      var val = !p ? "" : m.type === "revenue_ratio" ? (p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）") : "（" + Math.min(p.value, p.goal) + " / " + p.goal + "）";
+      var val = progText(m, p);
       h += '<span class="ml mission-check m' + i + '">' + (done ? "✔" : "") + '</span><span class="ml mission-copy m' + i + '">' + esc(missionText(m) + " " + val) + '</span><span class="ml mission-reward m' + i + '">' + esc(rewardText(m.reward)) + '</span>';
     });
     var ef = def.effect;
@@ -383,8 +469,8 @@
     h += '<div class="pnl mis"><div class="hd">📋 イベントミッション</div>';
     def.missions.forEach(function (m) {
       var p = a ? S.missionProgress(a, m, !!res) : null, done = a && a.missions[m.id];
-      var val = !p ? "" : m.type === "revenue_ratio" ? (p.value == null ? "（比較基準なし）" : "（現在 " + Math.round(p.value * 100) + "%）") : "（" + Math.min(p.value, p.goal) + " / " + p.goal + "）";
-      var bar = p && m.type !== "revenue_ratio" ? '<i class="bar"><i style="width:' + Math.min(100, p.value / p.goal * 100) + '%"></i></i>' : "";
+      var val = progText(m, p);
+      var bar = p && m.type !== "revenue_ratio" && p.value != null ? '<i class="bar"><i style="width:' + Math.min(100, p.value / p.goal * 100) + '%"></i></i>' : "";
       h += '<div class="m' + (done ? " done" : "") + '"><span class="ck">' + (done ? "✔" : "") + "</span><div><b>" + missionText(m) + "</b><small>" + val + "</small>" + bar + '</div><em>' + esc(rewardText(m.reward)) + "</em></div>";
     });
     h += "</div>";
@@ -404,9 +490,10 @@
   function closeDetail() { $("#ev-detail").classList.add("hidden"); G.pause && G.pause(false); }
 
   /* ---------- EVT02 announcement modal (over the dimmed current screen) ---------- */
-  var TITLE_ART = { spring_new_life: "assets/events/titles/spring_new_life_title_wide.png" };
+  var TITLE_ART = {}; // Codex title art (2172×724 RGBA) per fair
+  ["spring_new_life", "egg_tomato_fair", "river_marche", "summer_burger_fair", "river_festival", "fig_fair", "autumn_fair", "katsumeshi_fes", "meat_offal_fes", "strawberry_fair", "spring_gourmet"].forEach(function (id) { TITLE_ART[id] = "assets/events/titles/" + id + "_title_wide.png"; });
   // placeholder lettering until Codex delivers the title art (tools/make_title_placeholders.py)
-  var TITLE_PLACEHOLDER = ["river_marche", "summer_burger_fair", "river_festival", "fig_fair", "autumn_fair", "katsumeshi_fes", "strawberry_fair", "spring_gourmet"];
+  var TITLE_PLACEHOLDER = []; // fairs whose title art is not delivered yet (tools/make_title_placeholders.py); all 11 have art now
   function announceModal(n) {
     var S = sim(), def = S.eventDef(n.id), s = schedule().filter(function (x) { return x.def.id === n.id && x.start === n.start; })[0] || S.fairSchedule(G.cal(n.start).year).filter(function (x) { return x.def.id === n.id; })[0];
     var items = S.fairItems(def), a = s.live, m0 = def.missions.filter(function (m) { return m.type === "sell"; })[0];
@@ -416,7 +503,7 @@
     var tArt = TITLE_ART[def.id] || (TITLE_PLACEHOLDER.indexOf(def.id) >= 0 ? "placeholder/titles/" + def.id + ".png" : null), tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
     h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt && !TITLE_ART[def.id] ? '<i class="ph-tag" title="正式な題字画像が未納品のため仮表示しています">仮画像</i>' : "") + (tArt ? '<b class="art"><img' + (TITLE_ART[def.id] ? "" : ' class="ph"') + ' src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
     h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
-    h += '<div class="eva-hero abs" ' + box(500, 300, 580, 296) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
+    h += '<div class="eva-hero abs" ' + box(500, 346, 580, 250) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
     h += '<div class="eva-per abs" ' + box(1166, 192, 360, 44) + ">" + range(s) + "</div>";
     h += '<div class="eva-bonus abs" ' + box(1206, 318, 132, 52) + ">" + pct(def.effect.item_bonus) + "</div>";
     h += '<div class="eva-vis abs" ' + box(1424, 320, 124, 44) + ">" + (def.effect.visitors ? "（期間中は<br>来客数 " + pct(def.effect.visitors) + "）" : "（来客数の<br>補正なし）") + "</div>";
@@ -424,7 +511,9 @@
     [602, 654, 706].forEach(function (y, i) {
       var m = def.missions[i]; if (!m) return;
       var done = a && a.missions[m.id];
-      h += '<div class="eva-mt abs' + (done ? " done" : "") + '" ' + box(546, y, 296, i === 2 ? 52 : 44) + ">" + missionText(m).replace(/(\d+%?)/g, "<em>$1</em>") + (done ? " ✔" : "") + "</div>";
+      // long texts shrink to fit one line (digits are drawn 1.24× larger); at the 14px floor they wrap as one text block
+      var mt = missionText(m), mfs = Math.max(14, Math.min(21, Math.floor(280 / (mt.length + (mt.match(/\d/g) || []).length * .3 + (done ? 2 : 0)))));
+      h += '<div class="eva-mt abs' + (done ? " done" : "") + '" ' + box(546, y, 296, i === 2 ? 52 : 44) + ' style="font-size:' + mfs + 'px"><span>' + mt.replace(/(\d+%?)/g, "<em>$1</em>") + (done ? " ✔" : "") + "</span></div>";
       h += '<div class="eva-rw abs" ' + box(916, y, 268, i === 2 ? 52 : 46) + ">" + esc(rewardText(m.reward)) + "</div>";
     });
     if (m0) { var sold = a ? a.sold : 0; h += '<div class="eva-prog abs" ' + box(1222, 634, 328, 108) + "><span>対象商品の販売数</span><b><em>" + sold + "</em> / " + m0.count + '食</b><i class="bar"><i style="width:' + Math.min(100, sold / m0.count * 100) + '%"></i></i></div>'; }
@@ -447,10 +536,12 @@
     h += '<div class="er-val abs" ' + box(948, 14, 200, 40) + ">" + yen(st.cash) + "<small>円</small></div>";
     h += '<div class="er-val abs" ' + box(1272, 14, 160, 40) + ">" + Math.round(st.reputation) + "<small> 評判</small></div>";
     h += '<div class="er-val abs" ' + box(1556, 14, 100, 40) + ">" + (1 + st.chain.branches.length) + "<small>店舗</small></div>";
-    h += '<div class="er-name abs" ' + box(440, 200, 520, 96) + ' style="color:' + theme(def).ink + '">' + esc(def.name_ja) + "</div>";
+    // the fair's title art (same lettering as its announcement); without art the name shrinks to fit the 520px box
+    h += '<div class="er-name abs" ' + box(440, 196, 520, 104) + ' style="color:' + theme(def).ink + ";font-size:" + Math.min(70, Math.floor(520 / Math.max(1, def.name_ja.length))) + 'px">' +
+      (TITLE_ART[def.id] ? '<img src="' + TITLE_ART[def.id] + '" alt="' + esc(def.name_ja) + '">' : esc(def.name_ja)) + "</div>";
     h += '<div class="er-kind abs" ' + box(286, 196, 220, 34) + ">地域イベント（" + (res.cancelled ? "中止" : "終了") + "）</div>";
     h += '<div class="er-per abs" ' + box(1084, 198, 350, 30) + ">" + range(res) + "（" + res.byDay.length + "日間）</div>";
-    h += '<div class="er-lead abs" ' + box(1000, 234, 456, 56) + ">" + esc(def.lead_ja) + "</div>";
+    h += '<div class="er-lead abs" ' + box(1000, 234, 456, 56) + ' title="' + esc(def.lead_ja) + '">' + esc(def.lead_ja) + "</div>";
     var bonusRev = res.byDay.reduce(function (s2, d) { return s2 + d.revenue; }, 0) - (res.baseline ? res.baseline.revenue * res.byDay.length : 0);
     var visRatio = res.baseline && res.baseline.visitors ? res.visitors / (res.baseline.visitors * res.byDay.length) - 1 : null;
     var top = Object.keys(res.soldBy).sort(function (x, y) { return res.soldBy[y] - res.soldBy[x]; });
