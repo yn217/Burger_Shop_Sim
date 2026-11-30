@@ -86,6 +86,7 @@
     [["fruit", 368], ["cream", 422], ["ice", 482], ["sweet", 540], ["size", 598], ["cup", 652]].forEach(function (a) {
       h += '<button class="abs pd-arrow" ' + box(1126, a[1] - 18, 26, 36) + ' data-popt="' + a[0] + '" data-dir="-1" aria-label="前へ"></button><button class="abs pd-arrow" ' + box(1240, a[1] - 18, 26, 36) + ' data-popt="' + a[0] + '" data-dir="1" aria-label="次へ"></button>';
     });
+    h += '<div id="pd-recipe" class="abs pd-recipe hidden" ' + box(796, 236, 486, 472) + '></div>';
     h += tx(1440, 183, 120, 34, "開発結果", "w", "font-size:26px;font-weight:900");
     h += '<div id="pd-result"></div>';
     h += tx(1440, 473, 144, 30, "おすすめ客層", "w", "font-size:24px;font-weight:900");
@@ -211,6 +212,16 @@
     o += tx(1152, 634, 94, 38, SHAKE.cup[sh.cup][0] + '<small style="font-size:12px">' + SHAKE.cup[sh.cup][1] + "</small>", "col c", "font-size:15px;font-weight:900;align-items:center;line-height:1.15");
     App.$("#pd-opts").innerHTML = o;
     App.$("#pd-opts").style.opacity = P.tpl === 0 ? 1 : .45;
+    // single-recipe templates: the fries/shake controls do not apply, so show what the selected recipe is made of (Codex 08:29)
+    var rp = App.$("#pd-recipe");
+    rp.classList.toggle("hidden", P.tpl === 0);
+    if (P.tpl !== 0) {
+      var rc = RECIPES[tplId()], vs = TEMPLATES.side[P.tpl][2];
+      rp.innerHTML = '<div class="pd-rhd">' + esc(rc.name_ja) + '<small>のレシピ</small></div><ul>' + rc.parts.map(function (x) {
+        var g = eng.ingredient(x.ingredient_id), m = (M.recipes.methods || []).filter(function (k) { return k.id === x.method_id; })[0];
+        return "<li><span>" + esc(g ? g.name_ja : x.ingredient_id) + "</span><em>" + x.quantity + (g && g.unit === "piece" ? "個" : g && g.unit === "ml" ? "ml" : "g") + (m && m.name_ja ? "・" + esc(m.name_ja) : "") + "</em></li>";
+      }).join("") + "</ul><p>" + (vs ? "左の「" + TEMPLATES.side[P.tpl][0] + "」をもう一度押すと " + vs.map(function (id) { return RECIPES[id].name_ja; }).join("／") + " を切り替えられます。<br>" : "") + "分量や具材の調整はテストキッチン準備中（定番レシピで評価します）。</p>";
+    }
     // results
     var price = cur.price || P.price, pop = Math.max(1, Math.min(5, cur.score / 20 + .45));
     var forecast = Math.round(price > 0 ? 40 + cur.score * 1.1 * Math.min(1.4, 600 / price) : 0);

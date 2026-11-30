@@ -165,3 +165,13 @@
 .tut-acts { display: flex; justify-content: flex-end; gap: 10px; }
 .tut-acts button { height: 42px; padding: 0 22px; font-size: 17px; border-radius: 21px; }
 .ng-name { display: block; width: 100%; margin-top: 14px; height: 48px; padding: 0 14px; border: 2px solid #c79a6a; border-radius: 10px; font: 800 22px var(--font); color: #3b2414; background: #fffdf7; box-sizing: border-box; }
+
+/* UI05: recipe card that replaces the fries/shake controls for single-recipe templates */
+.pd-recipe { z-index: 3; padding: 14px 18px; border-radius: 14px; background: #fff8ea; box-shadow: 0 0 0 2px #e3bd70; color: #3b2414; font-weight: 800; overflow: hidden; }
+.pd-recipe.hidden { display: none; }
+.pd-recipe .pd-rhd { font-size: 24px; font-weight: 900; color: #a8231a; margin-bottom: 8px; }
+.pd-recipe .pd-rhd small { font-size: 15px; color: #6a4a2a; margin-left: 6px; }
+.pd-recipe ul { list-style: none; margin: 0; padding: 0; }
+.pd-recipe li { display: flex; justify-content: space-between; padding: 7px 4px; border-bottom: 1px dashed #e0c9a0; font-size: 18px; }
+.pd-recipe li em { font-style: normal; color: #7a5a3a; font-size: 16px; }
+.pd-recipe p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: #6a4a2a; }

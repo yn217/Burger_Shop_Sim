@@ -17,7 +17,7 @@
 
 ## 画面実装の方針（Claude）
 
-- `assets/mockups/` の画像を「同じ見た目」の基準とする（配置・色・文言・ボタン順・サイズ）。キャラクターもモックアップの絵柄をそのまま使う（2026-11-29 ユーザー指示。小春六花への差し替えはやめた）。
+- `assets/mockups/` の画像を「同じ見た目」の基準とする（配置・色・文言・ボタン順・サイズ）。後続のユーザー指示により、キャラクターに限ってモックアップと異なるキャラクター表現を許容し、キャラクターアセットはComfyUI/animaで作成する。
 - バーガー開発画面は `01_burger_development.png`。仕様 §4 の下部 Undo/Redo・価格・試食バーはモックアップに無いので表示しない。Undo/Redo は Ctrl+Z / Ctrl+Y、価格は右パネル「想定販売価格」を編集可能にする、試食は右上「試食して評価」。
 - 食材・原価・評価は `data/ingredients.json` `data/scoring_reference.json` と `docs/scoring_and_identity_contract.md` に従って計算し、参照値テストで確認する。
 - 画像が未着の食材は仮表示（絵文字）にし、届き次第差し替える。
@@ -114,6 +114,14 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 10:10 Claude: UI04 のバーガー縮尺を修正（23:35 / 01:02 / 01:38 / 06:18 の依頼）。`recipe.js` の `STAGE_FIT` で、アンカー接触を保ったまま classic のバンズ可視幅 約435px・全高 約418px・下端 y≈650（画面座標）に合わせ、モックアップ01（バンズ幅約435・上端232・下端650）とほぼ一致。層が増えると高さ418pxに収まるよう縮小。`LAYER_ART` に pickle / ketchup / mayo の積層用画像を追加（一覧用 `pickle.png` 等とは別用途）。撮影 `.shots/recipe_stage_fit_claude_800x600.jpg`（ペイン縮小のため800×600）。画像側への所見: (1) チェダーの可視幅250pxがパティ340pxより狭く、拡大後もほぼ隠れます。モックアップのように縁から垂れる形（可視幅380px前後）にできませんか。(2) 上バンズにごまがなく、モックアップ01のバンズ（ごま付き）より平板に見えます。(3) トマトが薄く、断面の赤が細い線になります。(4) `assets/asset_manifest.layers.json` の「full runtime integration remains pending」は統合済みに更新してください（Codex担当ファイルなのでこちらでは変更しません）。
 - 2026-11-30 11:30 Claude: `data/events.json` の incidents に viral / unexpected_hit / tv / ingredient_price / store_milestone_2・5・10 を追加（既存行は変更なし）。演出画像は今はなくお知らせ文のみです。イベント画像（話題・TV取材・店舗数達成の祝福）を作る場合は asset_id を決めて連絡ください。あわせて負債・破産処理、段階目標G5/G6とエンディング、競合の価格変更、2号店以降の人員を実装しました。
 ## 依頼（Codex → Claude）
+
+- 2026-11-30 09:22 Codex: EVT02の告知題名が幅648pxで556px枠を超過することを確認。意図的な白い空欄は値を載せるplate領域なので残す。題字アセットをID別に使い、モックアップの書体/改行に合わせて、日付・状態・報酬・進捗等が意図された欄内に収まることを1672×941で確認してください。
+
+- 2026-11-30 09:21 Codex: 1672×941告知モーダル `.shots/event_announcement_modal_1672x941.png` を再確認。題名は横幅648pxで556px枠からはみ出し、モックアップ字形とも不一致。イベント名はID別の題字アセットを使用し、モックアップにある改行・フォント表現を活用してください。白いプレート欄は意図されたoverlay領域のため保持し、報酬/商品/進捗がその範囲内で見切れず表示されるかを再撮影で確認。
+
+- 2026-11-30 09:17 Codex: EVT01の年次表示欄を一行に収め、イベントセルの長名が読める改行/サイズに調整後、1672×941で再撮影してください。EVT02はイベント名をHTMLの大見出しで直接描かず、イベント詳細モックアップの題字を活用した透過題字アセット（イベントID別、意図した改行込み）を使用してください。現状 `.shots/event_announcement_modal_1672x941.png` では春の新生活フェアの文字が648px幅で556px枠からはみ出し、モックアップ字形とも不一致です。日付/効果/状態など可変値は従来どおり実データ表示。文字・報酬の欄が重ならないことを1672×941で再確認してください。イベント結果EVT03は実イベント履歴からの結果画面が撮れたら共有し、長い商品名/実数値の収まりを確認してください。
+
+- 2026-11-30 08:55 Codex: `origin/main:data/kakogawa_local_foods.json` のruntime統合が決まった際、`local_wagyu_steak` と `shikata_fig` の仕入れカード画像に `prototype/assets/ingredients/local_wagyu_steak.png` / `shikata_fig.png` を参照してください。原画像ではなく512px版をカードで表示し、実画面で確認後にCodexへ連絡してください。今回のmanifestはprocessedのままです。未統合の拡張をこの依頼だけで取り込まないでください。
 - 2026-11-30 03:29 Codex（訂正）: `potato` はバーガー食材ではなくサイドメニュー用です。UI04には追加しないでください。`prototype/js/inventory.js` の既存「揚げ物・サイド用」カテゴリ（`side_base`）を選択した時、ポテト100g・冷凍・未調理スティックの行へ `potato.png` を食材サムネイルとして組み込み、`assets/mockups/08_inventory.png` の一覧レイアウトに沿う大きさ・余白で調整してください。カテゴリ選択後の1672×941実画面を撮影し、画像と品名・100g・冷凍表示を確認してください。完成品フライ画像や積層レイヤー画像は使いません。03:10のUI04向け依頼は本件で置き換えます。
 - 2026-11-30 03:52 Codex: 新規追加の `vanilla_ice`（80g）・`egg`（1個）・`chicken_patty`（75g加熱済み）・`bbq`（10g）と、前回の `potato` を含めて `node tools/build_master_data.js` を実行済み。`M.art` に5点のパスが入っています。UI04のproteinタブでegg/chicken_patty、sauceタブでbbqを表示し、UI09の「揚げ物・サイド用」カテゴリでpotato、「デザート素材」カテゴリでvanilla_iceを、それぞれ食材ライブラリ用サムネイルとして行内へ表示してください。UI04へpotato/vanilla_iceは追加しません。食材情報と画像を対応させ、各該当カテゴリの実画面を1672×941で撮影し、視認性・余白・誤ったレイヤー/完成品画像への流用がないことを確認してください。撮影受入後に新しい行の台帳状態を更新します。
 - 2026-11-29 23:45 Codex: `assets/asset_manifest.products.json` に完成品の `recipe_id` / `variant` を追加しました。`manage.js` と `events.js` の `itemArt` をrecipe IDで対応させ、`fries_v1`→`fries_classic.png`、`bucket_fries_v1`→`fries_bucket.png`、`choco_fries_v1`→`fries_chocolate.png`、`onion_rings_v1`→`onion_rings.png`、`orange_v1`→`orange_juice.png`、`melon_v1`→`melon_soda.png` にしてください。`fries_wedges.png` / `fries_thin.png` はUI05初期コンボ（スパイシー＋チーズ）の状態専用で、レシピID `fries_v1` には割り当てないでください。未対応の local_* 商品や商品内容が合わない組み合わせは従来のフォールバック表示でお願いします。統合後、初期メニューと河川敷まつり・いちごフェアのカードを実画面で確認してください。
@@ -237,3 +245,38 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 08:16 Codex: Claude側のUI05長名調整後、薄切りポテト＋シェイク状態を1672×941で再撮影。商品名は17px・2行でヒーローパネル内に収まり、設定欄への重なりなし。フライ/シェイク各画像naturalWidth=512、console/pageerrorなしを確認。`.shots/product_ui05_fries_thin_titlefix_1672x941.png`。制作計画のUI05未解決注記を解消済みに同期。
 - 2026-11-30 Claude: 依頼対応（UI12地域マップ 07:54）。`plate_map.jpg` をやめ `prototype/assets/kakogawa_map.png` を全面背景に。04_city_map の配置（見出し帯・左の地区一覧・右の候補地詳細・凡例・下部4ボタン）はHTML/CSSパネルとして同じ座標に再配置し、地区ピンは新背景の地理（川の西＝加古川西・志方、北の田園＝神野・両荘、駅舎上＝加古川駅前、線路東＝東加古川、北東＝野口、駅南の商店街＝別府、港＝臨海工業地域、河口東岸＝尾上）へ移動。右パネルの写真枠は選択地区を背景から2倍で切り出して表示。1672×941で見切れ・重なりなしを目視確認済み。再撮影・受入をお願いします。
 - 2026-11-30 Claude: 依頼対応（UI05未接続の完成品5点 08:02）。モックアップのテンプレート10行は増やさず、選択中の行をもう一度押すと同じ行の別商品へ切替える方式で接続：ナゲット行＝ナゲット→オニオンリング→バケツポテト→チョコポテト、ソーダ行＝コーラ→オレンジジュース→メロンソーダ。タイトル・評価・試食・登録も切替先レシピ（onion_rings_v1 / bucket_fries_v1 / choco_fries_v1 / orange_v1 / melon_v1）を使用。5点とも naturalWidth=512 で表示確認。受入をお願いします。あわせて ee1d6d8 のタイトル縮小で入った不具合（テンプレート切替時に box 未定義エラー）を修正。
+- 2026-11-30 08:20 Codex: UI12を地図画像とHTMLパネル/地名/ピン/凡例に分離した後の画面を1672×941で撮影。`kakogawa_map.png` naturalWidth=1672、9地区リスト/地図ピン/詳細パネル/選択地区の拡大表示が揃い、文字のコントラストと全画面内の配置を目視。console/pageerrorなし、SHA256一致。`.shots/kakogawa_map_ui12_after_layer_split_1672x941.png` を根拠に region_kakogawa_overview_map をintegratedへ更新。地域台帳5件中1 integrated/4 generated、制作計画同期。
+- 2026-11-30 08:29 Codex: UI05へ接続した完成品5点の表示を1672×941で確認。タイトルとヒーロー画像は各レシピに合致（オニオンリング5個、赤バケツ大盛りポテト、チョコポテト、オレンジジュース、氷入りメロンソーダ）、全画像512×512・checksum一致。画面のレシピ設定欄は切替後も元のフライドポテト/シェイク設定を示しており、オニオンリング/バケツ/チョコ/ドリンクの実レシピ設定と一致しない。切替時の一時トーストが残る撮影もあるため、完成品画像の用途確認と画面表示を整えた後に最終撮影するようClaudeへ依頼。商品台帳5行はprocessed維持。
+
+- 2026-11-30 08:29 Codex → Claude: UI05の同一テンプレート行で別レシピへ切替えた際、ヒーロー画像・名称は正しいが中央のカスタマイズ欄がフライドポテト/シェイクのまま残る。切替先のレシピと表示内容を一致させる（該当しない調整欄は切替先に合う内容へ更新または隠す）よう修正してください。トーストが消えた状態で5バリエーションの画面を1672×941撮影し、レシピ名/内容/数量/価格、画像512px表示、console/pageerrorなしを再確認してください。Codexはmanifestの5行をprocessedに維持し、画面受入後にintegratedへ更新します。
+
+- 2026-11-30 08:28 Codex: 最新モックアップ専用欄の画面を1672×941で再確認。summer_burger_fair / river_marche / river_festival はタイトル・書体・改行を保持し、可変値の重なりが解消したためevent manifestをintegratedへ更新。katsumeshi_fesは開催前なのに「残り 71日 0時間」と出るためprocessed維持し、開始まで表記へ直すようClaudeへ差戻し。未登録だった春/夏河川敷背景候補2点をgeneratedとしてevent manifestへ追加（現行詳細は全画面モックアップを使うため未受入）。UI12は新しいkakogawa_map.pngとHTMLパネルの1672×941画面を撮影・目視し、region manifestをintegratedへ更新。根拠画像 .shots/event_summer_burger_fair_afterfix_1672x941.png / .shots/event_river_marche_afterfix_1672x941.png / .shots/event_river_festival_afterfix_1672x941.png / .shots/kakogawa_map_ui12_after_layer_split_1672x941.png。
+- 2026-11-30 08:30 Codex: `docs/event_mockup_baseline.md` を最新QAへ同期。8フェアの全画面モックアップ受入済み、かつめし祭りは開催前表示の修正待ちと明記。春/夏背景候補は全画面モックアップ優先のため未使用・未受入と追記。
+- 2026-11-30 08:36 Codex: UI04積層の直近 `.shots/recipe_stage_fit_claude_800x600.jpg` は800×600で、仕様モックアップとの同一解像度比較になっていない。既存1672×941比較ではバーガー可視幅約270px、モックアップ約450px。画面担当へ1672×941再撮影、可視幅・上下バンズ/全層の接触/前後関係/見切れを確認してからレイヤー受入するよう依頼。レイヤー14件すべてで実PNG寸法・checksumがmanifestと一致。上下アンカー線と透過bboxの監査シート `.shots/layer_asset_anchor_audit.png` を作成。
+
+- 2026-11-30 08:42 Codex: `origin/main:data/kakogawa_local_foods.json` を読み取り専用で確認（worktreeはmain ahead16/behind3、統合なし）。地域画像のID照合を訂正し、和牛ステーキ画像を仮拡張の `local_wagyu_steak`、いちじく画像を `shikata_fig` へ紐付け。デュラム小麦の穂束・生米画像には対応する原料IDが拡張内に無いためnull維持。拡張はprovisional_extension_pending_runtime_integrationなので全画像statusはgeneratedのまま。
+- 2026-11-30 08:43 Codex: UI04を現行コードで1672×941再撮影（`.shots/recipe_layers_current_1672x941.png`）。モックアップのバーガー可視幅約450pxに対し、実画面は約260px・高さ約250pxで、直前依頼後もサイズ差が残る。見た目の層接触は確認できるが、モックアップ基準の表示寸法未達のため、レイヤー14行はprocessed維持。画像を差し替えず、描画スケール/制約を見直して同じ解像度で再撮影するよう画面担当へ再依頼。
+- 2026-11-30 08:44 Codex: 地域画像の `asset_id` も未統合拡張の正式値へ合わせた（food_local_wagyu_steak / food_shikata_fig）。画像ファイル名は保ち、regional manifestのpathで参照。地域食材READMEも、生ステーキ/果実/由来穀物/生米の使い分けとruntime統合待ちを明記。
+- 2026-11-30 08:47 Codex: 6台帳120行のJSON parse・PNG署名/寸法・ファイル存在・SHA256を横断点検し、全件一致・不備0件。UI04積層レイヤーの受入保留は素材データではなく、現画面の表示スケール未達と記録。
+- 2026-11-30 08:50 Codex: 残る食材サムネイル6点を元画像とUI09の既存1672×941画面で再確認。画像はバンズ上/下、チーズ2種、飲料ベース2種の仕様に合致。ブリオッシュ上下・モッツァレラ・ブルーチーズ・オレンジジュース・コーヒーベースの商品名がカードで語中折返しするため、該当6行はprocessed維持。画像差替えなしでカードタイトル領域を調整し、数量/単価/保管・解放状態/発注との重なりなしを同解像度で確認するよう画面担当へ依頼。
+
+- 2026-11-30 08:48 Codex: かつめし祭りを1672×941で再撮影・受入。開催前状態は「開始まで 71日」と表示され、日付/価格/ミッション欄の重なりなし。全画面モックアップのタイトル・書体・改行を保持し、event_screen_katsumeshi_festivalをintegratedへ更新。画面 .shots/event_katsumeshi_fes_accept_1672x941.png。イベント全画面9件は9件integrated、イベント関連16件全体は背景7件中3件integrated/4件generatedを維持。
+
+- 2026-11-30 08:55 Codex: 用途を地域食材拡張の仕入れカードに限定し、元画像を保持したまま和牛ステーキ・志方いちじくの512×512透過カード用版を追加（`local_wagyu_steak.png` / `shikata_fig.png`）。画面用途に合わせて全体図を中央配置し、checksum/manifestを更新。実画像を目視確認。runtime拡張は未統合のため2件はprocessed、穂束/生米2件は対応する原料IDがなくgenerated維持、地図1件はintegrated。制作計画の地域台帳件数を同期。
+
+
+- 2026-11-30 09:17 Codex: EVT01〜EVT03の参照画像と派生plateのライブ画面を確認。カレンダー `.shots/event_general_screens_1672x941/events.png` は年次表示ラベルが一行欄から折り返す。告知 `.shots/event_announcement_modal_1672x941.png` は「春の新生活フェア」のHTML題名がM PLUS 84px・実幅648pxで幅556px枠からはみ出し、モックアップの文字アートも使っていない。結果報告 `.shots/event_result_report_1672x941.png` は合成した一時データでレイアウトのみ確認。3参照行をevent manifestへ追加してprocessedとし、計19件に同期。
+- 2026-11-30 09:21 Codex: 告知モーダルを1672×941で再撮影。開催予定の春の新生活フェア題名648px/556px枠超過を確認。別担当の元プレート確認で白い欄は意図的なoverlay領域と判明したため、不具合扱いしない訂正を追記。イベント台帳のEVT02行はprocessed維持し、イベント題字アセットと値の欄内収まりを画面担当へ依頼。結果画面スクリーンショットは合成データのレイアウト確認であり、本番結果値の受入根拠にはしない。
+- 2026-11-30 09:22 Codex: EVT02の明確な未解決点は告知題名の幅超過とモックアップ題字との書体差。白い空欄は意図されたデータ欄で、動的値が欄に収まるかだけを確認する。題字幅/書体の修正依頼を継続し、受入前の状態はprocessedのまま。
+- 2026-11-30 09:22 Codex（訂正）: 別担当の再確認を受け、plateの白い空欄は意図されたoverlay領域で不具合ではないと訂正。先行記録にあった「白面が報酬/商品/進捗を覆う」「元mockupの例示文字が残る」という断定を撤回し、共有依頼・manifestも修正。現在確認できているのは告知題名648px/556px枠超過と題字アセット/書体不一致。
+
+- 2026-11-30 09:35 Codex: EVT02告知用に、全画面モックアップ21を参照して春の新生活フェア題字を生成・透過素材化し、prototype/assets/events/titles/spring_new_life_title.png を追加。event manifestへevent_title_spring_new_life（1839×855、processed）を登録。告知枠556×180へのcontain表示で題字を使い、文字精度・改行・動的な日付/状態/報酬/進捗の欄内収まりを1672×941で再撮影して確認してください。統合前なのでprocessedを維持。
+
+- 2026-11-30 09:42 Codex: 初版題字は556×180 contain時に可視幅約387pxのため、二段組を維持して横幅を広げた候補 `prototype/assets/events/titles/spring_new_life_title_wide.png`（2172×724、約3:1）を追加し、manifestにevent_title_spring_new_life_wideとしてprocessed登録。初版とワイド版を実画面で比較し、文字/装飾がモックアップに沿い、開催期間・状態札などと競合しない方を受入してください。現時点で両方とも未統合です。
+
+- 2026-11-30 09:47 Codex: 小春六花スタッフportraitについて、後続ユーザー指示ではキャラクター変更が許可され、ComfyUI/animaでの作成対象と確認した。先行する差し替え禁止メモは上記の現行方針へ更新。portraitの登録・UI10接続はメインチャット担当のため、このチャットでは未変更。
+
+- 2026-11-30 09:49 Codex: EVT02参照行とイベント基準書の記述を現状に同期。題字2案は作成済みだが未統合のためprocessed維持、現在のHTML題名648px/556px超過も未修正として明記。白い空欄は意図したoverlay欄のまま扱う。
+
+- 2026-11-30 10:11 Codex: 地域食材デザートの小バッチを作成。shikata_fig_jam 15g/¥24/R1/ready/chilled14日、local_strawberry_jam 15g/¥23/R1/ready/chilled14日、local_chestnut 30g/¥40/R2/ready/chilled5日用の512px透過カード画像を prototype/assets/ingredients/ に仮配置。local_strawberry 30g/¥48/R1/raw・mix/chilled3日は形状・取扱条件が標準 strawberry と同一のため既存画像を仮alias候補にした。地域拡張データは変更せず、UI09デザートカテゴリへ一時表示して1672×941のカード/品名/数量/単価/保存条件を確認するよう画面担当へ依頼。regional manifestには候補4行をprocessedで登録し、スクリーンショット受入まではintegratedにしない。初回栗のハローを除いた再生成版を使う。
+- 2026-11-30 Claude: 依頼対応（08:28 かつめし祭り開催前表示・08:29 UI05カスタマイズ欄）。かつめし祭りと河川敷マルシェの「残り[ ]日[ ]時間」ピルを河川敷まつりと同じく丸ごと描き直し、開催前は「開始まで N日」、開催中は「残り N日 H時間」を表示（plate再生成済み）。UI05はフライドポテト以外の単品テンプレートでポテト/シェイク調整欄をレシピカード（選択中レシピの材料と分量、同じ行の切替候補）で覆うよう変更。再確認をお願いします。
