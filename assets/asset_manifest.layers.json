@@ -1,0 +1,1398 @@
+{
+  "schema_version": 1,
+  "status": "draft_processed_assets",
+  "assets": [
+    {
+      "asset_id": "food_beef_patty_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_patty",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/beef_patty_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 89,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        65
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "bb37b059f29911b8118a9c1516e50c2ea43a9418410e311db0c612b92d8d83b1"
+    },
+    {
+      "asset_id": "food_beef_cutlet_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_cutlet",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/beef_cutlet_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 96,
+      "anchor_top": [
+        256,
+        20
+      ],
+      "anchor_bottom": [
+        256,
+        76
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "18b65d0e3a3f264d3a8c7a6a45c606a8ee98410a0308f44499791060fc87bad6"
+    },
+    {
+      "asset_id": "food_cheddar_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "cheddar",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/cheddar_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 42,
+      "anchor_top": [
+        256,
+        17
+      ],
+      "anchor_bottom": [
+        256,
+        25
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "4c9ae0e5b5f4e2b41b818c644944c8c2be084c46e3e042cd65e3084d583121da"
+    },
+    {
+      "asset_id": "food_lettuce_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "lettuce",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/lettuce_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 53,
+      "anchor_top": [
+        256,
+        20
+      ],
+      "anchor_bottom": [
+        256,
+        33
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "67d094f472e50bb33df17deb59979c7a222eca3efd02b7687ccb1b4fae692589"
+    },
+    {
+      "asset_id": "food_tomato_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "tomato",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/tomato_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 46,
+      "anchor_top": [
+        256,
+        16
+      ],
+      "anchor_bottom": [
+        256,
+        30
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "b0f6404dc07b496222faafa13966b6335328c9f5823f02140af42e736514192c"
+    },
+    {
+      "asset_id": "food_onion_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "onion",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/onion_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 63,
+      "anchor_top": [
+        256,
+        25
+      ],
+      "anchor_bottom": [
+        256,
+        38
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "6e314aa1d70a0d4c793b9a533f03e702c811b7e564ee0812cd6a9f9485009e08"
+    },
+    {
+      "asset_id": "food_cabbage_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "cabbage",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/cabbage_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 48,
+      "anchor_top": [
+        256,
+        17
+      ],
+      "anchor_bottom": [
+        256,
+        31
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated in UI04 real side-view burger stack at 1672x941. Target sprite naturalWidth=512, visible together with bun/meat/vegetable layers; no missing image, clipping, or UI overlap. Actual combined build review: .shots/processed_layers_ui04_combo_1672x941.png. Distinct from ingredient-library thumbnails; this image is a stack sprite.",
+      "checksum": "95cd2e2c57cc9f036c456318e314461a9f8924d6b6088ccf998f7755ee710d6e"
+    },
+    {
+      "asset_id": "food_demi_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "demi",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/demi_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 53,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        32
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "88b2e481ad196b04c0ec1a9366cb7d2335955179dfa4c6fbfdfc852adab0a6f9"
+    },
+    {
+      "asset_id": "food_demi_drips",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "demi",
+      "variant": "drips",
+      "path": "prototype/assets/ingredients/demi_drips.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 66,
+      "anchor_top": [
+        256,
+        8
+      ],
+      "anchor_bottom": [
+        256,
+        58
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "1f72c967089560f246a280851da8e2ec7a07186be0b06e2b2b00d896e5f8084c"
+    },
+    {
+      "asset_id": "food_bun_plain_top_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_plain_top",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_plain_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_bun_plain_1672x941.png",
+      "checksum": "23e9e2a123ec01d226ea580e703783e0722a867dbe8ffc459a1e1fba2c1ddf99"
+    },
+    {
+      "asset_id": "food_bun_plain_bottom_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_plain_bottom",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_plain_bottom_layer.png",
+      "source": "Derived from ChatGPT ImageGen asset in food manifest",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
+      "checksum": "1ecb7eaf244842ab071378675fc2f0b554c6d8c3137068b2e4ffdd7d8d62250f"
+    },
+    {
+      "asset_id": "food_pickle_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pickle",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/pickle_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 63,
+      "anchor_top": [
+        256,
+        26
+      ],
+      "anchor_bottom": [
+        256,
+        39
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated in UI04 real side-view burger stack at 1672x941. Target sprite naturalWidth=512, visible together with bun/meat/vegetable layers; no missing image, clipping, or UI overlap. Actual combined build review: .shots/processed_layers_ui04_combo_1672x941.png. Distinct from ingredient-library thumbnails; this image is a stack sprite.",
+      "checksum": "0e7ca4cf8f38060052a7065a271afd2e988d8afbb948af0c3c92767e03e1c6ce"
+    },
+    {
+      "asset_id": "food_ketchup_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "ketchup",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/ketchup_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 66,
+      "anchor_top": [
+        256,
+        29
+      ],
+      "anchor_bottom": [
+        256,
+        36
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated in UI04 real side-view burger stack at 1672x941. Target sprite naturalWidth=512, visible together with bun/meat/vegetable layers; no missing image, clipping, or UI overlap. Actual combined build review: .shots/processed_layers_ui04_combo_1672x941.png. Distinct from ingredient-library thumbnails; this image is a stack sprite.",
+      "checksum": "78c6a6967502cfbf5da70b492253f77e45cb5604d9538bd6b2e37b1abbe44407"
+    },
+    {
+      "asset_id": "food_mayo_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "mayo",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/mayo_layer.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 66,
+      "anchor_top": [
+        256,
+        29
+      ],
+      "anchor_bottom": [
+        256,
+        36
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated in UI04 real side-view burger stack at 1672x941. Target sprite naturalWidth=512, visible together with bun/meat/vegetable layers; no missing image, clipping, or UI overlap. Actual combined build review: .shots/processed_layers_ui04_combo_1672x941.png. Distinct from ingredient-library thumbnails; this image is a stack sprite.",
+      "checksum": "8a516242242cb99f963883f49a19b69c294761ecaced52b8d5d7f699c145b6d9"
+    },
+    {
+      "asset_id": "food_local_durum_bottom_layer",
+      "category": "ingredient_layer",
+      "ingredient_or_equipment_id": "local_durum_bottom",
+      "variant": "regional_burger_side_stack_layer",
+      "path": "prototype/assets/ingredients/local_durum_bottom_layer.png",
+      "source": "ChatGPT ImageGen with existing standard bun layer references",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Regional UI04 stack layer, separate from inventory thumbnail. 25g lower durum bun; pale golden crumb with fine durum flecks and toasted lower crust. Cropped as a single side-view layer at 512x106, visible 360x90, centered on the burger axis. Contact anchors match standard lower bun: top [256,24], bottom [256,98]. Review sheet .shots/regional_bun_layers_review.jpg. Pending LAYER_ART runtime mapping and 1672x941 burger-stack acceptance; keep processed. Live UI04 stack acceptance at 1672x941: this exact file mapped via M.layerArt and rendered at naturalWidth 512; see .shots/regional_bun_layer_local_durum_ui04_1672x941.png, .shots/regional_bun_layer_shikata_rice_ui04_1672x941.png, and .shots/regional_bun_layer_local_blackrice_ui04_1672x941.png. All three bun pairs contact the adjacent filling layers in order with no stage clipping or overlap defect. Fresh-game R1 gate was temporarily bypassed for this visual-only capture; gameplay unlock timing was not tested.",
+      "checksum": "91cd004506d6a5795a6470d5f06e7d655bab3b2c029ea9a74b08da0e1cf792a4"
+    },
+    {
+      "asset_id": "food_local_durum_top_layer",
+      "category": "ingredient_layer",
+      "ingredient_or_equipment_id": "local_durum_top",
+      "variant": "regional_burger_side_stack_layer",
+      "path": "prototype/assets/ingredients/local_durum_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_local_durum_1672x941.png",
+      "checksum": "05c8a9ffca11550bbacd0bd4a8bf475540c523d4b09173ff1e74504096b4577f"
+    },
+    {
+      "asset_id": "food_shikata_rice_bottom_layer",
+      "category": "ingredient_layer",
+      "ingredient_or_equipment_id": "shikata_rice_bottom",
+      "variant": "regional_burger_side_stack_layer",
+      "path": "prototype/assets/ingredients/shikata_rice_bottom_layer.png",
+      "source": "ChatGPT ImageGen with existing standard bun layer references",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Regional UI04 stack layer, separate from inventory thumbnail. 60g lower rice bun; pale packed short-grain rice with lightly toasted spots and a flat upper contact surface, distinct from wheat bread. Side-view layer at 512x106, visible 360x90. Anchors match standard lower bun: top [256,24], bottom [256,98]. Review sheet .shots/regional_bun_layers_review.jpg. Pending LAYER_ART runtime mapping and 1672x941 burger-stack acceptance; keep processed. Live UI04 stack acceptance at 1672x941: this exact file mapped via M.layerArt and rendered at naturalWidth 512; see .shots/regional_bun_layer_local_durum_ui04_1672x941.png, .shots/regional_bun_layer_shikata_rice_ui04_1672x941.png, and .shots/regional_bun_layer_local_blackrice_ui04_1672x941.png. All three bun pairs contact the adjacent filling layers in order with no stage clipping or overlap defect. Fresh-game R1 gate was temporarily bypassed for this visual-only capture; gameplay unlock timing was not tested.",
+      "checksum": "f99c13156d57738b08982f12d21df29ecb154c3ac261670f0450aa5413a073d6"
+    },
+    {
+      "asset_id": "food_shikata_rice_top_layer",
+      "category": "ingredient_layer",
+      "ingredient_or_equipment_id": "shikata_rice_top",
+      "variant": "regional_burger_side_stack_layer",
+      "path": "prototype/assets/ingredients/shikata_rice_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_shikata_rice_1672x941.png",
+      "checksum": "95e21aeaf55582a0c2b4a742aacbff56a7421b97f6a88d7b032e983c2faa4beb"
+    },
+    {
+      "asset_id": "food_local_blackrice_bottom_layer",
+      "category": "ingredient_layer",
+      "ingredient_or_equipment_id": "local_blackrice_bottom",
+      "variant": "regional_burger_side_stack_layer",
+      "path": "prototype/assets/ingredients/local_blackrice_bottom_layer.png",
+      "source": "ChatGPT ImageGen with existing standard bun layer references",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Regional UI04 stack layer, separate from inventory thumbnail. 60g lower purple-black rice bun; visible packed plum and burgundy grains, lightly toasted lower edge, flat upper contact surface. Side-view layer at 512x106, visible 360x90. Anchors match standard lower bun: top [256,24], bottom [256,98]. Review sheet .shots/regional_bun_layers_review.jpg. Pending LAYER_ART runtime mapping and 1672x941 burger-stack acceptance; keep processed. Live UI04 stack acceptance at 1672x941: this exact file mapped via M.layerArt and rendered at naturalWidth 512; see .shots/regional_bun_layer_local_durum_ui04_1672x941.png, .shots/regional_bun_layer_shikata_rice_ui04_1672x941.png, and .shots/regional_bun_layer_local_blackrice_ui04_1672x941.png. All three bun pairs contact the adjacent filling layers in order with no stage clipping or overlap defect. Fresh-game R1 gate was temporarily bypassed for this visual-only capture; gameplay unlock timing was not tested.",
+      "checksum": "8f0462c654231f21fc2eddef86a73446df34406403261475bb4f4e10c80bc4e3"
+    },
+    {
+      "asset_id": "food_local_blackrice_top_layer",
+      "category": "ingredient_layer",
+      "ingredient_or_equipment_id": "local_blackrice_top",
+      "variant": "regional_burger_side_stack_layer",
+      "path": "prototype/assets/ingredients/local_blackrice_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_local_blackrice_1672x941.png",
+      "checksum": "69c4dd5e93d2cf6d1215088419b545b8b728f5dd34e3e8624c464647e2843d31"
+    },
+    {
+      "asset_id": "food_local_corn_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_corn",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_corn_layer.png",
+      "source": "ChatGPT ImageGen, isolated item from regional food art sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 89,
+      "anchor_top": [
+        256,
+        27
+      ],
+      "anchor_bottom": [
+        256,
+        62
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 side-view sprite sized to sit within 360px visible buns. Existing editor tested with fresh builder output and exact thumbnail/anchor fixture. Shared runtime still needs the exact layer dimensions and anchors. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "8967daada658b995b6823d34de9e6485062af0f6933b272782df508ec82bf79e"
+    },
+    {
+      "asset_id": "food_local_watermelon_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_watermelon",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_watermelon_layer.png",
+      "source": "ChatGPT ImageGen, isolated item from regional food art sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 79,
+      "anchor_top": [
+        256,
+        25
+      ],
+      "anchor_bottom": [
+        256,
+        54
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 side-view sprite sized to sit within 360px visible buns. Existing editor tested with fresh builder output and exact thumbnail/anchor fixture. Shared runtime still needs the exact layer dimensions and anchors. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "b3307b3a0d3f96d1c7f75a60a7ca488b584a7775faf933063f70a3fcd42ec957"
+    },
+    {
+      "asset_id": "food_local_summer_veg_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_summer_veg",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_summer_veg_layer.png",
+      "source": "ChatGPT ImageGen, isolated item from regional food art sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 97,
+      "anchor_top": [
+        256,
+        29
+      ],
+      "anchor_bottom": [
+        256,
+        68
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 side-view sprite sized to sit within 360px visible buns. Existing editor tested with fresh builder output and exact thumbnail/anchor fixture. Shared runtime still needs the exact layer dimensions and anchors. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "2c99ae97f8637a942c3b37f6ff066ec2c9836db03f2ea7b34bf757674e52026d"
+    },
+    {
+      "asset_id": "food_local_katsumeshi_sauce_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_katsumeshi_sauce",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_katsumeshi_sauce_layer.png",
+      "source": "ChatGPT ImageGen, isolated item from regional food art sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 65,
+      "anchor_top": [
+        256,
+        23
+      ],
+      "anchor_bottom": [
+        256,
+        42
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 side-view sprite sized to sit within 360px visible buns. Existing editor tested with fresh builder output and exact thumbnail/anchor fixture. Shared runtime still needs the exact layer dimensions and anchors. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "ed80aeeb60db1c580f47bef19459c9ef415bd64dd4f25276634bffecf7c5d93b"
+    },
+    {
+      "asset_id": "food_local_marche_sauce_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_marche_sauce",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_marche_sauce_layer.png",
+      "source": "ChatGPT ImageGen, isolated item from regional food art sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 63,
+      "anchor_top": [
+        256,
+        22
+      ],
+      "anchor_bottom": [
+        256,
+        41
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 side-view sprite sized to sit within 360px visible buns. Existing editor tested with fresh builder output and exact thumbnail/anchor fixture. Shared runtime still needs the exact layer dimensions and anchors. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "1f5da814bad49ae3d45dec944ebe77b33130707bf3d12be21d95b7ab1fa5b17d"
+    },
+    {
+      "asset_id": "food_local_miso_beef_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_miso_beef",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_miso_beef_layer.png",
+      "source": "ChatGPT ImageGen, cooked side-view regional protein asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 90,
+      "anchor_top": [
+        256,
+        25
+      ],
+      "anchor_bottom": [
+        256,
+        62
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Verified the 512px side-view asset in the real editor with a temporary mapping of its exact geometry. Verified bun contact, ingredient identity, and no stage clipping. .shots/regional_griddle_local_miso_beef_ui04_1672x941.png. Shared runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "db2ae4d78d37247519ed1d2bc3e3705a6be64adf8c5ff23fb3009062b025c28f"
+    },
+    {
+      "asset_id": "food_local_beef_hormone_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_beef_hormone",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_beef_hormone_layer.png",
+      "source": "ChatGPT ImageGen, cooked side-view regional protein asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 93,
+      "anchor_top": [
+        256,
+        27
+      ],
+      "anchor_bottom": [
+        256,
+        66
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Verified the 512px side-view asset in the real editor with a temporary mapping of its exact geometry. Verified bun contact, ingredient identity, and no stage clipping. .shots/regional_griddle_local_beef_hormone_ui04_1672x941.png. Shared runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "7a5f8437bd8c177ac2e9a82701e2b472e788c1ec48387054a1227e748d747baa"
+    },
+    {
+      "asset_id": "food_local_wagyu_steak_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_wagyu_steak",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_wagyu_steak_layer.png",
+      "source": "ChatGPT ImageGen, cooked side-view regional protein asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 120,
+      "anchor_top": [
+        256,
+        30
+      ],
+      "anchor_bottom": [
+        256,
+        87
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Verified the 512px side-view asset in the real editor with a temporary mapping of its exact geometry. Verified bun contact, ingredient identity, and no stage clipping. .shots/regional_griddle_local_wagyu_steak_ui04_1672x941.png. Shared runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "8f07d3ed3b6c7a4f5a7da835ac7639f26c6cfbeb72e6466b368a1d82f82b4f43"
+    },
+    {
+      "asset_id": "food_local_leaf_arugula_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_leaf_arugula",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_leaf_arugula_layer.png",
+      "source": "ChatGPT ImageGen, side-view regional greens and nori asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 76,
+      "anchor_top": [
+        256,
+        25
+      ],
+      "anchor_bottom": [
+        256,
+        49
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Verified the 512px side-view asset in the real editor with a temporary mapping of its exact geometry. Verified bun contact, ingredient identity, and no stage clipping. .shots/regional_greens_local_leaf_arugula_ui04_1672x941.png. Shared runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "4723a8f1129379a98f448edec6cf87be2dadae40148f4b00fecf7f6abc4a217d"
+    },
+    {
+      "asset_id": "food_local_leaf_mizuna_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_leaf_mizuna",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_leaf_mizuna_layer.png",
+      "source": "ChatGPT ImageGen, side-view regional greens and nori asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 72,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        45
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Verified the 512px side-view asset in the real editor with a temporary mapping of its exact geometry. Verified bun contact, ingredient identity, and no stage clipping. .shots/regional_greens_local_leaf_mizuna_ui04_1672x941.png. Shared runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "9815e4b7733909e904ddaebc16c95b2259a3ee493ba76d8365174a2108c07cab"
+    },
+    {
+      "asset_id": "food_local_nori_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_nori",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_nori_layer.png",
+      "source": "ChatGPT ImageGen, side-view regional greens and nori asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 52,
+      "anchor_top": [
+        256,
+        20
+      ],
+      "anchor_bottom": [
+        256,
+        32
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Verified the 512px side-view asset in the real editor with a temporary mapping of its exact geometry. Verified bun contact, ingredient identity, and no stage clipping. .shots/regional_greens_local_nori_ui04_1672x941.png. Shared runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "965d660c38fc8383b24d793fa5c42a64813cd336c9d07f05cb865465aa7a29cf"
+    },
+    {
+      "asset_id": "food_local_miso_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_miso",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_miso_layer.png",
+      "source": "ChatGPT ImageGen, side-view Kakogawa spread and fruit asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 55,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        34
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_fruit_local_miso_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "c29ff97275d46b938164e7438e363ecb461a0ac534cdcaa5b8dae5599c299e4e"
+    },
+    {
+      "asset_id": "food_local_neginira_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_neginira",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_neginira_layer.png",
+      "source": "ChatGPT ImageGen, side-view Kakogawa spread and fruit asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 54,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        33
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_fruit_local_neginira_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "787cb4d508f49eedef0730bccb0f9f0a60decd3f12f4dfb1cf621643a4619f00"
+    },
+    {
+      "asset_id": "food_shikata_fig_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "shikata_fig",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/shikata_fig_layer.png",
+      "source": "ChatGPT ImageGen, side-view Kakogawa spread and fruit asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 82,
+      "anchor_top": [
+        256,
+        26
+      ],
+      "anchor_bottom": [
+        256,
+        57
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_fruit_shikata_fig_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "4dd3ae93f6b6e39327b618ae65eb9e981ac19823bb84a27932f5dd1d07fa06ed"
+    },
+    {
+      "asset_id": "food_local_strawberry_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_strawberry",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_strawberry_layer.png",
+      "source": "ChatGPT ImageGen, side-view Kakogawa spread and fruit asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 76,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        51
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_fruit_local_strawberry_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "5466328f7944e276a24170f5c84191c8e222185c048640915bbd7f18583e2d26"
+    },
+    {
+      "asset_id": "food_shikata_fig_jam_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "shikata_fig_jam",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/shikata_fig_jam_layer.png",
+      "source": "ChatGPT ImageGen, side-view Kakogawa spread and fruit asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 57,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        36
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_fruit_shikata_fig_jam_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "7f5e01b490c603c2cac17630cd256b9d0184940b681f5316fd7da02dcf5e2a61"
+    },
+    {
+      "asset_id": "food_local_strawberry_jam_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_strawberry_jam",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_strawberry_jam_layer.png",
+      "source": "ChatGPT ImageGen, side-view Kakogawa spread and fruit asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 56,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        35
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_fruit_local_strawberry_jam_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "c6be2cda740bc3fab01f8b184f508f845e7ac1db8b53f15a0067c2e03e761bc2"
+    },
+    {
+      "asset_id": "food_local_egg_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_egg",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_egg_layer.png",
+      "source": "ChatGPT ImageGen, side-view egg and cooked durum pasta asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 82,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        57
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_egg_pasta_local_egg_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "8fb8475628cb979660beb4f051c5cfad8124ac629e621c70764bb347af61cf7c"
+    },
+    {
+      "asset_id": "food_egg_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "egg",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/egg_layer.png",
+      "source": "ChatGPT ImageGen, side-view egg and cooked durum pasta asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 78,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        54
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_egg_pasta_egg_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "2bac2a173f325bbe38e948541f24080b58cef4cb633569e4f34112f8e3eab52e"
+    },
+    {
+      "asset_id": "food_local_pasta_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "local_pasta",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/local_pasta_layer.png",
+      "source": "ChatGPT ImageGen, side-view egg and cooked durum pasta asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 87,
+      "anchor_top": [
+        256,
+        26
+      ],
+      "anchor_bottom": [
+        256,
+        61
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_egg_pasta_local_pasta_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "dfc4f5de2df0605742e44c8b39f9c35902101065f48bac412cd9117c4d9bced4"
+    },
+    {
+      "asset_id": "food_strawberry_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "strawberry",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/strawberry_layer.png",
+      "source": "Identical cut of 30g raw/mix strawberry slices, reused from adopted local_strawberry_layer.png (ChatGPT ImageGen)",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 76,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        51
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Identical 30g, 8mm raw/mix use as local strawberry. UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/regional_egg_pasta_strawberry_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "5466328f7944e276a24170f5c84191c8e222185c048640915bbd7f18583e2d26"
+    },
+    {
+      "asset_id": "food_bun_brioche_top_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_brioche_top",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_brioche_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_bun_brioche_1672x941.png",
+      "checksum": "052840be99a253afc743cd51306ad2d790f708e65cf460a16f34f64297088a5f"
+    },
+    {
+      "asset_id": "food_bun_rice_top_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_rice_top",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_rice_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_bun_rice_1672x941.png",
+      "checksum": "1f41fd96237d1890141d75cefc6b83f1151a5b5df99aa8970d9e88bd7038b47f"
+    },
+    {
+      "asset_id": "food_bun_donut_top_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_donut_top",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_donut_top_layer.png",
+      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 166,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        148
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_bun_donut_1672x941.png",
+      "checksum": "10203f5b3359d9e4de4edc8de58243daad31ced38b0b0eaf8e3978f42cb59bf8"
+    },
+    {
+      "asset_id": "food_bun_brioche_bottom_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_brioche_bottom",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_brioche_bottom_layer.png",
+      "source": "ChatGPT ImageGen, matching side-view brioche, pressed-rice and ring-donut bun pairs",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/standard_bun_bun_brioche_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "22df57cd270cac89de79e270c7d7c1d1a2a75853f1709abb9939decf021eba76"
+    },
+    {
+      "asset_id": "food_bun_rice_bottom_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_rice_bottom",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_rice_bottom_layer.png",
+      "source": "ChatGPT ImageGen, matching side-view brioche, pressed-rice and ring-donut bun pairs",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/standard_bun_bun_rice_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "0b9a099db14955b91ad8c8a19f69be4bb7818c5155272ebb083bd943c93f2e49"
+    },
+    {
+      "asset_id": "food_bun_donut_bottom_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_donut_bottom",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_donut_bottom_layer.png",
+      "source": "ChatGPT ImageGen, matching side-view brioche, pressed-rice and ring-donut bun pairs",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 106,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        98
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 actual editor display verified with temporary exact contacts, using a fixture product. No stage clipping; master rebuild and official anchor mapping pending. .shots/standard_bun_bun_donut_ui04_1672x941.png Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "78d32aa04eec6da91e59803bcbf8365475176d856d8bd4616ef5e60e96efd62a"
+    },
+    {
+      "asset_id": "food_chicken_patty_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "chicken_patty",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/chicken_patty_layer.png",
+      "source": "ChatGPT ImageGen, side-view cooked meat and mozzarella asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 91,
+      "anchor_top": [
+        256,
+        26
+      ],
+      "anchor_bottom": [
+        256,
+        64
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_protein_chicken_patty_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "335ec3a08934045ebf59385799a527acbe1c2c0a080a036fd48e43f2a3fa6d92"
+    },
+    {
+      "asset_id": "food_pork_patty_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pork_patty",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/pork_patty_layer.png",
+      "source": "ChatGPT ImageGen, side-view cooked meat and mozzarella asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 94,
+      "anchor_top": [
+        256,
+        26
+      ],
+      "anchor_bottom": [
+        256,
+        65
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_protein_pork_patty_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "6a2d9a78a7e28ffda17d661456e1f511c52bd7b77d036b5f7106991bd033ed91"
+    },
+    {
+      "asset_id": "food_wagyu_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "wagyu",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/wagyu_layer.png",
+      "source": "ChatGPT ImageGen, side-view cooked meat and mozzarella asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 97,
+      "anchor_top": [
+        256,
+        27
+      ],
+      "anchor_bottom": [
+        256,
+        68
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_protein_wagyu_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "6ad27cd08b76a5a5d7e638dcef97022fbbbc71d768401a064bd90c9cb4207ba7"
+    },
+    {
+      "asset_id": "food_chicken_cutlet_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "chicken_cutlet",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/chicken_cutlet_layer.png",
+      "source": "ChatGPT ImageGen, side-view cooked meat and mozzarella asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 97,
+      "anchor_top": [
+        256,
+        27
+      ],
+      "anchor_bottom": [
+        256,
+        69
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_protein_chicken_cutlet_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "f106af29d949b1113240e6441e71820e8a892285462e33e23d0244da22fff9e1"
+    },
+    {
+      "asset_id": "food_mozzarella_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "mozzarella",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/mozzarella_layer.png",
+      "source": "ChatGPT ImageGen, side-view cooked meat and mozzarella asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 57,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        36
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_protein_mozzarella_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "1de284d8ba8c89657f9f63983fc2971ce8e1c1a34c33d2cdce8d72f698d95296"
+    },
+    {
+      "asset_id": "food_bacon_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bacon",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bacon_layer.png",
+      "source": "ChatGPT ImageGen, side-view cooked meat and mozzarella asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 69,
+      "anchor_top": [
+        256,
+        23
+      ],
+      "anchor_bottom": [
+        256,
+        46
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_protein_bacon_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "9d0265c1cfadfe625260d9bb1b23e3ef8cb936be1ca153d39d2b378c0a2fca71"
+    },
+    {
+      "asset_id": "food_bbq_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bbq",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bbq_layer.png",
+      "source": "ChatGPT ImageGen, side-view sauce and whipped cream asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 55,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        34
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_sauce_bbq_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "098668dda7807ffc2f4c1e2a6966b65cd54fe49dbb79e6f60041f574c9ff01eb"
+    },
+    {
+      "asset_id": "food_hot_sauce_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "hot_sauce",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/hot_sauce_layer.png",
+      "source": "ChatGPT ImageGen, side-view sauce and whipped cream asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 50,
+      "anchor_top": [
+        256,
+        20
+      ],
+      "anchor_bottom": [
+        256,
+        31
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_sauce_hot_sauce_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "2b5ac1676505f86cbc5bffbd72beacb227fce4ce78a6edc04317edb8db7e0b98"
+    },
+    {
+      "asset_id": "food_teriyaki_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "teriyaki",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/teriyaki_layer.png",
+      "source": "ChatGPT ImageGen, side-view sauce and whipped cream asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 53,
+      "anchor_top": [
+        256,
+        21
+      ],
+      "anchor_bottom": [
+        256,
+        33
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_sauce_teriyaki_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "a618136d2e6b5e3f8468609561875dd25a5ddc700c9c318ccf87f751d11ae133"
+    },
+    {
+      "asset_id": "food_chocolate_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "chocolate",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/chocolate_layer.png",
+      "source": "ChatGPT ImageGen, side-view sauce and whipped cream asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 61,
+      "anchor_top": [
+        256,
+        22
+      ],
+      "anchor_bottom": [
+        256,
+        40
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_sauce_chocolate_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "f7fdb0dd55c99370a79dc193aec7736975f67fe5e7302e22b3d297f7727798b5"
+    },
+    {
+      "asset_id": "food_whipped_cream_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "whipped_cream",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/whipped_cream_layer.png",
+      "source": "ChatGPT ImageGen, side-view sauce and whipped cream asset sheet",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 77,
+      "anchor_top": [
+        256,
+        25
+      ],
+      "anchor_bottom": [
+        256,
+        53
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_sauce_whipped_cream_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
+      "checksum": "9ebf37fde437cc9a9bf624e38104eb7e993a67ec3f78d1cbd2c653faf2e8f665"
+    }
+  ]
+}
