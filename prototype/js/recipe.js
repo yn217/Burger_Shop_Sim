@@ -27,6 +27,13 @@
     ketchup: { file: "ketchup_layer.png", h: 66, top: 29, bottom: 36 },
     mayo: { file: "mayo_layer.png", h: 66, top: 29, bottom: 36 }
   };
+  // regional stack sprites: placeholder recolours of the base sprite with the same anchors (tools/make_layer_variants.py)
+  var LAYER_VARIANT = { local_durum_top: "bun_plain_top", local_durum_bottom: "bun_plain_bottom", shikata_rice_top: "bun_plain_top", shikata_rice_bottom: "bun_plain_bottom", local_blackrice_top: "bun_plain_top", local_blackrice_bottom: "bun_plain_bottom", local_miso_beef: "beef_patty", local_beef_hormone: "beef_patty", local_wagyu_steak: "beef_patty", local_leaf_arugula: "lettuce", local_leaf_mizuna: "lettuce", local_nori: "cheddar", local_miso: "demi", local_neginira: "demi", shikata_fig: "tomato", local_strawberry: "tomato", shikata_fig_jam: "ketchup", local_strawberry_jam: "ketchup",
+    bun_brioche_top: "bun_plain_top", bun_brioche_bottom: "bun_plain_bottom", bun_rice_top: "bun_plain_top", bun_rice_bottom: "bun_plain_bottom", chicken_patty: "beef_cutlet", pork_patty: "beef_patty", wagyu: "beef_patty", chicken_cutlet: "beef_cutlet", egg: "cheddar", mozzarella: "cheddar",
+    bun_donut_top: "bun_plain_top", bun_donut_bottom: "bun_plain_bottom", bacon: "beef_cutlet", bbq: "demi", hot_sauce: "ketchup", teriyaki: "demi", chocolate: "demi", whipped_cream: "mayo", strawberry: "tomato", local_egg: "cheddar", local_pasta: "onion" };
+  // sesame buns: same shape and colour as the plain bun at stack size, so they share its sprite
+  ["top", "bottom"].forEach(function (k) { if (!LAYER_ART["bun_sesame_" + k]) LAYER_ART["bun_sesame_" + k] = LAYER_ART["bun_plain_" + k]; });
+  Object.keys(LAYER_VARIANT).forEach(function (id) { var b = LAYER_ART[LAYER_VARIANT[id]]; if (b && !LAYER_ART[id]) LAYER_ART[id] = { file: id + "_layer.png", dir: "placeholder/layers/", h: b.h, top: b.top, bottom: b.bottom }; });
   // regional items that look like a base item reuse its stack sprite until Codex delivers their own (kakogawa_local_foods.md §5)
   [["local_katsumeshi_demi", "demi"], ["local_oval_tomato", "tomato"], ["shikata_beef_cutlet", "beef_cutlet"], ["local_wagyu_patty", "beef_patty"]].forEach(function (a) { if (!LAYER_ART[a[0]]) LAYER_ART[a[0]] = LAYER_ART[a[1]]; });
   /* stage fit (01_burger_development.png): the classic bun is ~435px wide, the whole burger ~418px tall,
@@ -369,7 +376,7 @@
       for (var j = expanded.length - 1; j >= 0; j--) {
         var layer = expanded[j], node;
         if (layer.art) {
-          node = el("img", "stk"); node.src = "assets/ingredients/" + layer.art.file; node.alt = eng.ingredient(layer.id).name_ja;
+          node = el("img", "stk"); node.src = (layer.art.dir || "assets/ingredients/") + layer.art.file; node.alt = eng.ingredient(layer.id).name_ja;
           node.style.width = canvasW + "px"; node.style.height = layer.art.h * scale + "px";
           node.style.left = xOffset + "px"; node.style.top = (yOffset + layer.top) + "px"; node.style.position = "absolute"; node.style.objectFit = "contain"; node.style.marginTop = "0px";
           stack.appendChild(node);
