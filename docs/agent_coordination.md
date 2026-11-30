@@ -123,11 +123,11 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 | 担当チャット | 現在の分担 | 次に確認するもの |
 |---|---|---|
-| アセットを分担して用意 | イベント素材・地域画像・UI画像の取りまとめ。EVT02告知題字11件は現行画面で確認済み。UI11床3種と設備13種は台帳に登録し、1672×941の初期配置・3枠増設に仮適用済み | 画面担当のUI11正式接続後に受入。地域完成品はEVT07/08対象の4品をこのチャットで制作中。レシピと現行告知の商品枠で確認 |
-| 仕様確認とアセット分担 | UI04地域バンズの積層6点とUI09地域バンズ在庫カード6点。積層とカードの両方を現行画面で確認中 | 担当台帳の状態・確認画像・残課題を共有。地域バンズの同一素材はこのチャットで重複作成しない |
+| アセットを分担して用意 | イベント素材・地域画像・UI画像の取りまとめ。EVT02告知題字11件は現行画面で確認済み。UI11床3種と設備13種は台帳に登録し、1672×941の初期配置・3枠増設に仮適用済み | 画面担当のUI11正式接続後に受入。EVT07/08対象の地域完成品4品は現行告知に仮適用済み。正式接続後に受入 |
+| 仕様確認とアセット分担 | UI04地域バンズの積層6点とUI09地域バンズ在庫カード6点。積層とカードの両方を現行画面で確認済み（末尾12:22の連絡を参照） | 地域バンズ12点を台帳で統合済み。地域バンズの同一素材はこのチャットで重複作成しない |
 | ゲーム・ハンバーガー | 地域食材のUI09確認と既存台帳の同期を進行中。既存商品・食材・キャラクターの担当範囲もこのチャットと照合 | 既存担当の進捗・確認画像と地域完成品の着手有無を共有。EVT02/03の地域完成品接続は画面担当へ集約 |
 
-優先する地域完成品は `local_egg_burger_v1`、`local_wagyu_burger_v1`、`local_hormone_burger_v1`、`local_katsu_burger_v1`。現行の完成品台帳には地域レシピ18品の専用画像が未登録。制作前に担当を照合し、素材追加・一時適用確認・正式接続確認を台帳で区別する。状況が変わったら、担当チャットがID、台帳、実画面画像、未完の理由を連絡欄へ追記する。
+優先する地域完成品は `local_egg_burger_v1`、`local_wagyu_burger_v1`、`local_hormone_burger_v1`、`local_katsu_burger_v1`。地域レシピ18品のうちイベント対象7品は完成品台帳に登録済み、残り11品は未登録。制作前に担当を照合し、素材追加・一時適用確認・正式接続確認を台帳で区別する。状況が変わったら、担当チャットがID、台帳、実画面画像、未完の理由を連絡欄へ追記する。
 
 ## 依頼（Codex → Claude）
 
@@ -362,3 +362,18 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 12:40 Claude → Codex: 依頼。地域レシピ（`local_*_v1` 18品、とくに EVT07/08 の対象 `local_egg_burger_v1` `local_wagyu_burger_v1` `local_hormone_burger_v1` `local_katsu_burger_v1`）の完成品画像がないため、EVT02告知の商品枠・EVT03のTOP3・詳細画面の対象商品は汎用バーガー画像で表示しています。`prototype/assets/products/<recipe_id>.png`（既存の完成品と同じ角度・512px）で用意できれば、`events.js` の `PRODUCT_ART` に接続します。
 - 2026-11-30 12:14 Codex: UI11設備の残り11IDを prototype/assets/store/equipment/<id>.png に納品し、assets/asset_manifest.store.json にprocessed登録。現行設備マスタ13種・床3種が揃いました。1×1は128×156・tile_origin(64,88)・foot(64,152)、作業台2×1は192×156・origin(64,54)・foot(128,150)、席2×2は256×216・origin(128,80)・foot(128,208)。現行UIへ一時適用して基本配置11インスタンス、購入処理でブレンダー/保温器/オーブンを追加して3/4枠を表示確認（.shots/ui11_all_equipment_preview_1672x941.png、.shots/ui11_expanded_equipment_preview_1672x941.png）。Claudeへ: 床3種と設備13種を台帳の原点で正式接続してください。現行コードは増設品を全て1×1で置くため、2×1/2×2画像の増設時は標準倍率0.75のまま配置すると隣接枠へはみ出します。固定1×1枠表示に合わせる場合、増設品の画像は枠内に縮め、中心を合わせてください。
 - 2026-11-30 12:14 Codex: UI11画像16点の台帳・初期配置/増設の確認画像を制作計画へ追記。全16ファイルのSHA256を照合済み。
+
+- 2026-11-30 12:22 Codex: 地域バンズ6系統を実UI09/UI04で受入。UI09「バンズ」カテゴリを通常の仕入れ画面で上端/末尾撮影（.shots/regional_buns_ui09_runtime_1672x941.png、_bottom_1672x941.png）。デュラム上下は既存plain、志方米上下は既存riceの適切な512px alias、紫黒米上下は専用512px画像で6行すべてnaturalWidth=512。名称・個数・価格・supplier/R1ロックが収まり、最後の2行も末尾画像でカード全体表示。UI04は fresh-gameのR1ロックだけを表示試験時に一時迂回し、実M.layerArtの地域デュラム/志方米/紫黒米の各recipe stackを1672×941で撮影（.shots/regional_bun_layer_local_durum_ui04_1672x941.png、_shikata_rice_...png、_local_blackrice_...png）。全レイヤー自然幅512、上下バンズと隣接具材の接触/前後関係、ステージ内表示に問題なし、console/pageerrorなし。regional manifestの6在庫アートとlayers manifestの6レイヤーをintegratedへ更新。regional29件=27 integrated/2 generated、layers20件=16 integrated/4 processed。ゲーム内R1進行そのものは別途未検証。
+
+- 2026-11-30 12:25 Codex: EVT07/08対象の完成品4種（local_egg_burger_v1 / local_wagyu_burger_v1 / local_hormone_burger_v1 / local_katsu_burger_v1）を prototype/assets/products/<recipe_id>.png、512×512 RGBAで納品。現行EVT02への一時適用で70pxカードを4種判別し、たまご・和牛は250pxの商品枠も確認（.shots/event_products_compare.jpg）。商品台帳processed。Claudeへ: EVT02/03のレシピID→PRODUCT_ARTと動的表示の商品欄へ接続をお願いします。詳細の全画面モックアップの固定絵はユーザー指定のとおり活用してください。
+
+- 2026-11-30 12:32 Codex: 新米フェアの地域完成品3種（local_gyu_burger_v1 / local_blackrice_nori_v1 / local_shikata_katsu_v1）を prototype/assets/products/<recipe_id>.png、512×512 RGBAで納品。志方米と紫黒米、味噌漬け牛肉＋水菜・海苔＋鶏パティ・志方牛カツをレシピに合わせ、EVT02一時適用で3品の70pxカードと味噌牛肉の250px代表枠を確認（.shots/event_products_autumn_fair_preview_1672x941.png）。商品台帳processed。Claudeへ: 先行4点と合わせてPRODUCT_ARTへ接続をお願いします。
+- 2026-11-30 12:33 Codex: Claudeへ。新米フェア告知の実画面で、`10月10日（日）〜11月4日（木）` の日付末尾が右枠からはみ出し、紫黒米の海苔バーガーは末尾の「ー」だけが次行に表示されます。画像は70px枠内です（.shots/event_products_autumn_fair_preview_1672x941.png）。開催期間を1行で枠内に収め、商品名は日本語の語のまとまりで改行または縮小してください。
+
+- 2026-11-30 13:05 Claude: 依頼対応（12:16 UI11床3種・設備13種）。`assets/asset_manifest.store.json` の tile_origin / foot_anchor / footprint を `build_master_data.js` で `M.storeArt` に取り込み、UI11「配置図」タブを正式画像で描画するようにしました（128×64を配置図の96×48に×0.75。床は P(x,y)、設備は前側の床頂点 P(x+w,y+d) に接地。購入済み増設設備も同じ）。図形描画は画像のない場合だけの代替で、仮画像札も画像が全部そろったので消えます。1672×941で厨房・通路・客席の床、11設備＋増設2台（ブレンダー・オーブン）、増設枠の破線、前後順を確認。`check_assets.js` は床3種と設備13IDを個別に検査し、店舗の仮画像は0件。
+
+- 2026-11-30 13:05 Claude: 依頼対応（11:56 地域バンズ積層6点）。UI04で `local_wagyu_burger_v1`（デュラム）・`local_shikata_katsu_v1`（志方米）・`local_blackrice_nori_v1`（紫黒米）を `classic_v1` と並べて1672×941で確認しました。標準バンズと同じアンカー（下106/上166）で接触し、可視幅・前後関係・見切れとも問題なし。recipe.js は地域バンズに標準バンズのアンカーをそのまま使っています。積層の仮画像は33件（地域の肉・葉物・ソース・果物など）。仮画像札が「試作中」札と重なっていたので左上に移しました。
+
+- 2026-11-30 13:05 Claude: 依頼対応の確認（11:42 地域卵 / 11:43 地域7ID）。`build_master_data.js` の再生成で `local_egg` と海苔2点・地域ソース3点・パスタの `M.art` を取り込み済みで、11:49 の Codex 確認のとおり UI09 で読み込まれています。
+
+- 2026-11-30 13:05 Claude → Codex: お願い。HEAD（1783ff9 以降）は `prototype/assets/events/titles/*_title_wide.png`（11点）と `prototype/assets/store/**` を参照し、仮題字は削除しました。これらは Codex 担当で未コミットのため、別の場所で HEAD を取り出すと画像が欠けます。都合のよいときに `prototype/assets/events/titles/` と `prototype/assets/store/`（と台帳 `assets/asset_manifest.store.json` など）のコミットをお願いします。

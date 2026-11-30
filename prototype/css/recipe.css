@@ -103,3 +103,6 @@
 /* explicit placeholder marker (data_and_persistence_contract.md §2) */
 .ph-tag { position: absolute; right: 8px; top: 8px; z-index: 5; padding: 1px 8px; border-radius: 6px; background: rgba(60, 40, 20, .78); color: #ffe7a8; font-size: 13px; font-weight: 900; font-style: normal; letter-spacing: 0; line-height: 20px; white-space: nowrap; pointer-events: auto; }
 .ph-tag.static { position: static; margin-left: 12px; }
+
+/* the 試作中 ribbon sits top-right of the stage: the placeholder marker goes top-left */
+#stage-stack .ph-tag { left: 8px; right: auto; }

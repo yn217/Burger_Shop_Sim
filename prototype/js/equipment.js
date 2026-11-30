@@ -31,6 +31,12 @@
     M.city.equipment.forEach(function (e) { var n = (st.equipment[e.id] || 0) - (init[e.id] || 0) - (r4[e.id] || 0); for (var i = 0; i < n; i++) out.push(e.id); });
     return out.slice(0, S.EXPANSION_SLOTS);
   }
+  function storeArtMissing() { // tiles / equipment still drawn as shapes
+    var SA = M.storeArt || { tiles: {}, equipment: {} }, out = [];
+    ["kitchen", "aisle", "dining"].forEach(function (z) { if (!SA.tiles[z]) out.push("床（" + z + "）"); });
+    M.city.equipment.forEach(function (e) { if (!SA.equipment[e.id]) out.push((App.JA_EQ || {})[e.id] || e.id); });
+    return out;
+  }
   function layoutSvg() {
     var W = 96, H = 48, ox = 8 * W / 2 + 40, oy = 90, JA = App.JA_EQ || {};
     function P(x, y) { return [ox + (x - y) * W / 2, oy + (x + y) * H / 2]; }
@@ -39,13 +45,24 @@
     var g = "", wallH = 70;
     g += poly([P(0, 0), P(12, 0), [P(12, 0)[0], P(12, 0)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#e9dcc4", ' stroke="#b89a70"');
     g += poly([P(0, 0), P(0, 8), [P(0, 8)[0], P(0, 8)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#dccbad", ' stroke="#b89a70"');
+    // Codex art (assets/asset_manifest.store.json) is 128×64 per tile; this panel draws tiles at W×H, so art scales by W/128.
+    // Tiles are placed by tile_origin = P(x, y); equipment by foot_anchor = front floor vertex P(x+w, y+d).
+    var SA = M.storeArt || { tiles: {}, equipment: {} }, k = W / 128;
+    function img(a, px, py) { return '<image href="' + a.path + '" x="' + (px - a.ox * k).toFixed(1) + '" y="' + (py - a.oy * k).toFixed(1) + '" width="' + (a.w * k).toFixed(1) + '" height="' + (a.h * k).toFixed(1) + '"/>'; }
     for (var y = 0; y < 8; y++) for (var x = 0; x < 12; x++) {
+      var zk = y <= 2 ? "kitchen" : y === 3 ? "aisle" : "dining", ta = SA.tiles[zk];
+      if (ta) { var o = P(x, y); g += img(ta, o[0], o[1]); continue; }
       var zone = y <= 2 ? ((x + y) % 2 ? "#cfd3d6" : "#c2c7cb") : y === 3 ? "#e6dfd2" : ((x + y) % 2 ? "#d9a86c" : "#cf9c5f");
       g += poly([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)], zone, ' stroke="rgba(90,60,30,.25)" stroke-width="1"');
     }
     function block(id, x, y, w, d, hgt, label, dashed) {
       var base = [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], mid = P(x + w / 2, y + d / 2);
       if (dashed) return poly(base, "rgba(255,255,255,.35)", ' stroke="#c4301f" stroke-width="2.5" stroke-dasharray="8 6"') + txt(mid, label, "#c4301f");
+      var ea = SA.equipment[id];
+      if (ea && ea.fp[0] === w && ea.fp[1] === d) { // delivered art with the same footprint; label above its visible top
+        var f = P(x + w, y + d);
+        return img({ path: ea.path, w: ea.w, h: ea.h, ox: ea.fx, oy: ea.fy }, f[0], f[1]) + txt([mid[0], f[1] - ea.fy * k + (ea.h > 200 ? 84 : 8) * (ea.h > 200 ? k : 1)], label, "#1e140c"); // seats canvas has ~80px of empty top
+      }
       var top = base.map(function (q) { return [q[0], q[1] - hgt]; }), c = EQ_COLOR[id] || "#9a8f80";
       return poly([base[3], base[2], top[2], top[3]], shade(c, .78), ' stroke="rgba(0,0,0,.35)"') +
         poly([base[1], base[2], top[2], top[1]], shade(c, .62), ' stroke="rgba(0,0,0,.35)"') +
@@ -88,7 +105,7 @@
     var tabs = '<span class="eq-tabs"><button data-eqview="list" class="' + (EQ.view === "list" ? "on" : "") + '">一覧</button><button data-eqview="layout" class="' + (EQ.view === "layout" ? "on" : "") + '">配置図</button></span>';
     if (EQ.view === "layout") {
       h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（小型店 12×8タイル・増設枠 ' + used + " / " + max + "）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
-        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i class="dash"></i>空きの増設枠（購入すると順に置かれます）<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています">仮画像（図形で表示）</span></p></div></div>';
+        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i class="dash"></i>空きの増設枠（購入すると順に置かれます）' + (storeArtMissing().length ? '<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています：' + storeArtMissing().join("・") + '">仮画像（図形で表示）</span>' : "") + '</p></div></div>';
     } else {
     h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
     h += '<div class="eq-row eq-head"><span class="n">設備</span><span class="u">用途</span><span class="c">能力</span><span class="z">大きさ</span><span class="p">価格</span><span class="k">設置</span><span class="b"></span></div>';

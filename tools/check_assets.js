@@ -19,9 +19,9 @@ const fairIds = JSON.parse(fs.readFileSync(path.join(root, "data", "events.json"
 groups.push({ name: "EVT02 告知の題字（assets/events/titles）", missing: fairIds.filter((id) => !exists("assets/events/titles/" + id + "_title_wide.png")) });
 
 // 3. Store tiles / equipment sprites for the UI11 layout (map_and_store_layout.md §3, 128×64 tiles)
-const tileDir = path.join(proto, "assets", "store");
-const tiles = fs.existsSync(tileDir) ? fs.readdirSync(tileDir).filter((f) => /\.png$/.test(f)) : [];
-groups.push({ name: "UI11 店舗タイル・設備画像（assets/store、現在は図形で描画）", missing: tiles.length ? [] : ["assets/store/*.png"] });
+const city = JSON.parse(fs.readFileSync(path.join(root, "data", "city_and_operations.json"), "utf8"));
+const storeNeed = ["tiles/floor_kitchen", "tiles/floor_aisle", "tiles/floor_dining"].concat(city.equipment.map((e) => "equipment/" + e.id));
+groups.push({ name: "UI11 店舗タイル・設備画像（assets/store、ないものは図形で描画）", missing: storeNeed.filter((f) => !exists("assets/store/" + f + ".png")) });
 
 let total = 0;
 for (const g of groups) {
