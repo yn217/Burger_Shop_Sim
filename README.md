@@ -8,6 +8,7 @@
 
 | 文書 | 内容 |
 |---|---|
+| [加古川ご当地食材・地域商品仕様](docs/kakogawa_local_foods.md) | 公開資料に基づく地域食材26ID、創作レシピ18種、仕入れ・季節・評価の拡張 |
 | [第2回仕様レビュー](docs/specification_review_v03.md) | 実データ検査、評価・経済課題、残タスク |
 | [評価・レシピ同一性契約](docs/scoring_and_identity_contract.md) | 計算順序、特殊タグ、評価参照値、改版 |
 | [データ・セーブ契約](docs/data_and_persistence_contract.md) | 検証、保存、復元、取引・乱数 |
@@ -29,6 +30,7 @@
 
 | ファイル | 内容 |
 |---|---|
+| [kakogawa_local_foods.json](data/kakogawa_local_foods.json) | 地域拡張26食材ID、18レシピ、5仕入れ先（基礎マスタと合わせ84ID・42単品） |
 | [ingredients.json](data/ingredients.json) | 58食材ID、初期44 |
 | [recipes_and_methods.json](data/recipes_and_methods.json) | 24レシピ、2セット、10調理法 |
 | [scoring_reference.json](data/scoring_reference.json) | 24参照評価、味目標、相性 |
