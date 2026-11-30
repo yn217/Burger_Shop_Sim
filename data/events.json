@@ -115,7 +115,7 @@
       "missions": [
         { "id": "m1", "type": "sell", "count": 20, "items": ["katsumeshi_v1"], "text_ja": "かつめしバーガーを販売する", "reward": { "cash": 30000 } },
         { "id": "m2", "type": "sell", "count": 50, "text_ja": "かつめし関連メニューを合計で販売する", "reward": { "cash": 20000, "recipe_ja": "かつめしソース" } },
-        { "id": "m3", "type": "research", "label_ja": "かつめし風デミソース", "text_ja": "かつめしソースのレシピを開発する", "ingredient_ids": ["local_katsumeshi_demi"], "reward": { "reputation": 3, "decoration": "かつめし祭りののぼり" } }
+        { "id": "m3", "type": "research", "label_ja": "かつめし風デミソース", "text_ja": "かつめしソースのレシピを開発する", "ingredient_ids": ["local_katsumeshi_demi", "local_katsumeshi_sauce"], "reward": { "reputation": 3, "decoration": "かつめし祭りののぼり" } }
       ]
     },
     {

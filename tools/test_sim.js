@@ -448,6 +448,17 @@ const restock = (s) => {
   while (E8.state.phase !== "REPORT" && E8.state.phase !== "PLANNING") E8.step(); // run the day to its close
   const a8 = E8.state.events.active.find((x) => x.id === "egg_tomato_fair");
   check("RP reward (+5) is paid when the egg fair's research mission is granted", a8 && a8.missions.m1 && E8.state.research.rp >= rpBefore + 5 + 1, a8 && JSON.stringify(a8.missions) + " rp " + rpBefore + "→" + E8.state.research.rp);
+  // recipe rewards drawn on the mockups: a sauce name unlocks that sauce (24 かつめしソース), a burger unlocks its locked parts (23 祭りバーガー)
+  const rewardRun = (fid, soldBy) => {
+    const R = Sim.createSim(master, { seed: 6 }), f = R.fairSchedule(1).find((x) => x.def.id === fid); R.state.day = f.start; R.startDay();
+    const a = R.state.events.active.find((x) => x.id === fid); Object.assign(a.soldBy, soldBy); a.sold += Object.values(soldBy).reduce((t, n) => t + n, 0);
+    while (R.state.phase !== "REPORT" && R.state.phase !== "PLANNING") R.step();
+    return R;
+  };
+  const RK = rewardRun("katsumeshi_fes", { katsumeshi_v1: 50 });
+  check("かつめし祭り m2 reward 「かつめしソース」 makes the sauce buyable before research R3", RK.isUnlocked("local_katsumeshi_sauce") && !RK.state.research.done.R3);
+  const RF = rewardRun("river_festival", { local_yatai_corn_v1: 20 });
+  check("河川敷まつり m1 reward 「祭りバーガー」 makes its wagyu patty buyable before research R5", RF.isUnlocked("local_wagyu_patty") && !RF.state.research.done.R5);
   // a save made with the base master (no pack) still loads with the pack enabled
   const B0 = Sim.createSim(baseMaster, { seed: 4 }); B0.runDay();
   check("a base-master save loads with the pack enabled", (() => { try { Sim.createSim(master, { seed: 4 }).load(B0.save("auto")); return true; } catch (e) { return e.message; } })() === true);

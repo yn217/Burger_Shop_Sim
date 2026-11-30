@@ -314,6 +314,10 @@
     }
     function dayOf(year, month, dom) { return (year - 1) * YEAR + ((month + 8) % 12) * MONTH_DAYS + dom; }
     function eventDef(id) { return EV.fairs.filter(function (f) { return f.id === id; })[0] || EV.incidents.filter(function (f) { return f.id === id; })[0] || null; }
+    function ingredientByName(name) {
+      var norm = function (x) { return String(x).replace(/[と・\s]/g, ""); };
+      return master.ingredients.ingredients.filter(function (i) { return norm(i.name_ja) === norm(name); })[0] || null;
+    }
     function recipeByName(name) {
       var norm = function (x) { return String(x).replace(/[と・\s]/g, ""); }, hit = null;
       Object.keys(recipes).forEach(function (k) { if (!hit && norm(recipes[k].name_ja) === norm(name)) hit = recipes[k]; });
@@ -375,7 +379,10 @@
       if (r.recipe_ja) { // learn a reference recipe: its research-locked ingredients become buyable before the research
         var rr = recipeByName(r.recipe_ja);
         if (rr) { S.research.rewardUnlocks = S.research.rewardUnlocks || {}; rr.parts.forEach(function (p) { if (eng.ingredient(p.ingredient_id).unlock_id) S.research.rewardUnlocks[p.ingredient_id] = S.day; }); }
-        S.events.notices.push({ type: "reward", id: a.id, day: S.day, message_ja: "レシピ「" + (rr ? rr.name_ja : r.recipe_ja) + "」を習得しました" + (rr ? "（必要な食材を研究前でも仕入れられます）" : "") });
+        // a sauce recipe (かつめしソース / マルシェ野菜ソース) names an ingredient: learning it makes that ingredient buyable
+        var ri = rr ? null : ingredientByName(r.recipe_ja);
+        if (ri && ri.unlock_id) { S.research.rewardUnlocks = S.research.rewardUnlocks || {}; S.research.rewardUnlocks[ri.id] = S.day; }
+        S.events.notices.push({ type: "reward", id: a.id, day: S.day, message_ja: "レシピ「" + (rr ? rr.name_ja : r.recipe_ja) + "」を習得しました" + (rr ? "（必要な食材を研究前でも仕入れられます）" : ri ? "（食材「" + ri.name_ja + "」を研究前でも仕入れられます）" : "") });
       }
       logEvent("mission", a.id, { mission: mis.id });
     }

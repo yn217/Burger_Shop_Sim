@@ -1326,6 +1326,92 @@
       "origin_note": "河川敷マルシェ（モック22）の夏野菜（ズッキーニ・パプリカ）",
       "supplier_id": "local_farm",
       "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_katsumeshi_sauce",
+      "name_ja": "かつめしソース",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 28,
+      "portion_mass_g": 20,
+      "unlock_id": "R3",
+      "flavor": [
+        25,
+        32,
+        10,
+        88,
+        5,
+        0,
+        32,
+        72
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 3,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "brown",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_local_katsumeshi_sauce",
+      "nutrition": null,
+      "source_ids": [
+        "local_sauce"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "かつめし祭り（モック24）の報酬レシピ。研究「高級食材」か報酬で仕入れ可",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_marche_sauce",
+      "name_ja": "マルシェ野菜ソース",
+      "category": "sauce",
+      "unit": "g",
+      "portion_quantity": 20,
+      "portion_cost_yen": 22,
+      "portion_mass_g": 20,
+      "unlock_id": "R3",
+      "flavor": [
+        30,
+        12,
+        25,
+        42,
+        4,
+        0,
+        10,
+        64
+      ],
+      "texture": [
+        90,
+        0,
+        70,
+        35
+      ],
+      "thickness_mm": 2,
+      "flavor_intensity": 2,
+      "allowed_methods": [
+        "ready"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 5,
+      "asset_id": "food_local_marche_sauce",
+      "nutrition": null,
+      "source_ids": [
+        "local_sauce"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "河川敷マルシェ（モック22）の報酬レシピ。研究「高級食材」か報酬で仕入れ可",
+      "supplier_id": "local_processed",
+      "brand_clearance": "review_before_release"
     }
   ],
   "recipes": [
@@ -2448,6 +2534,61 @@
       ],
       "packaging_cost_yen": 10,
       "expected_cost_yen": 105,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_matsuri_burger_v1",
+      "recipe_id": "local_matsuri_burger",
+      "version": 1,
+      "name_ja": "祭りバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 1080,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "local_wagyu_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "teriyaki",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_corn",
+          "quantity": 30,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_neginira",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "mayo",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 319,
       "availability": "all_required_ingredients_unlocked"
     }
   ],

@@ -57,6 +57,8 @@ VARIANTS = {
     "local_corn": ("cheddar", (120, 80, 0), (240, 190, 30), (255, 240, 150)),
     "local_watermelon": ("tomato", (40, 70, 20), (230, 50, 70), (255, 170, 170)),
     "local_summer_veg": ("onion", (30, 70, 20), (110, 160, 50), (240, 200, 80)),
+    "local_katsumeshi_sauce": ("demi", (30, 10, 2), (96, 44, 16), (180, 110, 60)),
+    "local_marche_sauce": ("ketchup", (90, 20, 0), (200, 70, 30), (255, 170, 110)),
 }
 
 

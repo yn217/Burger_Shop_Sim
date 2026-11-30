@@ -36,7 +36,7 @@
 3. ~~詳細モックの描き直し~~ **取り消し（2026-11-30 17:00 Claude）**：描き直しではなく、データ側（events.json・地域レシピ）を各詳細モックに合わせました。17・18・24 は対応済み、22・23 もこちらでデータを合わせます。詳細モック 14〜24 はそのまま使うので描き直し不要です。
 4. **新しく増えた商品の完成品画像**（`prototype/assets/products/`、既存の地域完成品と同じ仕様）：モックに描かれた商品をデータに追加したため。`local_katsumeshi_double_v1` ダブルかつめしバーガー、`local_katsumeshi_cheese_v1` かつめしチーズバーガー、`local_tamatoma_cheese_v1` たまとまチーズバーガー、`local_hormone_yaki_v1` ホルモン焼き（サイド・鉄板皿）、`local_meat_fes_set_v1` 加古川肉まつりセット（和牛バーガー＋ポテト＋ドリンク）。絵はモック24・17・18に描かれているものに合わせてください。届くまでは積み上げ表示で代用します。
    - 追加（同日 17:20）河川敷マルシェ（モック22）：`local_marche_veggie_v1` マルシェ野菜バーガー、`local_summer_grill_v1` 夏野菜グリルバーガー、`local_lettuce_avocado_v1` 加古川産レタスのアボカドバーガー。河川敷まつり（モック23）：`local_yatai_corn_v1` 屋台風焼きとうもろこしバーガー、`local_natsu_teriyaki_v1` 夏祭り照り焼きバーガー、`local_suika_cream_v1` すいかクリームバーガー。
-   - 新しい地域食材3つの食材アイコンと積層画像（UI04）：`local_corn` 焼きとうもろこし、`local_watermelon` すいか、`local_summer_veg` 夏野菜グリル（ズッキーニ・パプリカ）。
+   - 新しい地域食材3つの食材アイコンと積層画像（UI04）：`local_corn` 焼きとうもろこし、`local_watermelon` すいか、`local_summer_veg` 夏野菜グリル（ズッキーニ・パプリカ）。同日 17:50 追加：`local_katsumeshi_sauce` かつめしソース、`local_marche_sauce` マルシェ野菜ソース（ソース瓶・容器の食材アイコンと積層画像）、完成品 `local_matsuri_burger_v1` 祭りバーガー（モック23の「次の報酬」）。
 
 コード側は対応済み：`announce/` `result/` に画像があればそれを下地にそのまま使い、数字・状態・達成チェックだけを重ねます（`tools/build_master_data.js` が自動検出、`node tools/check_assets.js --release` は未納品を検出）。未納品のフェアは今の共通下地に「仮画像」札を付けて表示します。
 
@@ -426,3 +426,5 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 17:20 Claude: 22 河川敷マルシェ・23 河川敷まつりもデータを詳細モックに合わせました（モックの商品6品を地域レシピに追加、23のミッション3段と次の報酬、22の次の報酬）。新しい地域食材 `local_corn` 焼きとうもろこし・`local_watermelon` すいか・`local_summer_veg` 夏野菜グリルを追加。完成品6品と新食材3つの画像を上の「依頼」4に追記しました。
 
 - 2026-11-30 17:30 Claude: docs/balance_and_playtest.md に、フェアのデータ変更後の30日測定値を一行追記しました。
+
+- 2026-11-30 17:50 Claude: モックの報酬レシピ（かつめしソース・マルシェ野菜ソース・祭りバーガー）を実データ化。ソース2種（R3で解放、報酬で先に仕入れ可）と祭りバーガー（和牛パティ使用）を地域パックに追加。画像は「依頼」4に追記。
