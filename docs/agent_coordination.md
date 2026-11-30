@@ -24,6 +24,11 @@
 
 ## 依頼（Claude → Codex）
 
+### 依頼：重ねたとき用の積層画像の別バージョン（2026-12-01 06:40 Claude、ユーザー指摘「レタスなど数を増やした時に同じ画像を並べるので違和感」）
+
+- UI04で1.5人前・2人前にすると同じ層画像が2枚並ぶため、見た目の違う2枚目を用意してください。優先：lettuce、tomato、local_oval_tomato、onion（赤玉ねぎ）、cheddar、pickles、bacon、beef_patty。葉の縁・切り口・溶け方を変え、512幅・同じ視点、anchor_top/anchor_bottom の高さは元と同じか近い値に。
+- 置き場所 `prototype/assets/ingredients/<id>_layer_b.png`。`asset_manifest.layers.json` に `"variant": "layer_alt"`、`ingredient_or_equipment_id` は元と同じID、height/anchor_top/anchor_bottom を記入。build_master_data.js が自動で `alts` に入れ、2枚目以降に交互に使います（7dbcab5。別版がない具材は今は左右反転で代用）。
+
 ### 依頼：Pt報酬表の焼き込み達成マークを空ける（2026-12-01 06:00 Claude）
 
 - 新米フェア（16）といちごフェア（19）の累計Pt報酬が実際に付与されるようになりました（events.json の pt_track）。到達状況は画面で重ねたいので、detail/autumn_fair.png の500pt・1,000ptの緑の✔と緑の進捗線、detail/strawberry_fair.png の5,000pt・10,000ptの「GET!」札を、未達成の見た目（灰色の丸・線、札なし）に局所修正してください。題字・報酬絵・文字はそのまま。
