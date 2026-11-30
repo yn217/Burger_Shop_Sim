@@ -256,6 +256,11 @@
       // sets built on the retired item stop selling (they keep their history); the caller reports them
       var hit = setsUsing(id).filter(function (k) { return S.menu.some(function (x) { return x.id === k && x.active; }); });
       hit.forEach(function (k) { setActive(k, false); });
+      // branches: a revised item is replaced by its new version where the branch can make it; stopped sets leave their menus
+      ((S.chain && S.chain.branches) || []).forEach(function (b) {
+        if (!b.menu) return;
+        b.menu = b.menu.map(function (x) { return x === id && by && !branchCanSell(by) ? by : x; }).filter(function (x, i, a) { return x !== id && hit.indexOf(x) < 0 && a.indexOf(x) === i; });
+      });
       return { ok: true, stoppedSets: hit };
     }
     function registerSet(set) {
@@ -637,7 +642,7 @@
     function storesFor(layout) {
       var me = S.reputation, ap = menuAppeal();
       var list = [{ id: "main", owner: "player", site: site0, rep: me, appeal: ap }];
-      if (layout !== "start") liveBranches().forEach(function (b) { list.push({ id: b.id, owner: "player", site: siteById[b.site_id], rep: b.reputation, appeal: ap }); });
+      if (layout !== "start") liveBranches().forEach(function (b) { list.push({ id: b.id, owner: "player", site: siteById[b.site_id], rep: b.reputation, appeal: b.menu ? branchAppeal(b) : ap }); });
       // the starting layout is the standard-difficulty reference, so a harder rival appeal lowers the main store's share
       S.chain.rivals.forEach(function (r) { if (layout === "start" ? r.opened_day === 0 : r.opened_day <= S.day) list.push({ id: r.id, owner: "rival", site: siteById[r.site_id], rep: r.reputation, appeal: layout === "start" ? r.appeal : rivalAppeal(r) * diff().rivalAppeal, rival: r }); });
       return list;
@@ -670,9 +675,11 @@
     }
     function openStore(siteId) {
       var why = canOpen(siteId); if (why) return { ok: false, reason: why };
-      var id = "store_" + (S.chain.branches.length + 2);
-      S.chain.branches.push({ id: id, site_id: siteId, opened_day: S.day + 0, reputation: C.economy.initial_reputation, staff: CHAIN.branchStaff });
+      var id = "store_" + (S.chain.branches.length + 2), fc = forecastSite(siteId);
+      var b = { id: id, site_id: siteId, opened_day: S.day + 0, reputation: C.economy.initial_reputation, staff: CHAIN.branchStaff };
+      S.chain.branches.push(b);
       post("store_open", -siteById[siteId].opening_cost_yen, 0, id); // an asset purchase: cash only, like equipment
+      initBranch(b, Math.min(branchCap(b), fc ? fc.completed : 0)); // own menu (main items its equipment can make) + first-day stock
       return { ok: true, id: id };
     }
     /* staff count of an aggregate store (1–4): each person handles 75 orders a day and costs a full-day wage */
@@ -708,19 +715,133 @@
       var base = allocate("start").main.total; S.weather = saved; S.day = wkDay;
       return base ? district.base_daily_demand * C.economy.initial_visit_rate / base : 1;
     }
+    /* per-branch menu and stock (2026-12-01; until then a branch borrowed the main store's ticket and cost rate).
+       Each own store keeps: menu (ids from the main store's registered menu; prices are chain-wide = the main menu price),
+       lots / purchases (ingredient quantities like the main store; arrive next morning, expire on the ingredient's days),
+       auto (restock after closing for tomorrow's expected orders × 1.1). Settlement stays aggregate and deterministic:
+       expected orders = min(staff cap, visitors × buy rate), split over the branch menu by appeal weight (appeal/100)²
+       (largest remainder), each item sells what its stock allows (the rest is a stockout). Cash: purchases pay at order,
+       COGS is booked when stock is used, expired stock is booked as waste. Branch equipment = the opening set, so items
+       needing other equipment cannot go on a branch menu. Branch sales do not count toward fair missions. */
+    var BR = { cover: 1.1 };
+    function branchById(id) { return S.chain.branches.filter(function (x) { return x.id === id; })[0] || null; }
+    function branchCanSell(menuId) {
+      if (!S.menu.some(function (m) { return m.id === menuId; })) return "本店のメニューに登録されていません";
+      var miss = []; components(menuId).forEach(function (rid) { requiredEquipment(rid).forEach(function (e) { if (!store0.equipment[e] && miss.indexOf(e) < 0) miss.push(e); }); });
+      return miss.length ? "支店にない設備が必要です：" + miss.join("・") : null;
+    }
+    function branchMenu(b) { return (b.menu || []).filter(function (id) { var m = S.menu.filter(function (x) { return x.id === id; })[0]; return !!m; }); }
+    function setBranchMenu(id, menuId, on) {
+      var b = branchById(id); if (!b || b.closed_from) return { ok: false, reason: "店舗が見つかりません" };
+      if (S.phase !== "PLANNING") return { ok: false, reason: "メニューは営業開始前（計画中）に変更できます" };
+      if (on) { var why = branchCanSell(menuId); if (why) return { ok: false, reason: why }; if (b.menu.indexOf(menuId) < 0) b.menu.push(menuId); }
+      else b.menu = b.menu.filter(function (x) { return x !== menuId; });
+      return { ok: true, menu: b.menu.slice() };
+    }
+    function setBranchAuto(id, on) { var b = branchById(id); if (!b) return false; b.auto = !!on; return true; }
+    function bAvail(b, ingId) { return (b.lots || []).reduce(function (s, l) { return l.ingredient_id === ingId && l.expiry_day > S.day ? s + l.qty : s; }, 0); }
+    function bIncoming(b, ingId) { return (b.purchases || []).reduce(function (s, p) { return p.ingredient_id === ingId ? s + p.qty : s; }, 0); }
+    function bTake(b, ingId, qty) { // FIFO by expiry; returns the cost of what was taken
+      var ing = eng.ingredient(ingId), cost = 0;
+      b.lots.filter(function (l) { return l.ingredient_id === ingId && l.expiry_day > S.day; }).sort(function (x, y) { return x.expiry_day - y.expiry_day || x.n - y.n; }).forEach(function (l) {
+        var t = Math.min(qty, l.qty); if (t <= 0) return; l.qty -= t; qty -= t; cost += ing.portion_cost_yen * t / ing.portion_quantity;
+      });
+      b.lots = b.lots.filter(function (l) { return l.qty > 0; });
+      return cost;
+    }
+    function branchOrder(b, ingId, portions, today) {
+      var ing = eng.ingredient(ingId); portions = Math.max(0, Math.floor(portions)); if (!portions) return { ok: false, reason: "qty" };
+      if (!isUnlocked(ingId)) return { ok: false, reason: "locked" };
+      var cost = Math.round(ing.portion_cost_yen * portions * (1 + priceRise(ingId, S.day)));
+      if (cost > S.cash) return { ok: false, reason: "cash" };
+      post("branch_purchase", -cost, 0, b.id);
+      b.purchases.push({ ingredient_id: ingId, qty: portions * ing.portion_quantity, arrive_day: today ? S.day : S.day + 1, cost: cost });
+      return { ok: true, cost: cost };
+    }
+    function orderBranch(id, ingId, portions) {
+      var b = branchById(id); if (!b || b.closed_from) return { ok: false, reason: "店舗が見つかりません" };
+      return branchOrder(b, ingId, portions, false);
+    }
+    /* expected orders per item for a number of orders, by appeal weight (largest remainder, ids break ties) */
+    function branchSplit(b, orders) {
+      var ids = branchMenu(b), w = ids.map(function (id) { var m = S.menu.filter(function (x) { return x.id === id; })[0]; var a = appealOf(m, "general") / 100; return a * a; });
+      var tot = w.reduce(function (s, x) { return s + x; }, 0), out = {}; if (!tot) return out;
+      var raw = ids.map(function (id, i) { return { id: id, v: orders * w[i] / tot }; }), given = 0;
+      raw.forEach(function (r) { out[r.id] = Math.floor(r.v); given += out[r.id]; });
+      raw.sort(function (x, y) { return (y.v - Math.floor(y.v)) - (x.v - Math.floor(x.v)) || (x.id < y.id ? -1 : 1); }).slice(0, Math.max(0, Math.round(orders) - given)).forEach(function (r) { out[r.id]++; });
+      return out;
+    }
+    function branchNeed(b, want) { // portions to order for tomorrow: expected item orders × 1.1, minus stock still good tomorrow and what is coming
+      var need = {}, out = [];
+      Object.keys(want).forEach(function (mid) { var n = want[mid] * BR.cover, nd = needsOf(mid); Object.keys(nd).forEach(function (k) { need[k] = (need[k] || 0) + nd[k] * n; }); });
+      Object.keys(need).sort().forEach(function (k) {
+        var ing = eng.ingredient(k), good = (b.lots || []).reduce(function (s, l) { return l.ingredient_id === k && l.expiry_day > S.day + 1 ? s + l.qty : s; }, 0);
+        var p = Math.ceil((need[k] - good - bIncoming(b, k)) / ing.portion_quantity); if (p > 0) out.push({ ingredient_id: k, portions: p });
+      });
+      return out;
+    }
+    function restockBranch(b, want) { cashShort(b, branchNeed(b, want).filter(function (r) { return branchOrder(b, r.ingredient_id, r.portions, false).reason === "cash"; }).length); }
+    function cashShort(b, n) { if (n) S.events.notices.push({ type: "branch", id: b.id, day: S.day, message_ja: (S.chain.branches.indexOf(b) + 2) + "号店：資金不足で食材" + n + "品目を発注できませんでした（欠品します）" }); }
+    /* what auto restock would order now (UI09 branch view): from the last day's orders, or the forecast before the first day */
+    function branchRecommended(id) {
+      var b = branchById(id); if (!b) return [];
+      var orders = b.last ? b.last.orders : Math.min(branchCap(b), Math.round((forecastSite(b.site_id) || { completed: 0 }).completed));
+      return branchNeed(b, branchSplit(b, orders));
+    }
+    function branchAppeal(b) {
+      var ids = branchMenu(b); if (!ids.length) return 0;
+      return ids.reduce(function (s, id) { return s + appealOf(S.menu.filter(function (x) { return x.id === id; })[0], "general"); }, 0) / ids.length;
+    }
+    function initBranch(b, expectedOrders, free) { // free: stock handed over without a purchase (old saves)
+      b.menu = S.menu.filter(function (m) { return m.active !== false && !branchCanSell(m.id); }).map(function (m) { return m.id; });
+      b.lots = []; b.purchases = []; b.auto = true; b.lotSeq = 0; b.last = null;
+      // opening stock for the first day, paid now and delivered for today
+      var want = branchSplit(b, expectedOrders || 0), need = {};
+      Object.keys(want).forEach(function (mid) { var nd = needsOf(mid); Object.keys(nd).forEach(function (k) { need[k] = (need[k] || 0) + nd[k] * want[mid] * BR.cover; }); });
+      var short = 0;
+      Object.keys(need).sort().forEach(function (k) {
+        var ing = eng.ingredient(k), p = Math.ceil(need[k] / ing.portion_quantity);
+        if (free) b.purchases.push({ ingredient_id: k, qty: p * ing.portion_quantity, arrive_day: S.day, cost: 0 }); else if (branchOrder(b, k, p, true).reason === "cash") short++;
+      });
+      cashShort(b, short);
+    }
+    /* close of day for one branch: receive, expire, sell from stock, book, restock. Returns the day's figures. */
+    function settleBranch(b, visitors) {
+      b.purchases = b.purchases.filter(function (p) { if (p.arrive_day <= S.day) { b.lots.push({ n: ++b.lotSeq, ingredient_id: p.ingredient_id, qty: p.qty, expiry_day: S.day + eng.ingredient(p.ingredient_id).expiry_days }); return false; } return true; });
+      var waste = 0; b.lots = b.lots.filter(function (l) { if (l.expiry_day <= S.day) { var ing = eng.ingredient(l.ingredient_id); waste += ing.portion_cost_yen * l.qty / ing.portion_quantity; return false; } return true; });
+      if (waste) post("branch_waste", 0, -waste, b.id);
+      var orders = Math.min(branchCap(b), Math.round(visitors * CHAIN.buyRate)), want = branchSplit(b, orders), sold = {}, revenue = 0, cogs = 0, done = 0;
+      Object.keys(want).sort(function (x, y) { return want[y] - want[x] || (x < y ? -1 : 1); }).forEach(function (mid) {
+        var nd = needsOf(mid), can = Object.keys(nd).reduce(function (m, k) { return Math.min(m, Math.floor(bAvail(b, k) / nd[k])); }, Infinity), n = Math.min(want[mid], can === Infinity ? 0 : can);
+        if (n <= 0) return;
+        Object.keys(nd).sort().forEach(function (k) { cogs += bTake(b, k, nd[k] * n); });
+        var price = S.menu.filter(function (x) { return x.id === mid; })[0].price;
+        sold[mid] = n; revenue += n * price; done += n;
+      });
+      revenue = Math.round(revenue); cogs = Math.round(cogs);
+      post("branch_sales", revenue, revenue, b.id); if (cogs) post("branch_cogs", 0, -cogs, b.id);
+      b.last = { day: S.day, visitors: visitors, orders: orders, sold: sold, stockout: orders - done, waste: Math.round(waste) };
+      if (b.auto && !(b.closed_from <= S.day + 1)) restockBranch(b, want);
+      return { done: done, revenue: revenue, cogs: cogs, waste: Math.round(waste), stockout: orders - done };
+    }
+
     /* close: settle own branches and rivals, update their reputation, record market share; every 14 days a rival may open */
     function settleChain() {
       var alloc = allocate("now"), k = calib(), st = S.dayStats, rep = { day: S.day, stores: [] };
-      var ticket = st.completed ? st.revenueToday / st.completed : 700, cogsRate = st.revenueToday ? st.cogsToday / st.revenueToday : .35;
-      var buy = CHAIN.buyRate; // aggregate stores are assumed stocked and staffed (same simplification as rivals)
       rep.stores.push({ id: "main", owner: "player", site_id: site0.id, visitors: st.arrivals, completed: st.completed });
+      S.chain.branches.forEach(function (b) { // closed branches: stock left on hand or on the way is written off
+        if (!(b.closed_from <= S.day) || !b.lots || (!b.lots.length && !b.purchases.length)) return;
+        var v = b.lots.reduce(function (s, l) { var ing = eng.ingredient(l.ingredient_id); return s + ing.portion_cost_yen * l.qty / ing.portion_quantity; }, 0) + b.purchases.reduce(function (s, q) { return s + (q.cost || 0); }, 0);
+        b.lots = []; b.purchases = []; if (v) post("branch_waste", 0, -v, b.id);
+      });
       liveBranches().forEach(function (b) {
-        var site = siteById[b.site_id], v = Math.round(alloc[b.id].total * k * diff().demand * (1 + adBonus(site.district_id)) * boostMult(S.day)), done = Math.min(branchCap(b), Math.round(v * buy));
-        var revenue = Math.round(done * ticket), cogs = Math.round(revenue * cogsRate), wages = (b.staff || CHAIN.branchStaff) * store0.hourly_wage_yen * (store0.close_sec - store0.open_sec) / 3600;
+        var site = siteById[b.site_id], v = Math.round(alloc[b.id].total * k * diff().demand * (1 + adBonus(site.district_id)) * boostMult(S.day));
+        var r = settleBranch(b, v), done = r.done, wages = (b.staff || CHAIN.branchStaff) * store0.hourly_wage_yen * (store0.close_sec - store0.open_sec) / 3600;
         var fixed = Math.round(site.rent_yen_month / C.economy.rent_days) + C.economy.base_utilities_yen;
-        post("branch_sales", revenue, revenue, b.id); owe("branch_cogs", cogs, b.id); owe("branch_wages", wages, b.id); owe("branch_fixed", fixed, b.id);
-        if (done) b.reputation = .9 * b.reputation + .1 * Math.min(100, menuAppeal());
-        rep.stores.push({ id: b.id, owner: "player", site_id: b.site_id, visitors: v, completed: done, revenue: revenue, profit: revenue - cogs - wages - fixed });
+        owe("branch_wages", wages, b.id); owe("branch_fixed", fixed, b.id);
+        // reputation follows the branch menu's appeal; turning people away for lack of stock costs satisfaction
+        if (done) b.reputation = .9 * b.reputation + .1 * Math.min(100, branchAppeal(b)) * (.8 + .2 * done / (done + r.stockout));
+        rep.stores.push({ id: b.id, owner: "player", site_id: b.site_id, visitors: v, completed: done, stockout: r.stockout, revenue: r.revenue, profit: r.revenue - r.cogs - r.waste - wages - fixed });
       });
       S.chain.rivals.forEach(function (r) {
         var v = Math.round(alloc[r.id].total * k * diff().demand), done = Math.min(CHAIN.rivalCap, Math.round(v * CHAIN.buyRate));
@@ -1200,7 +1321,7 @@
         revenue: revenue, cogs: Math.round(cogs), waste: -(sum("waste", "profit") + sum("expired", "profit")) || 0, rent: -sum("rent", "profit"), wages: -sum("wages", "profit"),
         utilities: -sum("utilities", "profit"), ads: -sum("ads", "profit"), eventRewards: sum("event_reward", "profit"), fairs: S.events.active.map(function (a) { return a.id; }).concat(S.events.history.filter(function (h) { return h.endedDay === S.day; }).map(function (h) { return h.id; })), purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash"),
         cashDelta: ev.reduce(function (s, e) { return s + e.cash; }, 0), cashEnd: S.cash, products: st.products, segments: st.segments, heatJobs: st.heatJobs,
-        branchRevenue: sum("branch_sales", "cash"), branchProfit: ["branch_sales", "branch_cogs", "branch_wages", "branch_fixed"].reduce(function (s, t) { return s + sum(t, "profit"); }, 0),
+        branchRevenue: sum("branch_sales", "cash"), branchProfit: ["branch_sales", "branch_cogs", "branch_waste", "branch_wages", "branch_fixed"].reduce(function (s, t) { return s + sum(t, "profit"); }, 0),
         branchCompleted: S.chain.today && S.chain.today.day === S.day ? S.chain.today.stores.filter(function (x) { return x.owner === "player" && x.id !== "main"; }).reduce(function (t, x) { return t + x.completed; }, 0) : 0,
         research: -sum("research", "cash"), storeOpen: -sum("store_open", "cash"), share: S.chain.today && S.chain.today.day === S.day ? S.chain.today.share : null
       };
@@ -1402,6 +1523,8 @@
       Object.keys(sets).forEach(function (k) { if (!master.recipes.sets.some(function (x) { return x.id === k; })) delete sets[k]; });
       Object.keys(S.extraSets).forEach(function (k) { sets[k] = S.extraSets[k]; });
       evalCache = {}; syncRngIn();
+      // older saves: branches get the main menu (what their equipment can make) and one day of stock for free
+      S.chain.branches.forEach(function (b) { if (!b.menu) initBranch(b, Math.min(branchCap(b), Math.round(CHAIN.branchCap * .6)), true); });
       return true;
     }
 
@@ -1409,7 +1532,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, branchMenu: function (id) { var b = branchById(id); return b ? branchMenu(b) : []; }, setBranchMenu: setBranchMenu, branchCanSell: branchCanSell, setBranchAuto: setBranchAuto, orderBranch: orderBranch, branchStock: function (id, ingId) { var b = branchById(id); return b ? bAvail(b, ingId) : 0; }, branchIncoming: function (id, ingId) { var b = branchById(id); return b ? bIncoming(b, ingId) : 0; }, branchById: branchById, branchAppeal: branchAppeal, branchRecommended: branchRecommended, branchMakeable: function (id, menuId) { var b = branchById(id), nd = needsOf(menuId); if (!b) return 0; var n = Object.keys(nd).reduce(function (m, k) { return Math.min(m, Math.floor(bAvail(b, k) / nd[k])); }, Infinity); return n === Infinity ? 0 : n; }, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, eventPt: eventPt, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };

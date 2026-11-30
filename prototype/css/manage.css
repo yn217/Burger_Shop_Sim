@@ -4,6 +4,7 @@
 .mg-title { display: flex; align-items: center; padding-left: 22px; font-size: 34px; font-weight: 900; color: #fff4dc; text-shadow: 0 3px 0 #6e0d08; background: linear-gradient(180deg, #c8321f, #8f160e); border-radius: 14px; box-shadow: 0 0 0 3px #f2c25a, 0 0 0 5px #5a1a0c, 0 4px 8px rgba(0,0,0,.5); }
 .mg-tab { font-size: 21px; font-weight: 900; color: #3b2414; border-radius: 24px; background: linear-gradient(180deg, #fff9ea, #ecd2a0); box-shadow: 0 0 0 2px #c9a46b, 0 0 0 4px #5a3a1e, 0 3px 5px rgba(0,0,0,.4); }
 .mg-tab.on { color: #fff4dc; text-shadow: 0 2px 0 #6e0d08; background: linear-gradient(180deg, #e9553a, #9c160f); box-shadow: 0 0 0 3px #f2c25a, 0 0 0 5px #6d1a0c, 0 3px 6px rgba(0,0,0,.5); }
+.mg-storesel { font-family: inherit; font-size: 20px; font-weight: 900; color: #3b2414; padding: 0 14px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #fff9ea, #ecd2a0); box-shadow: 0 0 0 2px #c9a46b, 0 0 0 4px #5a3a1e, 0 3px 5px rgba(0,0,0,.4); cursor: pointer; }
 .mg-cash { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; font-weight: 800; color: #fff4dc; background: rgba(30,16,6,.75); border-radius: 22px; box-shadow: inset 0 0 0 2px #8a6a3a; }
 .mg-cash b { color: #ffd35a; font-size: 22px; }
 .mg-panel { background: linear-gradient(180deg, #fffaf0, #f6e9cf); border-radius: 18px; box-shadow: 0 0 0 3px #c9a46b, 0 0 0 5px #5a3a1e, 0 6px 14px rgba(0,0,0,.5); overflow: hidden; }

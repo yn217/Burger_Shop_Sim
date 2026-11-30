@@ -175,7 +175,8 @@ const restock = (s) => {
   for (let d = 1; d <= 7; d++) M.state.reports.push({ day: -d, profit: 1 });
   M.state.reputation = 70;
   const before = M.allocate("now").main.total, cash0 = M.state.cash, r = M.openStore("west_02");
-  check("second store opens and pays the opening cost", r.ok && M.state.cash === cash0 - 1050000 && M.state.chain.branches.length === 1, JSON.stringify(r) + " cash=" + (cash0 - M.state.cash));
+  const stock0 = M.state.ledger.filter((e) => e.type === "branch_purchase").reduce((s, e) => s - e.cash, 0);
+  check("second store opens and pays the opening cost and its first-day stock", r.ok && stock0 > 0 && M.state.cash === cash0 - 1050000 - stock0 && M.state.chain.branches.length === 1, JSON.stringify(r) + " cash=" + (cash0 - M.state.cash));
   const after = M.allocate("now").main.total;
   check("a second store nearby takes some of the main store's demand", after < before, `${before.toFixed(1)} → ${after.toFixed(1)}`);
   M.state.reports = M.state.reports.filter((x) => x.day > 0);
@@ -311,6 +312,68 @@ const restock = (s) => {
   B.runDay();
   const st = B.state.chain.today.stores.find((x) => x.id === "store_2");
   check("one person caps a branch at 75 orders a day", st.completed <= 75 && B.state.ledger.filter((e) => e.type === "branch_wages" && e.day === 1).reduce((s, e) => s - e.profit, 0) === 13200, `completed=${st.completed}`);
+}
+
+// per-branch menu and stock (2026-12-01): each own store sells its own menu from its own ingredient stock
+{
+  const mk = (seed) => {
+    const B = Sim.createSim(master, { seed }); B.state.cash = 100000000; B.buyEquipment("blender"); B.addToMenu("shake_v1"); B.addToMenu("double_cheese_v1");
+    for (let d = 1; d <= 7; d++) B.state.reports.push({ day: -d, profit: 1 }); B.state.reputation = 70;
+    B.openStore("west_02"); B.state.reports = B.state.reports.filter((x) => x.day > 0); return B;
+  };
+  const B = mk(21), menu = B.branchMenu("store_2");
+  check("a branch starts with the main menu minus items its equipment cannot make", menu.length === B.state.menu.length - 1 && menu.indexOf("shake_v1") < 0 && menu.indexOf("double_cheese_v1") >= 0, menu.length + " items");
+  check("items needing equipment the branch lacks are refused", !B.setBranchMenu("store_2", "shake_v1", true).ok && /blender/.test(B.branchCanSell("shake_v1")));
+  check("a branch can drop and re-add an item while planning", B.setBranchMenu("store_2", "double_cheese_v1", false).ok && B.branchMenu("store_2").indexOf("double_cheese_v1") < 0 && B.setBranchMenu("store_2", "double_cheese_v1", true).ok);
+  const ing = master.ingredients.ingredients.find((x) => !x.unlock_id).id;
+  const cash1 = B.state.cash, ord = B.orderBranch("store_2", ing, 2);
+  check("manual branch order pays now and arrives tomorrow", ord.ok && B.state.cash === cash1 - ord.cost && B.branchIncoming("store_2", ing) > 0, JSON.stringify(ord));
+  B.runDay();
+  const st = B.state.chain.today.stores.find((x) => x.id === "store_2"), b = B.branchById("store_2");
+  const sold = Object.values(b.last.sold).reduce((s, n) => s + n, 0);
+  check("a branch sells only what its stock allows (rest is a stockout)", st.completed === sold && st.completed + st.stockout === b.last.orders && st.completed > 0, `orders=${b.last.orders} done=${st.completed} out=${st.stockout}`);
+  const day = (t) => B.state.ledger.filter((e) => e.ref === "store_2" && e.day === 1 && e.type === t);
+  const rev = day("branch_sales").reduce((s, e) => s + e.cash, 0), want = Object.keys(b.last.sold).reduce((s, id) => s + b.last.sold[id] * B.state.menu.find((m) => m.id === id).price, 0);
+  check("branch revenue is units × the chain-wide menu price", rev === Math.round(want), `${rev} vs ${want}`);
+  check("branch COGS is booked when stock is used (profit only)", day("branch_cogs").every((e) => e.cash === 0 && e.profit < 0) && day("branch_cogs").length === 1);
+  check("auto restock orders tomorrow's stock after closing", b.purchases.length > 0 && b.purchases.every((q) => q.arrive_day === 2));
+  // ledger reconciles: every branch yen is in the ledger and the report's branch profit is the sum of its profit lines
+  const rp = B.state.reports[B.state.reports.length - 1], bp = B.state.ledger.filter((e) => e.ref === "store_2" && e.day === 1 && e.type !== "store_open").reduce((s, e) => s + e.profit, 0);
+  check("report branch profit equals the branch's ledger profit", rp.branchProfit === bp, `${rp.branchProfit} vs ${bp}`);
+  // without restocking, stock runs out and sales stop
+  const N = mk(21); N.setBranchAuto("store_2", false);
+  let last = null; for (let d = 1; d <= 3; d++) { N.runDay(); last = N.state.chain.today.stores.find((x) => x.id === "store_2"); N.nextDay(); }
+  check("with auto restock off the branch runs out", last.completed === 0 && last.stockout > 0, JSON.stringify(last));
+  // expired stock is booked as waste
+  const W = mk(22); W.setBranchAuto("store_2", false); const w = W.branchById("store_2");
+  w.purchases.forEach((q) => { q.qty *= 20; });
+  let waste = 0; for (let d = 1; d <= 12; d++) { W.runDay(); W.nextDay(); }
+  waste = W.state.ledger.filter((e) => e.type === "branch_waste").reduce((s, e) => s - e.profit, 0);
+  check("stock that expires at a branch is booked as waste", waste > 0, "waste=" + waste);
+  // determinism and save/load
+  const D1 = mk(23), D2 = mk(23); for (let d = 1; d <= 4; d++) { D1.runDay(); D1.nextDay(); D2.runDay(); D2.nextDay(); }
+  check("same seed → same branch stock and sales", JSON.stringify(D1.branchById("store_2")) === JSON.stringify(D2.branchById("store_2")));
+  const L = Sim.createSim(master, { seed: 1 }); L.load(D1.save());
+  check("branch menu and stock survive save/load", JSON.stringify(L.branchById("store_2")) === JSON.stringify(D1.branchById("store_2")));
+  L.runDay(); D1.runDay();
+  check("a loaded game settles the branch the same way", L.state.chain.today.stores.find((x) => x.id === "store_2").completed === D1.state.chain.today.stores.find((x) => x.id === "store_2").completed);
+  // an older save (branches without menu/stock) gets a menu and one day of stock for free
+  const old = D2.save(); const ob = old.payload.chain.branches[0]; ["menu", "lots", "purchases", "auto", "lotSeq", "last"].forEach((k) => delete ob[k]);
+  old.checksum = Sim.sha256(Sim.canonical(old.payload)); const O = Sim.createSim(master, { seed: 1 }), oc = old.payload.cash; O.load(old);
+  const ob2 = O.branchById("store_2");
+  check("older saves give branches a menu and free opening stock", ob2.menu.length > 0 && ob2.purchases.length > 0 && O.state.cash === oc && ob2.auto === true);
+  // revising an item carries the new version to branches; sets the main store stops leave branch menus too
+  const V = mk(24), nv = Object.assign(JSON.parse(JSON.stringify(V.getRecipe("classic_v1"))), { id: "classic_v9", name_ja: "改版バーガー" });
+  V.registerRecipe(nv, "classic_v1"); const vm = V.branchMenu("store_2");
+  check("a revised item is replaced on branch menus by its new version", vm.indexOf("classic_v9") >= 0 && vm.indexOf("classic_v1") < 0 && vm.indexOf("classic_set_v1") < 0, vm.join(","));
+  // closing a branch writes off the stock it still holds (no restock on its last day)
+  const Z = mk(25); Z.runDay(); Z.nextDay(); Z.closeStore("store_2"); Z.runDay();
+  const zb = Z.branchById("store_2"), pend = zb.purchases.length; Z.nextDay(); Z.runDay();
+  check("a closing branch does not restock on its last day and its leftover stock is written off", pend === 0 && zb.lots.length === 0 && Z.state.ledger.some((e) => e.type === "branch_waste" && e.ref === "store_2" && e.day === 3), "pending=" + pend);
+  // not enough cash for auto restock → a notice, not a silent stockout
+  const Q2 = Sim.createSim(master, { seed: 26 }); for (let d = 1; d <= 7; d++) Q2.state.reports.push({ day: -d, profit: 1 }); Q2.state.reputation = 70; Q2.state.cash = 1050000;
+  const q2 = Q2.openStore("west_02");
+  check("opening with no cash left for stock leaves a notice (orders short of cash are never silent)", q2.ok && Q2.state.cash === 0 && Q2.state.events.notices.some((n) => n.type === "branch" && /資金不足/.test(n.message_ja)));
 }
 
 // M3: difficulty (new game only) and closing a store

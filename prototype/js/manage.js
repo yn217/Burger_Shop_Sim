@@ -110,8 +110,43 @@
   }
 
   /* ---------- UI14 メニュー・価格 ---------- */
+  /* With a second store open, a store dropdown (top right) shows one store's menu. A branch lists every item the main
+     store has registered: 公開 puts it on that branch's menu (only items its opening equipment can make), the price is
+     chain-wide (changed on the main store's view), 在庫 is how many the branch's own stock can make now. */
+  var MN = { store: "main" };
+  function liveStores() { var st = sim().state; return st.chain.branches.filter(function (b) { return !(b.closed_from <= st.day); }); }
+  function jaEq(s) { return String(s || "").replace(/[a-z_]+/g, function (id) { return App.JA_EQ[id] || id; }); }
+  function storeLabel(b) { return (sim().state.chain.branches.indexOf(b) + 2) + "号店"; }
+  function storeSelect() {
+    var live = liveStores(); if (!live.length) { MN.store = "main"; return ""; }
+    if (MN.store !== "main" && !live.some(function (b) { return b.id === MN.store; })) MN.store = "main";
+    return '<select class="abs mg-storesel" ' + box(1260, 82, 388, 44) + ' data-mstore aria-label="店舗"><option value="main">本店（' + esc(G.storeName()) + "）</option>" +
+      live.map(function (b) { return '<option value="' + b.id + '"' + (b.id === MN.store ? " selected" : "") + ">" + storeLabel(b) + "のメニュー</option>"; }).join("") + "</select>";
+  }
+  function buildBranchMenu(b) {
+    var S = sim(), on = S.branchMenu(b.id), last = b.last || { sold: {} }, h = head("menu", "メニュー・価格") + storeSelect();
+    h += '<div class="mg-panel abs" ' + box(24, 146, 1624, 784) + ">";
+    h += '<div class="mg-row mg-rowh"><span class="c-img"></span><span class="c-nm">商品（' + storeLabel(b) + "）</span><span class=\"c-cat\">種類</span><span class=\"c-pr\">販売価格</span><span class=\"c-n\">原価</span><span class=\"c-n\">粗利（率）</span><span class=\"c-n\">魅力</span><span class=\"c-n\">前日販売</span><span class=\"c-st\">在庫</span><span class=\"c-eq\">必要設備</span><span class=\"c-pub\">公開</span></div>";
+    h += '<div class="mg-rows">';
+    S.state.menu.forEach(function (m) {
+      var cost = S.itemCost(m.id), gp = m.price - cost, why = S.branchCanSell(m.id), sel = on.indexOf(m.id) >= 0, n = S.branchMakeable(b.id, m.id);
+      var eq = S.components(m.id).reduce(function (a, rid) { S.requiredEquipment(rid).forEach(function (e) { if (["worktop", "packaging", "register"].indexOf(e) < 0 && a.indexOf(e) < 0) a.push(e); }); return a; }, []);
+      h += '<div class="mg-row' + (sel ? "" : " off") + '"><span class="c-img">' + art(m.id) + '</span><span class="c-nm">' + esc(nameOf(m.id)) + '</span><span class="c-cat">' + CAT_JA[S.itemCategory(m.id)] + "</span>" +
+        '<span class="c-pr"><b title="価格はチェーン共通です（本店の画面で変更）">¥' + yen(m.price) + "</b></span>" +
+        '<span class="c-n">¥' + yen(cost) + '</span><span class="c-n' + (gp < 0 ? " neg" : "") + '">¥' + yen(gp) + "<small>（" + Math.round(gp / m.price * 100) + "%）</small></span>" +
+        '<span class="c-n">' + Math.round(S.appealOf(m, "general")) + '</span><span class="c-n">' + (last.sold[m.id] || 0) + "</span>" +
+        '<span class="c-st ' + (n ? "ok" : "ng") + '">' + (n ? "あと" + n + "食" : "品切れ") + '</span><span class="c-eq">' + (eq.map(function (e) { return '<i class="' + (why && why.indexOf(e) >= 0 ? "ng" : "") + '">' + (App.JA_EQ[e] || e) + "</i>"; }).join("") || "—") + "</span>" +
+        '<span class="c-pub"><button class="tg' + (sel ? " on" : "") + '" data-bt="' + m.id + '"' + (why && !sel ? ' disabled title="' + esc(jaEq(why)) + '"' : "") + ">" + (sel ? "販売中" : why ? "設備なし" : "停止") + "</button></span></div>";
+    });
+    h += "</div>";
+    var bl = b.last ? "前日：注文 " + b.last.orders + "件・販売 " + (b.last.orders - b.last.stockout) + "件・欠品 " + b.last.stockout + "件・廃棄 ¥" + yen(b.last.waste) + "。" : "";
+    h += '<p class="mg-note">' + bl + "支店は開店時の設備（本店の初期設備）で作れる商品だけ販売できます。価格はチェーン共通です。メニューの変更は営業開始前に行えます。食材は「仕入れ」画面で店舗を選んで発注します（自動発注は閉店後に翌日分）。</p></div>";
+    $("#view-menu").innerHTML = h;
+  }
   function buildMenu() {
-    var S = sim(), h = head("menu", "メニュー・価格");
+    var bsel = MN.store !== "main" && liveStores().filter(function (b) { return b.id === MN.store; })[0];
+    if (bsel) return buildBranchMenu(bsel);
+    var S = sim(), h = head("menu", "メニュー・価格") + storeSelect();
     h += '<div class="mg-panel abs" ' + box(24, 146, 1624, 784) + ">";
     h += '<div class="mg-row mg-rowh"><span class="c-img"></span><span class="c-nm">商品（' + esc(G.storeName()) + "）</span><span class=\"c-cat\">種類</span><span class=\"c-pr\">販売価格</span><span class=\"c-n\">原価</span><span class=\"c-n\">粗利（率）</span><span class=\"c-n\">魅力</span><span class=\"c-n\">7日販売</span><span class=\"c-st\">在庫</span><span class=\"c-eq\">必要設備</span><span class=\"c-pub\">公開</span></div>";
     h += '<div class="mg-rows">';
@@ -290,9 +325,10 @@
     });
     $("#view-menu").addEventListener("click", function (e) {
       var b = e.target.closest("[data-mp]"); if (b) { var m = sim().state.menu.filter(function (x) { return x.id === b.dataset.id; })[0]; changePrice(m.id, m.price + Number(b.dataset.mp)); return; }
+      var bt = e.target.closest("[data-bt]"); if (bt && !bt.disabled) { var on = sim().branchMenu(MN.store).indexOf(bt.dataset.bt) < 0, r = sim().setBranchMenu(MN.store, bt.dataset.bt, on); if (!r.ok) App.toast(jaEq(r.reason)); G.notify(); buildMenu(); return; }
       var t = e.target.closest("[data-mt]"); if (t) { var mm = sim().state.menu.filter(function (x) { return x.id === t.dataset.mt; })[0]; sim().setActive(mm.id, !mm.active); G.notify(); buildMenu(); }
     });
-    $("#view-menu").addEventListener("change", function (e) { var i = e.target.closest("[data-mpi]"); if (i) changePrice(i.dataset.mpi, Number(i.value.replace(/[^\d]/g, "")) || 10); });
+    $("#view-menu").addEventListener("change", function (e) { var s = e.target.closest("[data-mstore]"); if (s) { MN.store = s.value; buildMenu(); return; } var i = e.target.closest("[data-mpi]"); if (i) changePrice(i.dataset.mpi, Number(i.value.replace(/[^\d]/g, "")) || 10); });
     $("#view-set").addEventListener("click", function (e) {
       var p = e.target.closest("[data-sp]");
       if (p) {
