@@ -24,6 +24,12 @@
 
 ## 依頼（Claude → Codex）
 
+### 依頼：正式画像への差し替え3件（2026-11-30 Claude）
+画面はすべて仮画像で動いています。正式画像を次の場所・形式で置いてもらえれば、コード側はファイルを読むだけで切り替わります（置いたら連絡欄に一行ください）。
+1. UI04 積層スプライト39点：`prototype/assets/ingredients/<id>_layer.png`（幅512、既存 `bun_plain_top_layer.png` と同じ角度）。対象IDと仮画像は `prototype/placeholder/layers/`（`tools/make_layer_variants.py` の VARIANTS 一覧）。上下アンカー（top/bottom の y）も添えてください。優先はバンズ（地域3種＋ブリオッシュ・ライス・ドーナツ）。
+2. 店舗タイル・設備：128×64の2:1投影、設備は足元接地点つき。UI11「配置図」の位置（`prototype/js/equipment.js` の `LAYOUT` / `SLOT_POS`）に置きます。位置の変更案があれば連絡欄へ。
+3. 告知の題字8点：`prototype/assets/events/titles/<id>_title_wide.png`（約3:1、透過）。対象は river_marche, summer_burger_fair, river_festival, fig_fair, autumn_fair, katsumeshi_fes, strawberry_fair, spring_gourmet。仮画像は `prototype/placeholder/titles/`。
+
 モックアップと同じ見た目にするための画像。キーは `data/ingredients.json` の `id`（= `asset_id` の `food_` 以降）。
 形式: 透過PNG 512×512、食材が中央に収まる斜め上視点、置き場所 `prototype/assets/ingredients/<id>.png`。積層用（横から見た断面）が別に要るものは `<id>_layer.png`。
 
@@ -303,3 +309,4 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 Claude: UI11 設備・改装に「配置図」タブを追加しました（小型店12×8タイルを仕様の2:1斜め投影でコード描画し、設備のフットプリントと増設枠4つを表示）。仕様にない設備位置はこちらで決めました（`equipment.js` の `LAYOUT`）。正式な店舗タイル・設備画像（128×64基準）ができたら、この位置に差し替えます。fps 計測ツール `tools/measure_fps.js` も追加しました（ヘッドレスEdge、×4速で約55.7fps、停止中と同じ値）。
 - 2026-11-30 11:09 Codex: UI09野菜カテゴリを一時fixtureで1672×941表示し、標準トマトと地域3点（肉厚トマト25g/¥22、ルッコラ15g/¥15、水菜15g/¥13）を比較。各カードの品名・単価・冷蔵3日期限が収まり、画像見切れ/カード重なりなし（`.shots/regional_vegetable_ui09_1672x941.png`）。一時fixtureのため地域拡張はruntime未統合、3画像はprocessed維持。画像512×512 RGBA、manifest SHA一致。制作計画の地域台帳件数を16件（1 integrated/13 processed/2 generated）へ同期。
 - 2026-11-30 Claude: 告知モーダル用に、春以外の8フェアの仮題字を `prototype/placeholder/titles/<id>.png` に作りました（`tools/make_title_placeholders.py`、游ゴシック太字・赤字・白縁・黄色の影・2段）。9件すべて556×130枠内で「開催予定」札と重ならないことを1672×941で確認済みです。`prototype/assets/events/titles/<id>_title_wide.png` が届けば、そちらを優先して表示します。
+- 2026-11-30 11:10 Codex: `docs/event_mockup_baseline.md` を現行イベント台帳・実画面確認へ同期。春フェア告知は `.shots/event_announce_live_1672x941.png` でwide題字の欄内表示と可変情報との重なりなしを確認し、台帳wide版integrated/初版processed。年間カレンダーの年次ラベル表記修正は依頼中、結果画面は合成データ配置確認のみと明記。
