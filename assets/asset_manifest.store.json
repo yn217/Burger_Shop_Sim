@@ -105,7 +105,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Griddle plate, rear guard and four red controls. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Griddle plate, rear guard and four red controls. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot. The 2×1 grill in a 1×1 slot was verified in .shots/ui11_store_live_expanded_fit_1672x941.png.",
       "checksum": "52f4e6d5a01169facaf8bb665ac2bcb37314a5d32346157c460c2f6c8f3a279f"
     },
     {
@@ -134,7 +134,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Fryer with two wire baskets and handles. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Fryer with two wire baskets and handles. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "7b23861459d0a78add69d2ff7b7958ff60ffbd36a1d903f68121613b84cb55f2"
     },
     {
@@ -163,7 +163,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Two top slots and an orange front control. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Two top slots and an orange front control. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "778f38c0dc45fd9a3fe25e7e67fad830246d07bf765bf8418c07887090c412c5"
     },
     {
@@ -192,7 +192,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Steel assembly table with wooden work surface. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Steel assembly table with wooden work surface. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "b3e400bc3565d43abe970e678fe53c58c98dbc0763c603db093ca10872e56540"
     },
     {
@@ -221,7 +221,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Tall one-door upright refrigerator. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Tall one-door upright refrigerator. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "6346254508691be3c972d85a68ffe4dfd673d7d1ccc6b8ff977bb1c1513a8d70"
     },
     {
@@ -250,7 +250,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Blue two-drawer freezer. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Blue two-drawer freezer. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "2396cf09c765414a5bc178ab00fd9e2ce22a6a10fe19b5d69adb21812ac2bcd6"
     },
     {
@@ -279,7 +279,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Blue beverage dispenser with three controls and a drip tray. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Blue beverage dispenser with three controls and a drip tray. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "f073aebb84651f4b1147669aaa59adabaf5fe2bfe57bcacf4f4c262a13038b9f"
     },
     {
@@ -308,7 +308,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Low packaging table with two stacks of materials. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Low packaging table with two stacks of materials. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "eb6f9cc5bf44f3d0bcf7f2d48a4a1dad75bafbe0a5ebca1d8c3d70b31bd38c97"
     },
     {
@@ -337,7 +337,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Red counter with display and keyboard. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Red counter with display and keyboard. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "90ea25995d1ba47415fccbfa8fa27972aed235ccfb9ab7cb52d595fa5c1ede72"
     },
     {
@@ -366,7 +366,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Wooden table with four stools, drawn within the 2×2 footprint. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Wooden table with four stools, drawn within the 2×2 footprint. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "c30829db2dada09b2a91a45b3eed72663e393ddddb3fbb99f653fb852dfa6e8a"
     },
     {
@@ -395,7 +395,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Red motor base and translucent jug. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Red motor base and translucent jug. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "292cc137523b29b3cc45d870eeeb49a9218cbea9cd501e59b3499e2e920db63d"
     },
     {
@@ -424,7 +424,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Countertop warmer with inset lid and front control. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Countertop warmer with inset lid and front control. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "ac4598fc8b6a4df58e500d0b39ccfbb53f06a7db233102314d2ec89938dfdbf3"
     },
     {
@@ -453,7 +453,7 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Compact oven with a glazed door and handle. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. Equipment installed into a slot with a different footprint still falls back to a shape.",
+      "review_note": "Compact oven with a glazed door and handle. Verified with live UI11 image references at 1672x941, initial and purchased-slot state, in .shots/ui11_store_live_initial_1672x941.png and .shots/ui11_store_live_expanded_1672x941.png. In c911b5c, equipment with a larger footprint uses a centered, scaled image in the smaller expansion slot.",
       "checksum": "a50d332482fdb834df53b4433a83b0947b0e5b997e83e0bc4145ab859fc34f4b"
     }
   ]
