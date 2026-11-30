@@ -968,6 +968,111 @@
       "base_sec": 0
     }
   ],
+  "store_layout": {
+    "note_ja": "小型店の論理レイアウト（map_and_store_layout.md §3）。1タイル=1m。厨房 y0–2、スタッフ通路 y3（設備不可）、客エリア y4–7。入口・レジ・受取は固定。footprint は [幅x, 奥行きy]、回転で入れ替え。initial は開業時の配置 [設備ID, x, y]（位置はプロトタイプの決め、仕様は固定点とfootprintのみ）",
+    "w": 12,
+    "h": 8,
+    "entrance": [
+      0,
+      4
+    ],
+    "register": [
+      4,
+      4
+    ],
+    "pickup": [
+      5,
+      4
+    ],
+    "kitchen_rows": [
+      0,
+      2
+    ],
+    "aisle_row": 3,
+    "dining_rows": [
+      4,
+      7
+    ],
+    "footprints": {
+      "grill": [
+        2,
+        1
+      ],
+      "fryer": [
+        2,
+        1
+      ],
+      "worktop": [
+        2,
+        1
+      ],
+      "seats": [
+        2,
+        2
+      ]
+    },
+    "fixed": [
+      "register"
+    ],
+    "initial": [
+      [
+        "grill",
+        0,
+        0
+      ],
+      [
+        "fryer",
+        2,
+        0
+      ],
+      [
+        "toaster",
+        4,
+        0
+      ],
+      [
+        "worktop",
+        5,
+        0
+      ],
+      [
+        "drink_machine",
+        7,
+        0
+      ],
+      [
+        "fridge",
+        0,
+        2
+      ],
+      [
+        "freezer",
+        1,
+        2
+      ],
+      [
+        "packaging",
+        6,
+        2
+      ],
+      [
+        "register",
+        4,
+        4
+      ],
+      [
+        "seats",
+        7,
+        5
+      ],
+      [
+        "seats",
+        9,
+        5
+      ]
+    ],
+    "sell_refund": 0.5
+  },
   "initial_store": {
     "site_id": "west_01",
     "cash_yen": 3000000,

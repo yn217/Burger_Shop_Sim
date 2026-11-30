@@ -347,15 +347,36 @@ const restock = (s) => {
   void r;
 }
 
-// equipment expansion slots (UI11, map_and_store_layout.md: 4 slots in the small store)
+// store layout (UI11, map_and_store_layout.md §3): free placement on the 12×8 grid, validated in the sim
 {
-  const Q = Sim.createSim(master, { seed: 3 }); Q.state.cash = 10000000;
-  const g0 = Q.state.equipment.grill || 0;
-  const bought = [0, 1, 2, 3].map(() => Q.buyEquipment("grill"));
-  check("4 equipment purchases fill the 4 slots", bought.every(Boolean) && Q.equipmentSlotsUsed() === 4 && Q.state.equipment.grill === g0 + 4);
-  check("5th purchase is refused with a reason", !Q.buyEquipment("fryer") && /増設枠/.test(Q.canBuyEquipment("fryer")));
-  const L = Sim.createSim(master, { seed: 1 }); L.load(Q.save());
-  check("used slots survive save/load", L.equipmentSlotsUsed() === 4);
+  const Q = Sim.createSim(master, { seed: 3 }); Q.state.cash = 100000000;
+  check("opening layout is valid", Q.layoutProblem(Q.layoutItems()) === null);
+  const g0 = Q.state.equipment.grill || 0; let n = 0;
+  while (Q.buyEquipment("grill")) n++;
+  check("purchases auto-place until the kitchen is full", n >= 4 && Q.state.equipment.grill === g0 + n && Q.layoutProblem(Q.layoutItems()) === null, n + " grills");
+  check("no room → refused with a reason", /置き場所/.test(Q.canBuyEquipment("grill")));
+  const it = (id) => Q.layoutItems().find((x) => x.id === id);
+  const reg = it("register"), fr = it("fridge");
+  check("register cannot move", /固定/.test(Q.canPlace(reg.uid, 3, 4, 0)));
+  check("kitchen units stay off the aisle and dining area", /厨房/.test(Q.canPlace(fr.uid, 0, 3, 0)) && /厨房/.test(Q.canPlace(fr.uid, 0, 5, 0)));
+  check("overlap refused", /重なって/.test(Q.canPlace(fr.uid, 0, 0, 0)));
+  check("entrance cannot be blocked", /入口|席/.test(Q.canPlace(it("seats").uid, 0, 4, 0)));
+  const back = Q.sellEquipment(it("toaster").uid), cash0 = Q.state.cash;
+  check("selling frees the tile and refunds half", back === 40000 && !Q.layoutItems().some((x) => x.id === "toaster") && Q.state.equipment.toaster === 0 && cash0 > 0);
+  const F = Sim.createSim(master, { seed: 3 }), fs2 = F.layoutItems().find((x) => x.id === "seats"), gr = F.layoutItems().find((x) => x.id === "grill");
+  const m1 = F.moveEquipment(fs2.uid, 2, 6, 0), m2 = F.moveEquipment(gr.uid, 9, 1, 1);
+  check("moving a seat set and turning a grill", m1.ok && m2.ok && fs2.x === 2 && gr.rot === 1 && F.layoutProblem(F.layoutItems()) === null, JSON.stringify([m1, m2]));
+  Q.startDay();
+  check("moves only while planning", !Q.moveEquipment(fr.uid, fr.x, fr.y, 0).ok && /計画中/.test(Q.canBuyEquipment("grill")));
+  const L = Sim.createSim(master, { seed: 1 }); const P0 = Sim.createSim(master, { seed: 3 }); P0.state.cash = 10000000; P0.buyEquipment("blender"); const s0 = P0.save("1");
+  L.load(s0);
+  check("layout survives save/load", JSON.stringify(L.layoutItems()) === JSON.stringify(P0.layoutItems()));
+  // schema 1 → 2 migration: an old fixed-layout save with two slot purchases and R4 gets the opening layout plus the two units
+  const old = JSON.parse(JSON.stringify(s0)); delete old.payload.layout; delete old.payload.layoutSeq; old.payload.equipAdded = 2; old.payload.equipment.grill += 2; old.payload.research.done.R4 = 1; old.payload.equipment.fryer += 1; old.payload.equipment.grill += 1; old.schema_version = 1;
+  old.checksum = Sim.sha256(Sim.canonical(old.payload));
+  const M1 = Sim.createSim(master, { seed: 1 }); M1.load(old);
+  const lay = M1.layoutItems(), cnt = (id) => lay.filter((x) => x.id === id).length;
+  check("schema 1 save migrates to a valid layout", M1.layoutProblem(lay) === null && cnt("grill") === 3 && cnt("fryer") === 1 && cnt("blender") === 1 && M1.state.equipAdded === undefined, cnt("grill") + " grills");
   const P = Sim.createSim(master, { seed: 3 }); P.state.cash = 0;
   check("equipment needs cash", /資金/.test(P.canBuyEquipment("grill")) && !P.buyEquipment("grill"));
 }
@@ -374,7 +395,7 @@ const restock = (s) => {
   const badPayload = JSON.parse(JSON.stringify(doc.payload)); badPayload.lots.push({ id: "lot_x", ingredient_id: "dragon_fruit_x", qty: 1, reserved: 0, expiry_day: 99 });
   const bad = { ...doc, master_version: "older-master", payload: badPayload, checksum: Sim.sha256(Sim.canonical(badPayload)) };
   check("save with IDs missing from the master is refused with the IDs", (() => { try { Sim.createSim(master, { seed: 1 }).load(bad); return false; } catch (e) { return /dragon_fruit_x/.test(e.message); } })());
-  check("newer schema_version is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: 2 }); return false; } catch (e) { return /newer/.test(e.message); } })());
+  check("newer schema_version is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: doc.schema_version + 1 }); return false; } catch (e) { return /newer/.test(e.message); } })());
   check("older schema_version without a migration is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: 0 }); return false; } catch (e) { return /migration/.test(e.message); } })());
 }
 

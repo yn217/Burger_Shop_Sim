@@ -1236,22 +1236,104 @@
       while (S.staff.length < n) S.staff.push(newStaff(S.staff.length));
       S.staff.length = n; return true;
     }
-    /* UI11: the fixed layout has 4 expansion slots (map_and_store_layout.md §3); every purchase uses one.
-       Research upgrades (R4) replace units in place and do not use a slot. */
-    var EXPANSION_SLOTS = 4;
-    function equipmentSlotsUsed() { return S.equipAdded || 0; }
+    /* UI11 store layout (map_and_store_layout.md §3; free placement was an M4 candidate, now in): every equipment unit
+       has a place on the 12×8 tile grid (C.store_layout). Rules: in bounds, no overlap; kitchen units on the kitchen rows,
+       seats on the dining rows, nothing on the staff aisle; entrance / register / pick-up stay fixed and uncovered; every
+       kitchen unit touches a free cell staff reach from the aisle; customers reach the register, the pick-up point and
+       every seat set from the entrance. Placement never changes timing (M2 contract: no walking time), only where things
+       fit — free space replaces the old 4 expansion slots. R4's bigger grill/fryer replace units in place (no tile). */
+    var LAY = C.store_layout;
+    function footprint(id, rot) { var f = LAY.footprints[id] || [1, 1]; return rot ? [f[1], f[0]] : [f[0], f[1]]; }
+    function defaultLayout() { return LAY.initial.map(function (r, i) { return { uid: "e" + (i + 1), id: r[0], x: r[1], y: r[2], rot: 0 }; }); }
+    function layoutProblem(items) {
+      var W = LAY.w, H = LAY.h, grid = [], k0 = LAY.kitchen_rows, dn = LAY.dining_rows, x, y, i;
+      for (y = 0; y < H; y++) { grid.push([]); for (x = 0; x < W; x++) grid[y].push(null); }
+      for (i = 0; i < items.length; i++) {
+        var it = items[i], f = footprint(it.id, it.rot), seat = it.id === "seats", fixedPt = LAY.fixed.indexOf(it.id) >= 0;
+        if (it.x < 0 || it.y < 0 || it.x + f[0] > W || it.y + f[1] > H) return "店の外にはみ出します";
+        if (fixedPt && (it.x !== LAY[it.id][0] || it.y !== LAY[it.id][1])) return "レジの位置は固定です";
+        if (!fixedPt && (seat ? it.y < dn[0] || it.y + f[1] - 1 > dn[1] : it.y < k0[0] || it.y + f[1] - 1 > k0[1])) return seat ? "席は客席エリア（手前の4列）に置きます" : "厨房の設備は厨房（奥の3列）に置きます";
+        for (y = it.y; y < it.y + f[1]; y++) for (x = it.x; x < it.x + f[0]; x++) {
+          if (grid[y][x]) return "ほかの設備と重なっています";
+          if (!fixedPt && ((x === LAY.entrance[0] && y === LAY.entrance[1]) || (x === LAY.pickup[0] && y === LAY.pickup[1]))) return "入口・受取口はふさげません";
+          grid[y][x] = it;
+        }
+      }
+      function reach(from, rows) { // BFS over free cells within rows
+        var seen = {}, q = from.filter(function (c) { return !grid[c[1]][c[0]]; }).map(function (c) { seen[c[0] + "," + c[1]] = 1; return c; });
+        while (q.length) {
+          var c = q.shift();
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+            var nx = c[0] + d[0], ny = c[1] + d[1];
+            if (nx < 0 || ny < rows[0] || nx >= W || ny > rows[1] || grid[ny][nx] || seen[nx + "," + ny]) return;
+            seen[nx + "," + ny] = 1; q.push([nx, ny]);
+          });
+        }
+        return seen;
+      }
+      function touches(it, seen) { // some edge-neighbour cell of the footprint is in seen
+        var f = footprint(it.id, it.rot);
+        for (var yy = it.y - 1; yy <= it.y + f[1]; yy++) for (var xx = it.x - 1; xx <= it.x + f[0]; xx++) {
+          var side = (yy === it.y - 1 || yy === it.y + f[1]) !== (xx === it.x - 1 || xx === it.x + f[0]);
+          if (side && seen[xx + "," + yy]) return true;
+        }
+        return false;
+      }
+      var aisle = []; for (x = 0; x < W; x++) aisle.push([x, LAY.aisle_row]);
+      var staff = reach(aisle, [0, LAY.aisle_row]);
+      for (i = 0; i < items.length; i++) if (items[i].id !== "seats" && LAY.fixed.indexOf(items[i].id) < 0 && !touches(items[i], staff)) return "スタッフが使えない位置です（通路から届く空きマスに面していません）";
+      var guest = reach([LAY.entrance], [dn[0], dn[1]]), reg = items.filter(function (it) { return it.id === "register"; })[0];
+      if (!guest[LAY.pickup[0] + "," + LAY.pickup[1]] || (reg && !touches(reg, guest))) return "入口からレジ・受取口へ行けなくなります";
+      for (i = 0; i < items.length; i++) if (items[i].id === "seats" && !touches(items[i], guest)) return "入口から行けない席があります";
+      return null;
+    }
+    function layoutItems() { return S.layout; }
+    function findSpot(id, items) {
+      var rows = id === "seats" ? LAY.dining_rows : LAY.kitchen_rows;
+      for (var rot = 0; rot < 2; rot++) for (var y = rows[0]; y <= rows[1]; y++) for (var x = 0; x < LAY.w; x++) {
+        var cand = { uid: "_", id: id, x: x, y: y, rot: rot };
+        if (!layoutProblem(items.concat([cand]))) return cand;
+      }
+      return null;
+    }
+    function canPlace(uid, x, y, rot) {
+      var it = S.layout.filter(function (q) { return q.uid === uid; })[0]; if (!it) return "設備が見つかりません";
+      if (LAY.fixed.indexOf(it.id) >= 0) return "レジの位置は固定です";
+      return layoutProblem(S.layout.map(function (q) { return q === it ? { uid: q.uid, id: q.id, x: x, y: y, rot: rot ? 1 : 0 } : q; }));
+    }
+    function moveEquipment(uid, x, y, rot) {
+      if (S.phase !== "PLANNING") return { ok: false, reason: "配置換えは営業前（計画中）だけです" };
+      var why = canPlace(uid, x, y, rot); if (why) return { ok: false, reason: why };
+      var it = S.layout.filter(function (q) { return q.uid === uid; })[0]; it.x = x; it.y = y; it.rot = rot ? 1 : 0; return { ok: true };
+    }
     function canBuyEquipment(id) {
       var e = C.equipment.filter(function (q) { return q.id === id; })[0];
       if (!e) return "設備が見つかりません";
-      if (equipmentSlotsUsed() >= EXPANSION_SLOTS) return "増設枠（" + EXPANSION_SLOTS + "）がいっぱいです。拡張・移転はM4以降";
+      if (S.phase !== "PLANNING") return "設備の購入は営業前（計画中）だけです";
+      if (!findSpot(id, S.layout)) return "置き場所がありません（配置図で設備を動かすか、売却して空けてください）";
       if (e.price_yen > S.cash) return "資金が足りません";
       return null;
     }
     function buyEquipment(id) {
       if (canBuyEquipment(id)) return false;
-      var e = C.equipment.filter(function (q) { return q.id === id; })[0];
-      post("equipment", -e.price_yen, 0, id); S.equipment[id] = (S.equipment[id] || 0) + 1; S.equipAdded = equipmentSlotsUsed() + 1; return true;
+      var e = C.equipment.filter(function (q) { return q.id === id; })[0], spot = findSpot(id, S.layout);
+      S.layoutSeq = (S.layoutSeq || LAY.initial.length) + 1; spot.uid = "e" + S.layoutSeq; S.layout.push(spot);
+      post("equipment", -e.price_yen, 0, id); S.equipment[id] = (S.equipment[id] || 0) + 1; return spot.uid;
     }
+    /* selling (spec gap, ours): planning only, half the list price back (C.store_layout.sell_refund); the register stays */
+    function canSellEquipment(uid) {
+      var it = S.layout.filter(function (q) { return q.uid === uid; })[0]; if (!it) return "設備が見つかりません";
+      if (S.phase !== "PLANNING") return "売却は営業前（計画中）だけです";
+      if (LAY.fixed.indexOf(it.id) >= 0) return "レジは売却できません";
+      return null;
+    }
+    function sellEquipment(uid) {
+      if (canSellEquipment(uid)) return false;
+      var it = S.layout.filter(function (q) { return q.uid === uid; })[0], e = C.equipment.filter(function (q) { return q.id === it.id; })[0], back = Math.round(e.price_yen * LAY.sell_refund);
+      S.layout = S.layout.filter(function (q) { return q !== it; }); S.equipment[it.id] = Math.max(0, (S.equipment[it.id] || 0) - 1);
+      post("equipment_sale", back, 0, it.id); return back;
+    }
+    if (!S.layout) S.layout = defaultLayout();
 
     /* ---------- persistence ---------- */
     function setShopName(name) { name = String(name || "").trim().slice(0, 16); if (!name) return false; S.shopName = name; return true; }
@@ -1259,8 +1341,18 @@
     /* save compatibility (data_and_persistence_contract.md §3): older schema versions go through one-step pure migrations
        on a copy; newer ones are refused. A different master_version is accepted only when every ID the save uses still
        exists in the loaded master (recipes keep their own snapshot in extraRecipes); otherwise the missing IDs are reported. */
-    var SAVE_SCHEMA = 1, MIGRATIONS = {
-      // 0: function (doc) { ...; doc.schema_version = 1; return doc; }
+    var SAVE_SCHEMA = 2, MIGRATIONS = {
+      // 1 → 2: the store layout. Fixed-layout saves get the opening layout; units bought into the old expansion slots
+      // (equipment beyond the opening set and R4's in-place upgrades) go to the first free spots.
+      1: function (doc) {
+        var p = doc.payload, items = defaultLayout(), r4 = p.research && p.research.done && p.research.done.R4 ? { grill: 1, fryer: 1 } : {}, seq = items.length;
+        C.equipment.forEach(function (e) {
+          var n = ((p.equipment || {})[e.id] || 0) - (store0.equipment[e.id] || 0) - (r4[e.id] || 0);
+          for (var k = 0; k < n; k++) { var s = findSpot(e.id, items); if (!s) break; s.uid = "e" + (++seq); items.push(s); }
+        });
+        p.layout = items; p.layoutSeq = seq; delete p.equipAdded;
+        doc.schema_version = 2; return doc;
+      }
     };
     function migrate(doc) {
       var d = JSON.parse(JSON.stringify(doc));
@@ -1281,7 +1373,7 @@
     function save(slot) {
       syncRngOut();
       var payload = JSON.parse(JSON.stringify(S));
-      return { schema_version: 1, master_version: master.ingredients.master_version, game_build: "prototype", slot_id: slot || "manual", save_sequence: S.tick, saved_at: opts.now ? opts.now() : 0, checksum: sha256(canonical(payload)), payload: payload };
+      return { schema_version: SAVE_SCHEMA, master_version: master.ingredients.master_version, game_build: "prototype", slot_id: slot || "manual", save_sequence: S.tick, saved_at: opts.now ? opts.now() : 0, checksum: sha256(canonical(payload)), payload: payload };
     }
     function load(doc) {
       if (!doc || typeof doc.schema_version !== "number") throw new Error("unsupported schema_version");
@@ -1317,7 +1409,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, eventPt: eventPt, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };

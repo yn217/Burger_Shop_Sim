@@ -11,26 +11,16 @@
   };
   // tile footprints from map_and_store_layout.md §3 (others 1×1)
   var SIZE = { grill: "2×1", fryer: "2×1", worktop: "2×1", seats: "2×2" };
-  var EQ = { sel: "grill", view: "list" };
+  var EQ = { sel: "grill", view: "list", pick: null };
 
-  /* ---------- 配置図: the small store's fixed 12×8 tile layout (map_and_store_layout.md §3) ----------
+  /* ---------- 配置図: the small store's 12×8 tile layout (map_and_store_layout.md §3) ----------
      2:1 isometric, tile(x,y) → screen((x−y)·W/2, (x+y)·H/2) with W:H = 2:1, scaled to the panel. Zones: kitchen y=0–2,
-     staff aisle y=3, customer area y=4–7; entrance (0,4), register (4,4), pick-up (5,4). The spec fixes those points and
-     the footprints; the other positions below are this prototype's choice (spec gap). Four expansion slots sit at the
-     kitchen's right end and bought equipment fills them in order. R4 adds grill/fryer capacity in place (no slot). */
-  var LAYOUT = [
-    ["grill", 0, 0, 2, 1], ["fryer", 2, 0, 2, 1], ["toaster", 4, 0, 1, 1], ["worktop", 5, 0, 2, 1], ["drink_machine", 7, 0, 1, 1],
-    ["fridge", 0, 2, 1, 1], ["freezer", 1, 2, 1, 1], ["packaging", 6, 2, 1, 1], ["register", 4, 4, 1, 1], ["seats", 7, 5, 2, 2], ["seats", 9, 5, 2, 2]
-  ];
-  var SLOT_POS = [[9, 0], [10, 0], [11, 0], [9, 2]];
+     staff aisle y=3, customer area y=4–7; entrance (0,4), register (4,4), pick-up (5,4). Units sit where the sim's layout
+     says (S.layoutItems(), rules in sim.js layoutProblem). While planning, pick a unit and click a tile to move it there,
+     turn it, or sell it. Bought units go to the first free spot. */
   var EQ_COLOR = { grill: "#6d6a68", fryer: "#8d8a86", toaster: "#b9a58a", worktop: "#c9c2b6", drink_machine: "#4f7fb0", fridge: "#d9e3ea", freezer: "#bcd3e6",
     packaging: "#d8b27a", register: "#c4301f", seats: "#a8743f", blender: "#e58fb0", soup_warmer: "#c9883a", oven: "#7a4a2a" };
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * k))); }); return "rgb(" + c.join(",") + ")"; }
-  function extrasBought() { // units bought into expansion slots, in a stable order
-    var S = sim(), st = S.state, init = S.store.equipment, r4 = st.research.done.R4 ? { grill: 1, fryer: 1 } : {}, out = [];
-    M.city.equipment.forEach(function (e) { var n = (st.equipment[e.id] || 0) - (init[e.id] || 0) - (r4[e.id] || 0); for (var i = 0; i < n; i++) out.push(e.id); });
-    return out.slice(0, S.EXPANSION_SLOTS);
-  }
   function storeArtMissing() { // tiles / equipment still drawn as shapes
     var SA = M.storeArt || { tiles: {}, equipment: {} }, out = [];
     ["kitchen", "aisle", "dining"].forEach(function (z) { if (!SA.tiles[z]) out.push("床（" + z + "）"); });
@@ -55,6 +45,12 @@
       var zone = y <= 2 ? ((x + y) % 2 ? "#cfd3d6" : "#c2c7cb") : y === 3 ? "#e6dfd2" : ((x + y) % 2 ? "#d9a86c" : "#cf9c5f");
       g += poly([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)], zone, ' stroke="rgba(90,60,30,.25)" stroke-width="1"');
     }
+    // while a unit is picked: tint the tiles it can move to (its footprint's back corner on that tile, current turn)
+    var S = sim(), pick = EQ.pick && S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0], planning = S.state.phase === "PLANNING";
+    for (var ty = 0; ty < 8; ty++) for (var tx = 0; tx < 12; tx++) {
+      var ok = pick && planning && !S.canPlace(pick.uid, tx, ty, pick.rot);
+      g += poly([P(tx, ty), P(tx + 1, ty), P(tx + 1, ty + 1), P(tx, ty + 1)], ok ? "rgba(80,200,90,.38)" : "rgba(0,0,0,0)", ' data-tile="' + tx + "," + ty + '" style="cursor:' + (pick ? "pointer" : "default") + '"' + (ok ? ' stroke="#2f8f3a" stroke-width="1.5"' : ""));
+    }
     function block(id, x, y, w, d, hgt, label, dashed) {
       var base = [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], mid = P(x + w / 2, y + d / 2);
       if (dashed) return poly(base, "rgba(255,255,255,.35)", ' stroke="#c4301f" stroke-width="2.5" stroke-dasharray="8 6"') + txt(mid, label, "#c4301f");
@@ -74,12 +70,11 @@
         poly([base[1], base[2], top[2], top[1]], shade(c, .62), ' stroke="rgba(0,0,0,.35)"') +
         poly(top, shade(c, 1.08), ' stroke="rgba(0,0,0,.35)"') + txt([mid[0], mid[1] - hgt], label, "#1e140c");
     }
-    var items = LAYOUT.map(function (l) { return { id: l[0], x: l[1], y: l[2], w: l[3], d: l[4] }; }), ex = extrasBought();
-    SLOT_POS.forEach(function (q, i) { items.push(ex[i] ? { id: ex[i], x: q[0], y: q[1], w: 1, d: 1, slot: i + 1 } : { id: "slot", x: q[0], y: q[1], w: 1, d: 1, slot: i + 1, empty: true }); });
+    var items = S.layoutItems().map(function (l) { var f = S.footprint(l.id, l.rot); return { uid: l.uid, id: l.id, x: l.x, y: l.y, w: f[0], d: f[1] }; });
     items.sort(function (a, b) { return (a.x + a.y + a.w + a.d) - (b.x + b.y + b.w + b.d); }); // back to front
     items.forEach(function (it) {
-      if (it.empty) g += block("slot", it.x, it.y, 1, 1, 0, "増設" + it.slot, true);
-      else g += block(it.id, it.x, it.y, it.w, it.d, it.id === "seats" ? 18 : it.id === "register" ? 34 : 30, (JA[it.id] || it.id).replace(/（.*/, "") + (it.slot ? "＋" : ""));
+      var on = it.uid === EQ.pick;
+      g += '<g data-uid="' + it.uid + '" style="cursor:pointer' + (on ? ";filter:drop-shadow(0 0 6px #ffd34a) drop-shadow(0 0 2px #c4301f)" : "") + '">' + block(it.id, it.x, it.y, it.w, it.d, it.id === "seats" ? 18 : it.id === "register" ? 34 : 30, (JA[it.id] || it.id).replace(/（.*/, "")) + "</g>";
     });
     g += txt(P(0.5, 4.5), "入口", "#2f6f2a") + txt(P(5.5, 4.5), "受取", "#3b2414") + txt(P(6, 3.5), "スタッフ通路", "#6b5a48");
     return '<svg class="eq-iso" viewBox="0 0 1060 600" aria-label="店内配置図">' + g + "</svg>";
@@ -102,16 +97,16 @@
   function nameOf(id) { var r = sim().getRecipe(id) || sim().getSet(id); return r ? r.name_ja : id; }
 
   function build() {
-    var S = sim(), st = S.state, JA = App.JA_EQ || {}, used = S.equipmentSlotsUsed(), max = S.EXPANSION_SLOTS, h = "";
+    var S = sim(), st = S.state, JA = App.JA_EQ || {}, units = S.layoutItems().length, h = "";
     h += '<div class="mg-title abs" ' + box(24, 74, 420, 56) + ">設備・改装</div>";
-    h += '<div class="mg-tile abs" ' + box(470, 74, 230, 60) + "><span>増設枠</span><b>" + used + " / " + max + "</b></div>";
+    h += '<div class="mg-tile abs" ' + box(470, 74, 230, 60) + "><span>設置台数</span><b>" + units + " 台</b></div>";
     h += '<div class="mg-tile abs" ' + box(712, 74, 260, 60) + "><span>資金</span><b>¥" + Math.round(st.cash).toLocaleString("ja-JP") + "</b></div>";
-    h += '<p class="mg-note abs" style="left:990px;top:76px;width:650px;bottom:auto;color:#f3e3c2;font-weight:700">小型店の固定レイアウトに増設枠が4つあります。設備を1台買うごとに1枠使います（研究R4の大容量化は枠を使いません）。設備は営業中も購入でき、その場で使えます。</p>';
+    h += '<p class="mg-note abs" style="left:990px;top:76px;width:650px;bottom:auto;color:#f3e3c2;font-weight:700">購入・配置換え・売却は営業前だけ。買った設備は空いた場所に置かれ、配置図で設備を選んで緑のマスをクリックすると移動します。</p>';
     // table
     var tabs = '<span class="eq-tabs"><button data-eqview="list" class="' + (EQ.view === "list" ? "on" : "") + '">一覧</button><button data-eqview="layout" class="' + (EQ.view === "layout" ? "on" : "") + '">配置図</button></span>';
     if (EQ.view === "layout") {
-      h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（小型店 12×8タイル・増設枠 ' + used + " / " + max + "）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
-        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i class="dash"></i>空きの増設枠（購入すると順に置かれます）' + (storeArtMissing().length ? '<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています：' + storeArtMissing().join("・") + '">仮画像（図形で表示）</span>' : "") + '</p></div></div>';
+      h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（小型店 12×8タイル・設備 ' + units + " 台）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
+        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i style="background:rgba(80,200,90,.6)"></i>選んだ設備を置けるマス' + (storeArtMissing().length ? '<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています：' + storeArtMissing().join("・") + '">仮画像（図形で表示）</span>' : "") + '</p></div></div>';
     } else {
     h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
     h += '<div class="eq-row eq-head"><span class="n">設備</span><span class="u">用途</span><span class="c">能力</span><span class="z">大きさ</span><span class="p">価格</span><span class="k">設置</span><span class="b"></span></div>';
@@ -121,15 +116,27 @@
     });
     h += "</div></div>";
     }
-    // detail + warnings
+    // detail + warnings (in the layout view a picked unit shows its move / turn / sell actions)
+    var pk = EQ.view === "layout" && EQ.pick && S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0];
+    if (pk) EQ.sel = pk.id;
     var e = M.city.equipment.filter(function (x) { return x.id === EQ.sel; })[0], users = usedBy(EQ.sel), why = S.canBuyEquipment(EQ.sel);
+    if (EQ.view === "layout") {
+      var sw = pk ? S.canSellEquipment(pk.uid) : null, plan = st.phase === "PLANNING", fpk = pk ? S.footprint(pk.id, pk.rot) : null;
+      h += '<div class="mg-panel abs" ' + box(1130, 146, 518, 330) + '><div class="mg-hd">' + (pk ? esc(JA[pk.id] || pk.id) + "（選択中）" : "配置換え") + '</div><div class="eq-in">' +
+        (pk ? '<div class="mg-kv"><span>位置</span><b>(' + pk.x + ", " + pk.y + ")　" + fpk[0] + "×" + fpk[1] + (pk.rot ? "（回転）" : "") + "</b></div>" +
+          '<div class="mg-kv"><span>能力</span><b>' + capacity(e) + "</b></div>" +
+          '<p class="mg-note" style="position:static;margin-top:8px">' + (!plan ? "営業中は動かせません。閉店後の計画中に配置換えできます。" : pk.id === "register" ? "レジの位置は固定です。" : "緑のマスをクリックするとそこへ移動します。") + "</p>"
+          : '<p class="mg-note" style="position:static">配置図の設備をクリックして選んでください。選ぶと置けるマスが緑になります。</p>') +
+        "</div>" + (pk ? '<div class="mg-acts"><button class="btn-cream" data-eqact="rot"' + (!plan || pk.id === "register" ? " disabled" : "") + '>回転</button><button class="btn-cream" data-eqact="sell"' + (sw ? ' disabled title="' + esc(sw) + '"' : "") + ">売却（" + fmtYen(Math.round(e.price_yen * S.LAYOUT.sell_refund)) + "）</button><button class=\"btn-cream\" data-eqact=\"none\">選択解除</button></div>" : "") + "</div>";
+    } else {
     h += '<div class="mg-panel abs" ' + box(1130, 146, 518, 330) + '><div class="mg-hd">' + esc(JA[e.id] || e.id) + '</div><div class="eq-in">' +
       '<div class="mg-kv"><span>用途</span><b>' + esc(USE_JA[e.id] || "") + "</b></div>" +
       '<div class="mg-kv"><span>能力</span><b>' + capacity(e) + "</b></div>" +
       '<div class="mg-kv"><span>設置数</span><b>' + (st.equipment[e.id] || 0) + "台</b></div>" +
       '<div class="mg-kv"><span>使っている商品</span><b>' + (users.length ? esc(users.map(function (m) { return nameOf(m.id); }).slice(0, 3).join("・")) + (users.length > 3 ? " ほか" : "") : "なし") + "</b></div>" +
-      '<p class="mg-note" style="position:static;margin-top:8px">' + (why ? "購入できません：" + esc(why) : "購入すると増設枠を1つ使い、すぐに使えます。") + "</p></div>" +
+      '<p class="mg-note" style="position:static;margin-top:8px">' + (why ? "購入できません：" + esc(why) : "購入すると空いている場所に置かれ、その日から使えます。") + "</p></div>" +
       '<div class="mg-acts"><button class="btn-red" data-buy="' + e.id + '"' + (why ? " disabled" : "") + ">" + fmtYen(e.price_yen) + " で購入</button></div></div>";
+    }
     var bl = blocked();
     h += '<div class="mg-panel abs" ' + box(1130, 490, 518, 356) + '><div class="mg-hd">必要設備の警告</div><div class="eq-in">';
     h += bl.length ? bl.map(function (x) { return '<div class="mg-kv warn"><span>⚠ ' + esc(nameOf(x.m.id)) + "</span><b>" + x.miss.map(function (k) { return JA[k] || k; }).join("・") + "がありません</b></div>"; }).join("")
@@ -141,8 +148,9 @@
   function buy(id) {
     var S = sim(), e = M.city.equipment.filter(function (x) { return x.id === id; })[0], JA = App.JA_EQ || {}, why = S.canBuyEquipment(id);
     if (why) return App.toast(why);
-    App.confirm("設備の購入", (JA[id] || id) + "　" + fmtYen(e.price_yen) + "\n増設枠 " + S.equipmentSlotsUsed() + " → " + (S.equipmentSlotsUsed() + 1) + " / " + S.EXPANSION_SLOTS + "\n資金 " + fmtYen(S.state.cash) + " → " + fmtYen(S.state.cash - e.price_yen), "購入する", function () {
-      if (S.buyEquipment(id)) App.toast((JA[id] || id) + "を設置しました"); else App.toast(S.canBuyEquipment(id) || "購入できませんでした");
+    App.confirm("設備の購入", (JA[id] || id) + "　" + fmtYen(e.price_yen) + "\n設置台数 " + S.layoutItems().length + " → " + (S.layoutItems().length + 1) + " 台\n資金 " + fmtYen(S.state.cash) + " → " + fmtYen(S.state.cash - e.price_yen), "購入する", function () {
+      var uid = S.buyEquipment(id);
+      if (uid) { App.toast((JA[id] || id) + "を設置しました（配置図で場所を変えられます）"); EQ.pick = uid; } else App.toast(S.canBuyEquipment(id) || "購入できませんでした");
       G.notify(); build();
     });
   }
@@ -152,7 +160,26 @@
     s.addEventListener("click", function (ev) {
       var v = ev.target.closest("[data-eqview]"); if (v) { EQ.view = v.dataset.eqview; build(); return; }
       var b = ev.target.closest("[data-buy]"); if (b) { if (!b.disabled) buy(b.dataset.buy); return; }
-      var r = ev.target.closest("[data-eq]"); if (r) { EQ.sel = r.dataset.eq; build(); }
+      var r = ev.target.closest("[data-eq]"); if (r) { EQ.sel = r.dataset.eq; build(); return; }
+      var S = sim(), u = ev.target.closest("[data-uid]"); if (u) { EQ.pick = EQ.pick === u.dataset.uid ? null : u.dataset.uid; build(); return; }
+      var tl = ev.target.closest("[data-tile]");
+      if (tl && EQ.pick) {
+        var it = S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0], xy = tl.dataset.tile.split(",").map(Number);
+        var res = S.moveEquipment(EQ.pick, xy[0], xy[1], it.rot); if (!res.ok) App.toast(res.reason); else G.notify();
+        build(); return;
+      }
+      var act = ev.target.closest("[data-eqact]");
+      if (act && !act.disabled) {
+        var pk = S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0];
+        if (act.dataset.eqact === "none" || !pk) { EQ.pick = null; build(); return; }
+        if (act.dataset.eqact === "rot") { var rr = S.moveEquipment(pk.uid, pk.x, pk.y, pk.rot ? 0 : 1); if (!rr.ok) App.toast("回転できません：" + rr.reason); build(); return; }
+        if (act.dataset.eqact === "sell") {
+          var JA2 = App.JA_EQ || {}, eq = M.city.equipment.filter(function (x) { return x.id === pk.id; })[0], back = Math.round(eq.price_yen * S.LAYOUT.sell_refund);
+          App.confirm("設備の売却", (JA2[pk.id] || pk.id) + " を売却します（" + fmtYen(back) + " 戻ります）。\nこの設備が必要な商品は売れなくなります。", "売却する", function () {
+            if (S.sellEquipment(pk.uid) !== false) { App.toast((JA2[pk.id] || pk.id) + "を売却しました"); EQ.pick = null; G.notify(); } build();
+          });
+        }
+      }
     });
     App.onShow.equipment = build;
   });
