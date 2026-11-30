@@ -859,7 +859,28 @@
       (master.extensions || []).forEach(function (x) { x.seasonal_rules.forEach(function (r) { if (r.ingredient_ids.indexOf(ingId) >= 0) hit = r; }); });
       return hit;
     }
-    function inSeason(ingId, day) { var r = seasonRule(ingId); return !r || r.offseason_purchase || r.game_seasons.indexOf(SEASON_KEY[calendar(day == null ? S.day : day).season]) >= 0; }
+    function inSeason(ingId, day) {
+      var d = day == null ? S.day : day, r = seasonRule(ingId);
+      return !r || r.offseason_purchase || r.game_seasons.indexOf(SEASON_KEY[calendar(d).season]) >= 0 || !!fairSpecial(ingId, d);
+    }
+    /* spec gap: events.json schedules fig / chestnut items in winter fairs (strawberry_fair, spring_gourmet) although
+       seasonal_rules sell them only in summer / autumn. Rule chosen: from the day before a fair until its last day, the
+       ingredients that fair uses (its items' parts, purchase missions, discounted ingredients) can be bought as a
+       "フェア特別入荷" whatever the season, unless the fair was cancelled. Returns the fair definition or null. */
+    var fairIngCache = {};
+    function fairIngredients(def) {
+      if (fairIngCache[def.id]) return fairIngCache[def.id];
+      var ids = {};
+      def.items.forEach(function (id) { if (knownItem(id)) components(id).forEach(function (rid) { getRecipe(rid).parts.forEach(function (p) { ids[p.ingredient_id] = 1; }); }); });
+      def.missions.forEach(function (m) { if (m.ingredient_id) ids[m.ingredient_id] = 1; });
+      ((def.effect && def.effect.discount_ingredients) || []).forEach(function (id) { ids[id] = 1; });
+      return (fairIngCache[def.id] = ids);
+    }
+    function fairSpecial(ingId, day) {
+      var y = calendar(day).year, hit = null;
+      [y, y + 1].forEach(function (yy) { fairSchedule(yy).forEach(function (f) { if (!hit && f.status !== "cancelled" && day >= f.start - 1 && day <= f.end && fairIngredients(f.def)[ingId]) hit = f.def; }); });
+      return hit;
+    }
     function seasonLabel(ingId) { var r = seasonRule(ingId); return r ? r.game_seasons.map(function (k) { return SEASON_JA[k]; }).join("・") : null; }
     function supplierOf(ingId) {
       var id = eng.ingredient(ingId).supplier_id, hit = null; if (!id) return null;
@@ -1269,7 +1290,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };

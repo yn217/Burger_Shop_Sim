@@ -401,6 +401,15 @@ const restock = (s) => {
   check("figs cannot be bought in spring; strawberries and jam can", !spring.ok && spring.reason === "season" && berry.ok && jam.ok, JSON.stringify(spring));
   X.state.day = 31;
   check("figs can be bought in summer; strawberries cannot", X.placePurchase("shikata_fig", 5).ok && X.placePurchase("local_strawberry", 5).reason === "season");
+  // every fair's ingredients (items, purchase missions, discounts) can be bought on each of its days (フェア特別入荷)
+  const blocked = [];
+  for (const f of X.fairSchedule(1)) {
+    const ids = new Set(); f.def.items.forEach((id) => X.components(id).forEach((r) => X.getRecipe(r).parts.forEach((p) => ids.add(p.ingredient_id))));
+    f.def.missions.forEach((mm) => mm.ingredient_id && ids.add(mm.ingredient_id)); (f.def.effect.discount_ingredients || []).forEach((i) => ids.add(i));
+    for (const i of ids) for (let d = f.start - 1; d <= f.end; d++) if (!X.inSeason(i, d)) blocked.push(f.def.id + ":" + i + "@" + d);
+  }
+  check("every fair's ingredients can be bought during the fair", blocked.length === 0, blocked.slice(0, 5).join(" "));
+  check("outside fairs the season still applies (figs in winter)", !X.inSeason("shikata_fig", 95) && X.fairSpecial("shikata_fig", 105) && X.fairSpecial("shikata_fig", 105).id === "strawberry_fair");
   check("seasons and suppliers are labelled", X.seasonLabel("local_chestnut") === "秋" && X.supplierOf("local_nori").district_id === "onoe" && X.supplierOf("beef_patty") === null);
   check("local tag: base katsumeshi rule and full regional portion", X.isLocalItem("katsumeshi_v1") && X.isLocalItem("local_egg_burger_v1") && !X.isLocalItem("classic_v1"));
   const pinch = X.engine.evaluate({ category: "burger", style: "savory_burger", parts: [{ ingredient_id: "bun_plain_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "beef_patty", quantity: 1, method_id: "griddle" }, { ingredient_id: "local_nori", quantity: 1, method_id: "ready" }, { ingredient_id: "bun_plain_top", quantity: 1, method_id: "toast" }] });

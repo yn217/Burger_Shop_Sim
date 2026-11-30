@@ -156,7 +156,8 @@
         var locked = App.locked(ing), sim = App.game.sim, off = !locked && !sim.inSeason(ing.id), sea = sim.seasonLabel(ing.id), sup = sim.supplierOf(ing.id);
         var prep = ing.category === "side_base" && (ing.allowed_methods || []).indexOf("fry") >= 0 ? "未調理・冷凍" : ing.category === "soup_base" && (ing.allowed_methods || []).indexOf("steam") >= 0 ? "加熱前・冷蔵" : (({ ambient: "常温", chilled: "冷蔵", frozen: "冷凍" }[ing.storage] || ing.storage) + "・期限" + ing.expiry_days + "日");
         var titleClass = ing.id === "onion_ring" ? " inv-row-title-tight" : ing.id === "corn_soup" ? " inv-row-title-soup" : "";
-        if (ing.origin_type) prep = (sup ? sup.name_ja : "地域の仕入れ先") + (sea ? "・" + sea + "のみ" : "");
+        var fsp = sea && !off ? sim.fairSpecial(ing.id, sim.state.day) : null;
+        if (ing.origin_type) prep = (sup ? sup.name_ja : "地域の仕入れ先") + (sea ? "・" + sea + "のみ" : "") + (fsp ? "（" + fsp.short_ja.replace(/\n/g, "") + "の特別入荷）" : "");
         var tip = ing.origin_type ? ' title="ご当地食材' + (sup ? "&#10;仕入れ先：" + esc(sup.name_ja) + "（架空・納期" + sup.lead_days + "日）" : "") + (sea ? "&#10;季節：" + sea + "（季節外は仕入れ不可。在庫は期限内なら使えます）" : "") + '"' : "";
         return '<button class="inv-row' + (locked || off ? " locked" : "") + (ing.origin_type ? " local" : "") + '" data-add="' + esc(ing.name_ja) + '"' + tip + '>' + rowThumb(ing) + '<b class="inv-row-title' + titleClass + '"' + titleFit(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : off ? "季節外" : "＋ 発注") + "</em></button>";
       }).join("") || '<p class="inv-empty">このカテゴリの食材はありません</p>';

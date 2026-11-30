@@ -27,6 +27,8 @@
     ketchup: { file: "ketchup_layer.png", h: 66, top: 29, bottom: 36 },
     mayo: { file: "mayo_layer.png", h: 66, top: 29, bottom: 36 }
   };
+  // regional items that look like a base item reuse its stack sprite until Codex delivers their own (kakogawa_local_foods.md §5)
+  [["local_katsumeshi_demi", "demi"], ["local_oval_tomato", "tomato"], ["shikata_beef_cutlet", "beef_cutlet"], ["local_wagyu_patty", "beef_patty"]].forEach(function (a) { if (!LAYER_ART[a[0]]) LAYER_ART[a[0]] = LAYER_ART[a[1]]; });
   /* stage fit (01_burger_development.png): the classic bun is ~435px wide, the whole burger ~418px tall,
      bottom of the bun at y≈438 of the 640×500 stage. Sprites have an 8px transparent margin; bun body = 360 of 512px. */
   // bunW ≈ the mockup's burger width (~500px); fillings nest a little (squash) so the stack stays as flat as the mockup
@@ -154,6 +156,7 @@
   function servings(p) { var ing = eng.ingredient(p.ingredient_id); var r = p.quantity / ing.portion_quantity; return (Math.round(r * 10) / 10) + "人前"; }
 
   function art(id) { return (M.art && M.art[id]) || (ART[id] ? "placeholder/" + ART[id] + ".png" : null); }
+  var SLAB = { brown: "linear-gradient(180deg,#a8683a,#6e3c1c)", yellow: "linear-gradient(180deg,#ffd75a,#e8a92a)", white: "linear-gradient(180deg,#fffaf0,#e6dccb)", green: "linear-gradient(180deg,#8fd16a,#4f9a35)", red: "linear-gradient(180deg,#ef5a43,#b52a1d)", orange: "linear-gradient(180deg,#ffa64d,#d9711f)", cream: "linear-gradient(180deg,#f6e2b8,#d9b47a)", purple: "linear-gradient(180deg,#7a4a7e,#3f2140)", dark_green: "linear-gradient(180deg,#3d6b3a,#1f3d1d)" };
   function emoji(id) { var ing = eng.ingredient(id); return SPECIFIC_EMOJI[id] || EMOJI[ing.category] || "🍽"; }
   function pic(id, cls) { var a = art(id); return a ? '<img src="' + a + '" alt="">' : '<span class="emoji ' + (cls || "") + '">' + emoji(id) + "</span>"; }
 
@@ -352,8 +355,8 @@
         var ing = eng.ingredient(p.ingredient_id), count = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
         for (var n = 0; n < count; n++) expanded.push({ id: p.ingredient_id, art: LAYER_ART[p.ingredient_id] || null, ing: ing });
       });
-      // fillings sit pressed into each other (contact overlap); the buns keep their full height
-      function step(x, i) { var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(12, x.ing.thickness_mm * 1.5); return i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash; }
+      // fillings sit pressed into each other (contact overlap); the buns keep their full height. No sprite: about 5 px/mm (buns), 3 px/mm (fillings)
+      function step(x, i) { var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(10, x.ing.thickness_mm * (/^bun_/.test(x.ing.category) ? 5 : 3)); return i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash; }
       var rawHeight = expanded.reduce(function (sum, x, i) { return sum + step(x, i); }, 0);
       var head = expanded[0].art ? expanded[0].art.top - STAGE_FIT.margin : 0; // visible part of the top bun above its anchor
       var scale = Math.min(STAGE_FIT.bunW / STAGE_FIT.bunPx, STAGE_FIT.maxH / (rawHeight + head)), canvasW = 512 * scale, currentAnchor = 0;
@@ -370,7 +373,7 @@
           node.style.width = canvasW + "px"; node.style.height = layer.art.h * scale + "px";
           node.style.left = xOffset + "px"; node.style.top = (yOffset + layer.top) + "px"; node.style.position = "absolute"; node.style.objectFit = "contain"; node.style.marginTop = "0px";
           stack.appendChild(node);
-          if (layer.id === "demi" && layer.art.drips) {
+          if (layer.art.drips) {
             var drips = el("img", "stk"); drips.src = "assets/ingredients/" + layer.art.drips.file; drips.alt = "";
             drips.style.width = canvasW + "px"; drips.style.height = layer.art.drips.h * scale + "px";
             drips.style.left = xOffset + "px"; drips.style.top = (yOffset + layer.top + (layer.art.top - layer.art.drips.top) * scale) + "px";
@@ -378,9 +381,13 @@
             stack.appendChild(drips);
           }
         } else {
-          node = el("div", "stk", emoji(layer.id)); node.style.position = "absolute"; node.style.left = xOffset + "px";
-          node.style.top = (yOffset + layer.top) + "px"; node.style.width = canvasW + "px"; node.style.height = Math.max(24, layer.ing.thickness_mm * 1.5 * scale) + "px";
-          node.style.display = "grid"; node.style.placeItems = "center"; node.style.fontSize = "30px"; node.style.marginTop = "0px";
+          // no stack sprite yet: a coloured slab in the ingredient's colour (bun dome / flat bottom), sized like the sprites
+          var cat = layer.ing.category, isTop = cat === "bun_top", isBot = cat === "bun_bottom", hh = Math.max(14, step(layer, j) * scale + (isTop || isBot ? 0 : 6 * scale));
+          var ww = canvasW * (isTop || isBot ? STAGE_FIT.bunPx / 512 : .74);
+          node = el("div", "stk slab slab-" + (isTop ? "top" : isBot ? "bottom" : "fill"));
+          node.style.position = "absolute"; node.style.left = (xOffset + (canvasW - ww) / 2) + "px"; node.style.top = (yOffset + layer.top) + "px";
+          node.style.width = ww + "px"; node.style.height = hh + "px"; node.style.marginTop = "0px"; node.style.background = SLAB[layer.ing.color_tag] || SLAB.cream;
+          node.title = layer.ing.name_ja;
           stack.appendChild(node);
         }
       }
