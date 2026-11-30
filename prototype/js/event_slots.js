@@ -37,7 +37,7 @@ window.EVT_SLOTS = {
       { "v": "m2_n", "box": [799, 784, 895, 809], "fill": "flat", "cls": "dark", "fs": 21 },
       { "v": "m2_bar", "box": [789, 812, 938, 836], "fill": "flat", "cls": "bar thin green" },
       { "v": "m2_cnt", "box": [938, 811, 1114, 837], "fill": "flat", "cls": "dark r", "fs": 15 },
-      { "v": "sold", "box": [1010, 909, 1140, 948], "fill": "flat", "color": [254, 228, 181], "cls": "price r", "fs": 34 }
+      { "v": "evpt", "box": [1010, 909, 1140, 948], "fill": "flat", "color": [254, 228, 181], "cls": "price r", "fs": 34 }
     ],
     "hits": [
       { "go": "dashboard", "box": [0, 85, 92, 162] }, { "go": "recipe", "box": [0, 168, 92, 248] }, { "go": "inventory", "box": [0, 254, 92, 332] },
@@ -77,7 +77,7 @@ window.EVT_SLOTS = {
       { "v": "m2_bar", "box": [77, 1116, 291, 1139], "fill": "flat", "cls": "bar thin green" },
       { "v": "m2_cnt", "box": [293, 1114, 458, 1140], "fill": "flat", "cls": "dark r", "fs": 16 },
       { "v": "m2_rw", "box": [468, 1075, 596, 1132], "fill": "flat", "cls": "dark c", "fs": 20 },
-      { "v": "sold", "box": [970, 927, 1048, 959], "fill": "flat", "cls": "dark r", "fs": 30 }
+      { "v": "evpt", "box": [970, 927, 1048, 959], "fill": "flat", "cls": "dark r", "fs": 30 }
     ],
     "hits": [
       { "go": "dashboard", "box": [0, 90, 165, 145] }, { "go": "recipe", "box": [0, 150, 165, 210] }, { "go": "inventory", "box": [0, 215, 165, 272] },

@@ -103,7 +103,14 @@
         { "id": "m1", "type": "purchase", "ingredient_id": "shikata_rice_bottom", "label_ja": "志方米", "count": 30, "reward": { "reputation": 1 } },
         { "id": "m2", "type": "sell", "count": 50, "reward": { "cash": 30000 } },
         { "id": "m3", "type": "revenue", "count": 400000, "reward": { "decoration": "新米のぼり" } }
-      ]
+      ],
+      "pt_track": { "yen_per_pt": 30, "marks": [
+        { "pt": 500, "reward": { "cash": 50000 } },
+        { "pt": 1000, "reward": { "rp": 30 } },
+        { "pt": 2000, "reward": { "equipment": "toaster", "label_ja": "炊飯器（高性能）" } },
+        { "pt": 3000, "reward": { "decoration": "新米のぼり" } },
+        { "pt": 5000, "reward": { "recipe_ja": "志方牛ライスかつバーガー" } }
+      ] }
     },
     {
       "id": "katsumeshi_fes", "name_ja": "かつめし祭り", "short_ja": "かつめし\n祭り", "icon": "katsu", "theme": "festival",
@@ -145,7 +152,13 @@
         { "id": "m1", "type": "sell_kinds", "count": 3, "reward": { "cash": 10000 } },
         { "id": "m2", "type": "purchase", "ingredient_id": "strawberry", "label_ja": "いちご", "count": 50, "reward": { "cash": 20000 } },
         { "id": "m3", "type": "revenue", "count": 600000, "reward": { "decoration": "いちごフェアセット" } }
-      ]
+      ],
+      "pt_track": { "yen_per_pt": 6, "marks": [
+        { "pt": 5000, "reward": { "ingredient_id": "local_strawberry", "label_ja": "いちごの苗（仕入れ解放）" } },
+        { "pt": 10000, "reward": { "ingredient_id": "local_strawberry_jam", "label_ja": "レシピ「いちごソース」" } },
+        { "pt": 15000, "reward": { "ingredient_id": "shikata_fig_jam", "label_ja": "レシピ「いちじくジャム」" } },
+        { "pt": 25000, "reward": { "decoration": "いちごフェアセット" } }
+      ] }
     },
     {
       "id": "spring_gourmet", "name_ja": "加古川ご当地グルメフェア", "short_ja": "加古川\nご当地グルメ\nフェア", "icon": "sakura", "theme": "sakura",

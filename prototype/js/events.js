@@ -192,6 +192,7 @@
       case "total": return yen(sold) + (goal ? " / " + yen(goal) : "");
       case "total_bar": return { bar: frac(sold, goal), pct: true };
       case "sold": return yen(sold);
+      case "evpt": var ep = a ? S.eventPt(a, def) : 0; return ep == null ? yen(sold) : yen(ep); // pt_track fairs: fair-item sales ÷ yen_per_pt; others print the sold count
       case "sold_left": return goal ? yen(Math.max(0, goal - sold)) : "—";
       case "mission_state": return "（進行中 " + def.missions.filter(function (x) { return a && a.missions[x.id]; }).length + "/" + def.missions.length + "）";
       case "ef_discount": return Math.round((ef.purchase_discount || 0) * 100) + "%OFF";

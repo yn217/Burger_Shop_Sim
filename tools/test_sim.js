@@ -484,6 +484,39 @@ const restock = (s) => {
   check("revision replaces the old version, history kept", M2.registerRecipe(rev, "classic_v1").ok && !M2.state.menu.some((m) => m.id === "classic_v1") && M2.state.menu.some((m) => m.id === "classic_v2") && M2.state.reports.length === before && M2.state.reports[0].products.classic_v1 > 0);
 }
 
+// event Pt reward tracks (events.json pt_track, printed on the autumn / strawberry detail screens): paid once at day close, only while the fair runs, kept across save/load
+{
+  const stockFor = (s) => { // like restock, but items new to the menu get a share before they have sales
+    const last = s.state.reports[s.state.reports.length - 1], menu = s.state.menu.filter((m) => m.active), T = Math.ceil(last ? last.visitors : 120);
+    const w = menu.map((m) => ((last && last.products[m.id]) || 0) + T * 0.1), tot = w.reduce((x, y) => x + y, 0), need = {};
+    menu.forEach((m, i) => s.components(m.id).forEach((rid) => s.getRecipe(rid).parts.forEach((p) => { need[p.ingredient_id] = (need[p.ingredient_id] || 0) + p.quantity * w[i] / tot * T; })));
+    Object.keys(need).sort().forEach((id) => { const ing = s.engine.ingredient(id), inc = s.state.purchases.reduce((x, p) => (p.ingredient_id === id ? x + p.qty : x), 0), n = Math.ceil((need[id] - s.available(id) - inc) / ing.portion_quantity); if (n > 0) s.placePurchase(id, n); });
+  };
+  const P = Sim.createSim(master, { seed: 1 }), f = P.fairSchedule(1).find((x) => x.def.id === "strawberry_fair");
+  ["R1", "R2", "R3", "R4", "R5"].forEach((r) => (P.state.research.done[r] = 1));
+  while (P.state.day < f.start - 1) { P.runDay(); restock(P); P.nextDay(); }
+  f.def.items.forEach((id) => P.addToMenu(id));
+  check("no pt reward before the fair", P.state.events.log.every((e) => e.kind !== "pt_reward"));
+  P.runDay(); stockFor(P); P.nextDay();
+  let saved = null;
+  while (P.state.day <= f.end) {
+    P.runDay(); stockFor(P);
+    const a = P.state.events.active.find((x) => x.id === "strawberry_fair");
+    if (!saved && a && a.ptMarks && a.ptMarks.pt5000) saved = JSON.parse(JSON.stringify(P.save("1")));
+    P.nextDay();
+  }
+  const res = P.state.events.history.find((h) => h.id === "strawberry_fair"), marks = Object.keys(res.ptMarks || {});
+  const pt = P.eventPt(res, f.def), paid = P.state.events.log.filter((e) => e.kind === "pt_reward" && e.id === "strawberry_fair");
+  check("strawberry pt track: typical run reaches the middle marks", marks.length >= 2 && marks.length < 4 && pt >= 10000, "pt " + pt + ", marks " + marks.join(","));
+  check("pt rewards paid once each", paid.length === marks.length && new Set(paid.map((e) => e.mission)).size === paid.length);
+  check("pt reward unlocks the printed ingredient", !!P.state.research.rewardUnlocks.local_strawberry);
+  const Q = Sim.createSim(master, { seed: 999 }); Q.load(saved); Q.nextDay(); // saved after the close and the order, before the next morning
+  while (Q.state.day <= f.end) { Q.runDay(); stockFor(Q); Q.nextDay(); }
+  check("pt rewards survive save/load without paying twice", Sim.canonical(Q.state) === Sim.canonical(P.state));
+  const before = P.state.events.log.length; P.runDay(); P.nextDay();
+  check("no pt reward after the fair", P.state.events.log.slice(before).every((e) => e.kind !== "pt_reward"));
+}
+
 strategy("A 定番単品・スタッフ2人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
 strategy("A' 定番単品・スタッフ1人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.setStaffCount(1); }, restock);
 strategy("B 定番セット中心（初期メニュー）", () => {}, restock);

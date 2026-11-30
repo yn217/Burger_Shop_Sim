@@ -368,10 +368,14 @@
       });
       fireIncidents(["first_open"]);
     }
-    function grant(a, mis) {
-      if (a.missions[mis.id]) return; // rewards are paid once, also across reloads
-      a.missions[mis.id] = S.day;
+    function grant(a, mis, book) {
+      book = book || a.missions;
+      if (book[mis.id]) return; // rewards are paid once, also across reloads
+      book[mis.id] = S.day;
       var r = mis.reward || {};
+      if (r.equipment) S.equipment[r.equipment] = (S.equipment[r.equipment] || 0) + 1; // pt-track prize printed as equipment (炊飯器 → one more toaster slot)
+      if (r.ingredient_id && eng.ingredient(r.ingredient_id)) { S.research.rewardUnlocks = S.research.rewardUnlocks || {}; S.research.rewardUnlocks[r.ingredient_id] = S.day; }
+      if (r.equipment || r.ingredient_id) S.events.notices.push({ type: "reward", id: a.id, day: S.day, message_ja: (r.label_ja || r.equipment || r.ingredient_id) + " を獲得しました" + (r.ingredient_id ? "（研究前でも仕入れられます）" : "") });
       if (r.cash) post("event_reward", r.cash, r.cash, a.id + ":" + mis.id);
       if (r.reputation) S.reputation = Math.min(100, S.reputation + r.reputation);
       if (r.rp) S.research.rp += r.rp; // research points (EVT07 reward)
@@ -384,8 +388,10 @@
         if (ri && ri.unlock_id) { S.research.rewardUnlocks = S.research.rewardUnlocks || {}; S.research.rewardUnlocks[ri.id] = S.day; }
         S.events.notices.push({ type: "reward", id: a.id, day: S.day, message_ja: "レシピ「" + (rr ? rr.name_ja : r.recipe_ja) + "」を習得しました" + (rr ? "（必要な食材を研究前でも仕入れられます）" : ri ? "（食材「" + ri.name_ja + "」を研究前でも仕入れられます）" : "") });
       }
-      logEvent("mission", a.id, { mission: mis.id });
+      logEvent(book === a.missions ? "mission" : "pt_reward", a.id, { mission: mis.id });
     }
+    // event Pt (fairs whose screen prints a Pt reward track): charged prices of the fair's items ÷ yen_per_pt, marks paid once at day close
+    function eventPt(a, def) { var tr = def.pt_track; if (!tr) return null; var y = 0, by = a.yenBy || {}; Object.keys(by).forEach(function (k) { y += by[k]; }); return Math.floor(y / (tr.yen_per_pt || 10)); }
     function missionProgress(a, mis, final) {
       if (mis.type === "sell") {
         var n = mis.items ? mis.items.reduce(function (s, id) { return s + (a.soldBy[id] || 0); }, 0) : a.sold;
@@ -430,6 +436,7 @@
         a.byDay.push({ day: S.day, revenue: rev, visitors: S.dayStats.arrivals, sold: daySold });
         var final = S.day >= a.end;
         def.missions.forEach(function (m) { if (missionProgress(a, m, final).done) grant(a, m); });
+        if (def.pt_track) { var pt = eventPt(a, def); a.ptMarks = a.ptMarks || {}; def.pt_track.marks.forEach(function (mk) { if (pt >= mk.pt) grant(a, { id: "pt" + mk.pt, reward: mk.reward }, a.ptMarks); }); }
         if (final) finishFair(a, false);
       });
     }
@@ -1312,7 +1319,7 @@
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
       setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
-      calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
+      calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, eventPt: eventPt, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };
   }
 
