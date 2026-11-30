@@ -41,7 +41,7 @@
   /* stage fit (01_burger_development.png): the classic bun is ~435px wide, the whole burger ~418px tall,
      bottom of the bun at y≈438 of the 640×500 stage. Sprites have an 8px transparent margin; bun body = 360 of 512px. */
   // bunW ≈ the mockup's burger width (~500px); fillings nest a little (squash) so the stack stays as flat as the mockup
-  var STAGE_FIT = { bunW: 500, maxH: 430, bottom: 448, margin: 8, bunPx: 360, squash: .68 };
+  var STAGE_FIT = { bunW: 500, maxH: 430, bottom: 448, margin: 8, bunPx: 360, squash: .68, lidDrop: 18 }; // lidDrop: sprite px the open top bun sits lower (25 screen px at full scale, Codex 07:29)
   var EMOJI = { protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", sweet: "🍫", special: "⭐", sauce: "🥫", seasoning: "🧂", bun_top: "🍔", bun_bottom: "🍔" };
   var SPECIFIC_EMOJI = { chicken_patty: "🍗", bacon: "🥓", egg: "🍳", white_fish: "🐟", shrimp_cutlet: "🍤", pickle: "🥒", avocado: "🥑", pineapple: "🍍", strawberry: "🍓", anko: "🫘", whipped_cream: "🍦", chocolate: "🍫", natto: "🫘", takoyaki: "🐙", ketchup: "🍅", mayo: "🥚", tartar: "🥚", hot_sauce: "🌶", salt: "🧂", nori_salt: "🧂", mozzarella: "🧀", blue_cheese: "🧀" };
   var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放", R4: "研究R4で解放", R5: "研究R5で解放" };
@@ -357,8 +357,8 @@
   function repeatLook(art, n) {
     if (!n || !art) return { art: art, flip: false };
     var alts = art.alts || [];
-    if (alts.length) return { art: Object.assign({}, art, alts[(n - 1) % alts.length], { dir: null }), flip: Math.floor((n - 1) / alts.length) % 2 === 1 };
-    return { art: art, flip: n % 2 === 1 };
+    var looks = [art].concat(alts), selected = looks[n % looks.length];
+    return { art: Object.assign({}, selected, { dir: null, alts: null }), flip: Math.floor(n / looks.length) % 2 === 1 };
   }
   function renderStage() {
     var same = JSON.stringify(R.layers) === initialSig;
@@ -367,18 +367,29 @@
     var stack = $("#stage-stack"); stack.classList.toggle("hidden", !allLayered && same);
     if (allLayered || !same) {
       stack.innerHTML = '<div class="stage-plate"></div>';
-      var expanded = [];
+      var expanded = [], occurrenceById = {};
       R.layers.forEach(function (p) {
         var ing = eng.ingredient(p.ingredient_id), count = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
-        for (var n = 0; n < count; n++) { var lk = repeatLook(LAYER_ART[p.ingredient_id] || null, n); expanded.push({ id: p.ingredient_id, art: lk.art, flip: lk.flip, ing: ing }); }
+        var id = p.ingredient_id, first = occurrenceById[id] || 0;
+        for (var n = 0; n < count; n++) { var lk = repeatLook(LAYER_ART[id] || null, first + n); expanded.push({ id: id, art: lk.art, flip: lk.flip, ing: ing }); }
+        occurrenceById[id] = first + count;
       });
       // fillings sit pressed into each other (contact overlap); the buns keep their full height. No sprite: about 5 px/mm (buns), 3 px/mm (fillings)
-      function step(x, i) { var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(10, x.ing.thickness_mm * (/^bun_/.test(x.ing.category) ? 5 : 3)); return i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash; }
+      function step(x, i) {
+        var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(10, x.ing.thickness_mm * (/^bun_/.test(x.ing.category) ? 5 : 3));
+        var stepPx = i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash;
+        // Thin repeated slices need a little breathing room so two cheeses/pickles do not collapse into one edge.
+        if (i + 1 < expanded.length && expanded[i + 1].id === x.id && h <= 16) stepPx += 12;
+        return stepPx;
+      }
       var rawHeight = expanded.reduce(function (sum, x, i) { return sum + step(x, i); }, 0);
       var head = expanded[0].art ? expanded[0].art.top - STAGE_FIT.margin : 0; // visible part of the top bun above its anchor
       var scale = Math.min(STAGE_FIT.bunW / STAGE_FIT.bunPx, STAGE_FIT.maxH / (rawHeight + head)), canvasW = 512 * scale, currentAnchor = 0;
       expanded.forEach(function (x, i) {
-        x.top = currentAnchor - (x.art ? x.art.top : 0) * scale;
+        // The open-lid upper-bun pose drops the bun toward the filling so its underside meets the back edge of lettuce.
+        // Keep the stack anchors unchanged: only the visible top-bun sprite moves, as in the approved UI04 fit preview.
+        var lidDrop = i === 0 && x.ing.category === "bun_top" && expanded.length > 1 ? STAGE_FIT.lidDrop * scale : 0; // scales with the stack
+        x.top = currentAnchor - (x.art ? x.art.top : 0) * scale + lidDrop;
         currentAnchor += step(x, i) * scale;
       });
       var yOffset = STAGE_FIT.bottom - currentAnchor, xOffset = (640 - canvasW) / 2;
@@ -507,16 +518,21 @@
      product picture but have no finished-product photo (regional recipes in the event screens). Bottom-up paint order.
      Returns null when a layer has no sprite. The svg scales to its container (viewBox, meet). */
   function stackSvg(parts) {
-    var ex = [];
+    var ex = [], occurrenceById = {};
     for (var i = parts.length - 1; i >= 0; i--) { // parts are bottom→top; the stage list is top→bottom
       var p = parts[i], ing = eng.ingredient(p.ingredient_id), art = LAYER_ART[p.ingredient_id];
       if (!art) return null;
-      var c = Math.max(1, Math.round(p.quantity / ing.portion_quantity));
-      for (var n = 0; n < c; n++) { var lk = repeatLook(art, n); ex.push({ art: lk.art, flip: lk.flip, ing: ing }); }
+      var c = Math.max(1, Math.round(p.quantity / ing.portion_quantity)), first = occurrenceById[p.ingredient_id] || 0;
+      for (var n = 0; n < c; n++) { var lk = repeatLook(art, first + n); ex.push({ art: lk.art, flip: lk.flip, ing: ing }); }
+      occurrenceById[p.ingredient_id] = first + c;
     }
-    function step(x, i) { var h = Math.max(1, x.art.bottom - x.art.top); return i === 0 || i === ex.length - 1 ? h : h * STAGE_FIT.squash; }
+    function step(x, i) {
+      var h = Math.max(1, x.art.bottom - x.art.top), stepPx = i === 0 || i === ex.length - 1 ? h : h * STAGE_FIT.squash;
+      if (i + 1 < ex.length && ex[i + 1].ing.id === x.ing.id && h <= 16) stepPx += 12;
+      return stepPx;
+    }
     var anchor = 0, minTop = 1e9;
-    ex.forEach(function (x, i) { x.top = anchor - x.art.top; minTop = Math.min(minTop, x.top); anchor += step(x, i); });
+    ex.forEach(function (x, i) { x.top = anchor - x.art.top + (i === 0 && x.ing.category === "bun_top" && ex.length > 1 ? STAGE_FIT.lidDrop : 0); minTop = Math.min(minTop, x.top); anchor += step(x, i); });
     var g = "", bottom = 0;
     for (var j = ex.length - 1; j >= 0; j--) {
       var x = ex[j], src = (x.art.dir || "assets/ingredients/") + x.art.file;
