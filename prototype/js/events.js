@@ -1,4 +1,4 @@
-/* UI18 イベント — EVT01 年間カレンダー (11_event_festival_calendar.png), EVT02 発生告知 (12_…),
+﻿/* UI18 イベント — EVT01 年間カレンダー (11_event_festival_calendar.png), EVT02 発生告知 (12_…),
  * EVT03 終了結果 (13_…), EVT04–09 イベント詳細 (14–19_…, one template, themes from data/events.json).
  * Every date, effect, mission and result comes from the simulation (sim.fairSchedule / state.events). */
 (function () {
@@ -180,7 +180,6 @@
       case "month_n": return c.month;
       case "dom_day": return c.dom + "日";
       case "left_d": return s.status === "active" ? s.end - S.state.day : s.status === "upcoming" ? ctx.left : "—";
-      case "left_days": return s.status === "active" ? ctx.left + "日" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
       case "left_h": return s.status === "active" ? hoursToClose(S) : s.status === "upcoming" ? 0 : "—";
       case "left_text_dh": return s.status === "active" ? "残り " + (s.end - S.state.day) + "日 " + hoursToClose(S) + "時間" : s.status === "upcoming" ? "開始まで " + ctx.left + "日" : STATUS_JA[s.status];
       case "pt_pt": return yen(sold) + " Pt";
@@ -658,7 +657,7 @@
     var n = res.byDay.length, gw = 300 / Math.max(1, n);
     h += '<div class="er-chart abs" ' + box(890, 380, 350, 180) + '><div class="lg"><i class="a"></i>通常営業（開催前7日平均）<br><i class="b"></i>' + esc(def.name_ja) + "（今回）</div>";
     res.byDay.forEach(function (d, i) {
-      var bh = d.revenue / max * 120, base = res.baseline ? res.baseline.revenue / max * 120 : 0;
+      var bh = d.revenue / max * 72, base = res.baseline ? res.baseline.revenue / max * 72 : 0; // 72px keeps the tallest bar 8px under the legend
       h += '<i class="col a" style="left:' + (40 + i * gw + gw * .12) + "px;width:" + gw * .34 + "px;height:" + base + 'px"></i><i class="col b" style="left:' + (40 + i * gw + gw * .5) + "px;width:" + gw * .34 + "px;height:" + bh + 'px"></i><span class="x" style="left:' + (40 + i * gw) + "px;width:" + gw + 'px">' + (i + 1) + (n <= 7 ? "日目" : "日") + "</span>";
     });
     h += "</div>";
@@ -673,7 +672,14 @@
     })).sort(function (x, y) { return y.pt - x.pt; });
     var ownAt = rank.findIndex(function (x) { return x.own; }), shown = rank.slice(0, 2);
     if (ownAt >= 2) shown = [rank[0], rank[ownAt]];
-    h += '<div class="er-rank abs" ' + box(1290, 366, 350, 150) + ">" + shown.map(function (x) {
+    if (full) { // the plate prints three rows with medals 1–3: fill names and points there; an own rank below 3rd takes row 3 and swaps only the medal's number
+      var rows3 = rank.slice(0, 3); if (ownAt >= 3) rows3[2] = rank[ownAt];
+      [391, 442, 487].forEach(function (cy, i) {
+        var x = rows3[i]; if (!x) return; var at = rank.indexOf(x) + 1;
+        if (at !== i + 1) h += '<i class="er-medal abs" ' + box(1294, cy - 17, 34, 34) + ">" + at + "</i>";
+        h += '<div class="er-rrow abs' + (x.own ? " own" : "") + '" ' + box(1342, cy - 18, 290, 36) + "><span>" + esc(x.name) + "</span><em>" + yen(x.pt) + " pt</em></div>";
+      });
+    } else h += '<div class="er-rank abs" ' + box(1290, 366, 350, 150) + ">" + shown.map(function (x) {
       var at = rank.indexOf(x) + 1;
       return '<div class="r' + (x.own ? " first" : "") + '"><b>' + at + "位</b><span>" + esc(x.name) + "</span><em>" + yen(x.pt) + " pt</em></div>";
     }).join("") + "</div>";

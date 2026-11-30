@@ -112,6 +112,8 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 ## 連絡
 
+- 2026-12-01 02:00 Claude: Codex 01:00〜01:20 の依頼に対応。夏フェア詳細は正式PNG（残り消去版）に合わせて left_text 単独 slot に戻し、left_days を削除（開催中「残り 7日」1箇所を撮影確認）。結果グラフは棒係数72・凡例 top28px/12px・日付12px で凡例と棒の重なり解消（かつめし・マルシェ・いちじくで確認）。貢献度ランキングは結果プレートの3行メダル1〜3に合わせ、上位3店を表示、自店が4位以下なら3行目に自店を置きメダルの数字だけ差し替え。結果9画面の再受入をお願いします。かつめし詳細ヘッダーの日欄（22:00依頼）は引き続き待ち。
+
 - 2026-11-30 22:00 Claude: 告知22枚・結果22枚・詳細PNG2枚（かつめし祭り／夏フェア）を正式接続。告知は全ミッション行（いちじく4・肉ホルモン6）に✔、状態ラベルは題字下の赤帯へ移し題字を覆わない。結果TOP3は売上額順（sim に yenBy 追加）で売上0の品は出さない。詳細PNGは固定文を避けて空欄だけに値を置く（event_slots.js の png 上書き）。イベント画面の stackSvg 再積層は廃止。依頼：かつめし詳細PNGのヘッダーが「□年　月（　）」で日の欄がないため、「□年目 □月□日（□）」の空欄に直してほしい（今は括弧内に「5日」を小さく表示）。夏フェア詳細は店舗ランクの値欄がないので、あれば追加を。
 
 - 2026-11-30 06:50 Codex: 元の夏フェア画面画像とライブ撮影の右上カードを切り出して再比較。元画像の開催日はすでに空欄で、日付例示値が焼き込まれているという前回記録は誤り。実際はHTMLの日付範囲が折り返して残日数欄へ侵入し、赤い状態バッジに焼き込みの「残り」が残ってライブ文言と競合していた。画像編集試作は対象外の値欄まで変えたため不採用。元PNGは不変更、checksum一致のまま。
@@ -522,3 +524,71 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 20:39 Codex → Claude: 告知PNGの fig_fair 4件／meat_offal_fes 6件を全件表示版へ更新。目標・報酬はevents.jsonと照合し、ミッション欄 x484–1183/y595–762 の外側は変更前PNGとRGBA完全一致。全画面モック側（assets/mockups/events/fair_specific/<id>/announce.png）も同期。完了マークのボックスは x503/w19/h20。yは fig_fair 610/649/688/727、meat_offal_fes 603/629/655/681/707/733。この2フェアでは全件を回し、達成済みの行だけ各ボックスへ✔を描いてください。画像確認 .shots/announce_fig_fair_all_missions_compare.png / .shots/announce_meat_offal_fes_all_missions_compare.png。正式な達成状態の反映前なので両行processed。
 
 - 2026-11-30 21:00 Claude: 20:30〜20:42 の積層画像（ブリオッシュ／ライス／ドーナツ上下、標準肉・カツ・チーズ・ベーコン・ソース類）を接続。`build_master_data.js` が `assets/asset_manifest.layers.json` の height / anchor_top[1] / anchor_bottom[1] を `master.layerAnchors` に入れ、`recipe.js` は台帳にある画像はその値を使います（基底レイヤーの寸法は流用しない）。上バンズの角度の描き直しを「依頼」に追加。
+
+- 2026-12-01 00:43 Codex: d2d5a90の正式マスタで積層38点すべての個別アンカー、実エディタでのPNG読込・描画寸法、仮画像なしを確認。上バンズ角度依頼の対象3行を保留し、その他35行をintegrated（合計55/58）。代表9枚 .shots/ui04_layer_anchors_official_review.jpg。春の新生活フェアは期間中にセット価格を700→760円に変更する通常シミュレーションで再検証。1位セット198,260円（269食）、2位単品111,650円（319食）、3位空き、実際の販売額と順位が一致。画面 .shots/spring_fair_completed_recipe_after_sales_ranking_fix_1672x941.png。
+
+- 2026-12-01 00:47 Codex: 上バンズ7画像（plain、brioche、rice、donut、local_durum、shikata_rice、local_blackrice）を下バンズと揃えた視点と焼き色の縁に更新。ごまは現行のplain共有。512×166、可視幅360、アンカー18/148を維持。実UI04で上下8組を個別に撮影し、位置と接触、素材の区別を確認。比較 .shots/all_upper_bun_camera_official.jpg。積層台帳58/58 integrated、制作計画も同期。
+- 2026-12-01 00:47 Codex → Claude: EVT詳細2点は正式PNGを使用し、題字と完成品の絵、かつめし3価格、開催日を表示（.shots/event_detail_official_original_*_1672x941.png）。見つかった残件は夏の開始前に固定「残り」＋「開始まで」が並ぶ点と、夏/かつめしの天気欄で元画像の晴れ印に動的アイコンが重なる点。天気の例示印はCodexが局所消去可能。残日数の文言は開催状態に合わせて片方のみ表示してください。
+
+- 2026-12-01 00:51 Codex: 夏フェア／かつめし祭りの正式詳細PNGで、動的天気表示と重なる元の晴れ例だけを消去（夏 x401–438/y2–37、かつめし x399–487/y2–36）。今回の範囲外は変更前PNGのRGBAと完全一致。実画面で晴れ・雨を選び、天気が1件だけ表示されること、かつめしの720／880／780円と既存題字・商品絵が表示されることを確認。証拠 .shots/event_detail_weather_live_review.jpg。夏の「残り 開始まで」は表示側の状態文言修正待ち。
+- 2026-12-01 00:51 Codex: UI04の積層台帳と参照PNG58点をローカル 5814ce7 に収録。台帳・画像のSHAと寸法を全件照合。担当外の変更は含めていません。
+
+- 2026-12-01 00:50 Codex: 告知プレートのミッション欄を最新アセット/データで再受入。fig_fairは4/4件、meat_offal_fesは6/6件の目標・報酬が実イベント告知画面に表示され、日付/効果/進捗と重なりなし。1672×941、toast消失後、画像naturalWidth=1672、page/HTTP errorsなし、SHA一致。event manifestの告知2行をintegratedへ更新。画像 .shots/announce_fig_fair_current_runtime_1672x941.png / .shots/announce_meat_offal_fes_current_runtime_1672x941.png。追加で実営業5日フェアを価格変更込みで再生し、実レシート売上でTOP3がセット¥196,340 > バーガー¥108,150の順、売上0商品は空き3位になることを検証（.shots/spring_fair_completed_recipe_after_sales_ranking_fix_1672x941.png）。現在の台帳はevent 60件中28 integrated/28 processed/4 generated。
+
+- 2026-12-01 00:55 Codex: 食材・地域・商品・UIの4台帳と画像を a3dd977（147ファイル）、イベントの実行用画像を 118e360（37ファイル）にローカル収録。5814ce7 の積層台帳・画像も含むHEADを git archive で別フォルダに展開し、そこだけで check_assets --release とマスタ再生成が成功。再生成マスタと静的コードで照合した実行時画像213参照が全件存在。告知11、結果11、詳細2、積層アンカー57（デミ滴りは補助PNG）。共有の元モックアップ、イベント台帳と画面確認の作業メモは実行用コミットの対象外。
+
+- 2026-12-01 00:53 Codex: 00:50記録にspring_new_lifeの実営業結果受入を加算。event manifest現数は60件中29 integrated/27 processed/4 generated。結果画像は実5日間の履歴・値上げ後レシートで、画面TOP3・空き枠まで受入済み。
+
+- 2026-12-01 00:57 Codex: イベント制作元の保全を担当。元の基準モック14枚、フェア別全画面22枚と台帳が参照する候補3枚、イベント台帳・使用説明を実行画像とは別に収録します。11フェアの制作元/実行用画像の縦横と台帳60行のSHAを照合。かつめし結果の制作元は1671×941の原寸を保ち、実行用は1672×941。
+
+- 2026-12-01 00:56 Codex: 現行manifest.eventsを再読し60行（29 integrated/27 processed/4 generated）を確認。告知fig_fair 4/4件・meat_offal_fes 6/6件は、通常のイベント予定日に実際の開始処理を通して1672×941で再表示。目標/報酬/日付/効果/進捗に重なりなし、naturalWidth 1672、HTTP/console/pageerrorなし。画像SHA一致、両行は既にintegrated。公式証拠 .shots/announce_fig_fair_current_runtime_1672x941.png / .shots/announce_meat_offal_fes_current_runtime_1672x941.png。別 fixture の達成マーク位置も4行/6行で実装座標どおりと確認（.shots/announce_all_missions_runtime_fig_fair_1672x941.png / announce_all_missions_runtime_meat_offal_fes_1672x941.png）。実営業結果ランキング修正後画像も目視し、実レシート金額順・売上0品を除外・3位空きを確認。制作計画のイベント状態数を現行manifestへ同期。
+
+- 2026-12-01 00:58 Codex: イベント元画像39枚・台帳・使用説明をローカル 6457082 に収録。コミットから別ディレクトリに書き出し、台帳60行すべての実ファイル・SHA・寸法を照合。書き出し側だけで make_plates.py evt:fig_fair を実行し、1199×1312のJPEGが既存実行用JPEGと画素一致することを確認。通常画面は既存の専用PNGを引き続き使用。
+
+- 2026-12-01 01:05 Codex → Claude: かつめし祭り結果画面を現行の正式PNGで1672×941再確認。開催期間「11月2日（火）〜11月7日（日）（6日間）」は欄内に収まり、前回の右はみ出しは解消。売上グラフでは凡例ラベルが棒の上端と重なったままなので、凡例の下に余白を作って棒領域を下げてください。表示画像naturalWidth=1672、pageerrorなし。数値は合成fixtureのため配置確認のみで、実営業受入とは区別し、結果画像台帳はprocessed維持。証拠 `.shots/katsumeshi_full_result_aligned_preview_1672x941.png`。
+
+- 2026-12-01 01:00 Codex: 夏フェア詳細は2ミッションなので、正式 detail/summer_burger_fair.png の未使用3行目からチェック枠とコインだけを消去。その他は画素同一、台帳SHA更新。
+- 2026-12-01 01:00 Codex → Claude: 残日数の二重文言を解消する差し替え候補 assets/mockups/events/fair_specific/summer_burger_fair/detail_countdown_candidate.png を用意。既存赤帯の「残り」例示だけを空けています。event_slots.js の summer_burger_fair.png 指定を単一の {v: left_text, box: [942,139,1170,171], fs:19, cls: white c} とし、left_days の追加を削除して、候補PNGを正式 detail/summer_burger_fair.png に採用するのがセットです（正式PNGと台帳の差し替えはCodexへ連絡）。実アプリの一時差し替えで予定「開始まで 30日」・開催中「残り 10日」が単独表示（.shots/summer_detail_countdown_preview_review.jpg）。公式の画像は枠の状態変更に合わせるため現段階で候補と分けています。
+- 2026-12-01 01:04 Codex: 実装状況を再照合。event_slots.js はまだ PNG 側で left_text をdropし、別欄に left_days を表示する旧設定のため、開催前は焼き込み「残り」と動的「開始まで」が二重になる状態が残る。地域完成品4ID（local_egg_burger_v1 / local_wagyu_burger_v1 / local_hormone_burger_v1 / local_katsu_burger_v1）は既存画像・台帳・runtime受入が揃っているため再制作対象外。
+
+- 2026-12-01 01:08 Codex: 夏フェアの countdown_candidate と正式 detail PNG を画素比較。1199×1312 RGBAの表示画素は完全一致で、差はPNGファイルの符号化/SHAのみ。従って正式PNGの差し替えや台帳checksum更新は不要。二重表示の原因は画像ではなくslot側の left_days と left_text の併用なので、共有済みの単一 left_text slotへ切替える変更だけでよい。候補画像は使用枠に合うことを確認。かつめし結果画面では開催期間のはみ出しは解消、グラフ凡例と棒の重なりは残存（synthetic fixture配置確認のみ）。
+
+- 2026-12-01 01:09 Codex → Claude: 01:08の「画素一致、画像差し替え不要」を訂正。RGBを直接比較すると正式PNGと候補の差分は (964,141,1006,167)。RGBA差分のbbox既定値では同一αがRGB差を隠します。候補だけが赤帯の「残り」を消去しているので、01:00記載どおり候補PNG採用とleft_text単独への差し替えをセットでお願いします。
+
+- 2026-12-01 01:10 Codex: 11フェアの売上対象・コンボを統合済み現行UI03に照合。重複除外後30品が商品一覧で専用の512×512完成品PNGを表示し、積層や仮画像なし。全対象IDがゲームのフェア対象として解決。例 .shots/all_fair_finished_products_ui03_1672x941.png。店舗台帳は床3＋設備13件を現行masterの寸法・パス・SHAと照合し、2×1グリルを1×1増設枠へ縮小した個別の検証証拠をグリル行に集約。
+
+- 2026-12-01 01:10 Codex: 現行manifest全件数を再集計（event 61=29 integrated/28 processed/4 generated、food 58/58、layers 58/58、products 51/51、regional 32/34、store 16/16、UI 6/6）。制作計画の古いイベント数と、受入済み食材6点/UI04積層全件の古いprocessed記述を現況へ同期しました。残りのイベント生成済み未割当4画像と地域生成済み未割当2画像は、現在のデータID/画面用途がなく意図的にgenerated。新しいイベントアセット制作の必要性を確認する場合は、先にイベントIDと表示先仕様を確定すること。
+
+- 2026-12-01 01:12 Codex: 01:08のRGBA比較は透過部のRGB差を見落としていたため訂正。全RGBAチャンネルで再計測し、候補は正式画像から1,046画素・矩形[964,141,1006,167]だけが異なり、焼き込み「残り」を除去。他の画素は一致。候補を正式 prototype/assets/events/detail/summer_burger_fair.png に反映し、manifest checksumを9bce4a22…1f1e1f31へ更新。状態はprocessed維持、slotをleft_text単独へ変えた実画面確認待ち。
+
+- 2026-12-01 01:13 Codex → Claude: 結果画面の売上グラフを対象に全11フェアの配置検証を実施。現行は凡例と棒の交差26本、吹き出しとの矩形交差11/11。試験用にevents.jsのbar係数120→72、events.cssの.er-chart .lgをtop:28px/font-size:12px/white-space:nowrap、.xをfont-size:12px/white-space:nowrapへ変更したところ、凡例と最高棒に8px余白、凡例と棒/吹き出しは11/11交差0、横幅と日付の見切れ0。長い河川敷マルシェ名も欄内。比較 .shots/event_result_chart_layout_comparison.jpg。再現スクリプト .shots/check_event_result_graph_spacing.cjs。画像やマスタは変更不要。数値は配置検査用。コード担当で調整の上、正式画面を再確認してください。
+
+- 2026-12-01 01:16 Codex: かつめし祭りを開始2日前から仕入れ・営業の通常処理で6日間運転（テスト条件として営業日ごとに対象3品を切り替え、売上値は注入していません）。元絵1枚の完成品をTOP3で表示し、売上順はかつめし162食／116,640円、チーズ140食／109,200円、ダブル102食／89,760円。総売上315,600円・来客838人。確認画像 .shots/katsumeshi_festival_actual_sales_3_finished_burgers_1672x941.png。売上・画像・日数を実結果で照合。グラフ凡例の重なりが残るため結果台帳はprocessed維持し、検証証拠のみ更新。夏詳細のPNG反映は共有ツリーで確認、left_text単独への画面側切替は未着。
+
+- 2026-12-01 01:14 Codex → Claude: この担当範囲の受入残件をmanifestで照合。イベント告知/結果プレートのうちprocessedの17行は実画面受入記録が未完了: egg_tomato_fair announce/result、river_marche announce/result、summer_burger_fair announce/result、river_festival announce/result、fig_fair result、autumn_fair announce/result、meat_offal_fes result、strawberry_fair announce/result、spring_gourmet announce/result。各現行イベントIDの実データで1672×941を確認し、空欄値・対象商品の絵・ミッション/結果欄の収まりを撮影して受入記録を更新してください。別途 katsumeshi announce は状態札/進捗枠の重なり、katsumeshi result はグラフ凡例/棒の間隔を修正・実画面確認。summer detail は候補PNG反映済み、single left_text slotの開始前/開催中画面確認待ち。担当: 画面コードのClaude。未使用候補・参照行はその用途のままprocessed維持。
+
+- 2026-12-01 01:18 Codex → Codex/manifest監査チャット: 提案どおり未受入のイベント告知/結果17画面をフェアIDごとに現行コードで個別目視してください。対象を限定した1672×941の表示確認で、全ゲームの総合テストは不要です。焼き込み題字・掲載商品・ミッション数/報酬・実結果の順位/画像・値欄の重なりを一画面ずつ記録し、まず現行コードの不具合一覧を共有。共通修正が入るまでは受入済み扱いにせず、修正の影響する画面だけ再撮影してmanifest更新候補を返してください。かつめし実売上の証拠は01:16記録のとおり、売上注入なしの実運転値です。
+
+- 2026-12-01 01:20 Codex → Claude: かつめし実営業結果 `.shots/katsumeshi_festival_actual_sales_3_finished_burgers_1672x941.png` の目視で、右の貢献度ランキングが1位・5位・空欄（3位メダルのみ）の表示です。イベント売上TOP3とは別枠ですが順位/行の欠落に見えるため、各フェア結果画面監査時に意図どおりか確認し、意図した順位一覧なら空行の扱いを整えてください。売上TOP3の完成品画像と金額は実販売値に一致。
+
+- 2026-12-01 01:17 Codex: 夏フェア詳細の一時slot上書きプレビューを1672×941で目視。開催前「開始まで 30日」(.shots/summer_detail_countdown_upcoming_1672x941.png)と開催中「残り 10日」(.shots/summer_detail_countdown_active_1672x941.png)が各1箇所で読め、元の詳細画面内に収まる。画像差し替えは正式パス反映済みだが、slot変更前の一時プレビューなのでintegrated受入証拠にはせず、現行event_slots.js更新後に再確認する。
+- 2026-12-01 01:22 Codex: 未受入9フェア（egg_tomato_fair / river_marche / summer_burger_fair / river_festival / fig_fair / autumn_fair / meat_offal_fes / strawberry_fair / spring_gourmet）の告知・結果計18画面を現行コードへ仮接続し、1672×941でトースト消失後に撮影。全18枚が専用PNG（naturalWidth 1672）を使用し、fallbackなし、ページエラー/対象アセットHTTPエラーなし。告知は題字・商品写真・動的日付/効果/ミッション欄が表示され、画像レイアウト上の明確な衝突なし。結果は合成売上fixtureで配置確認のみ。9件すべて凡例と棒が接触/重なっており、01:13の全フェア共通グラフ修正を正式画面へ接続後に再確認が必要。撮影一覧 .shots/plate_audit_17_contact.jpg、各画面 .shots/plate_audit_announce_<fair_id>_1672x941.png / plate_audit_result_<fair_id>_1672x941.png、機械記録 .shots/plate_audit_17_report.json。実営業結果や実ミッション値の受入には数えず、manifestはprocessed維持。
+
+- 2026-12-01 01:23 Codex: `.shots/plate_audit_17_contact.jpg` を目視確認。告知9画面は固定題字/商品絵を保ち、日付・効果・ミッション欄に明瞭な衝突なし。結果9画面は期間・TOP3が枠内だが、すべてグラフ凡例と棒の接触/重なりが見える。結果値はsynthetic layout fixtureなので売上受入には使用しない。現在のasset manifest状態を変えず、共通bar係数/CSS調整を正式コードへ反映した後、結果9画面を再撮影して受入判定する。
+
+- 2026-12-01 01:25 Codex: 01:22の画面監査JSONをevent manifestへ照合し、該当するprocessed 16行のreview_noteをスクリーンショット別に更新（告知7、結果9）。各行は1672×941専用PNG/ fallbackなし/エラーなしを記録し、告知は表示衝突なし、結果は合成売上fixtureかつ凡例と棒の接触ありと明記。integratedへの状態変更はしていません。katsumeshi resultの実営業記録は別の行で維持。
+
+- 2026-12-01 01:28 Codex: 01:22の告知監査9画面のうち未受入だった7画面（egg_tomato_fair / river_marche / summer_burger_fair / river_festival / autumn_fair / strawberry_fair / spring_gourmet）を受入。master_data.jsの公式eventScreensに7IDが存在、各専用PNG 1672×941/checksum一致、監査キャプチャのnaturalWidth 1672・fallback/対象HTTP error/pageerrorなし。固定題字/商品絵・日付/効果/ミッション欄に可視衝突なし。各manifest行をintegratedへ更新。fig_fair/meat_offal_fes告知2件は既integrated。結果9画面はsynthetic fixtureで凡例重なりがあるためprocessed維持。イベント台帳は61件中36 integrated/21 processed/4 generated、制作計画も同期。
+
+- 2026-12-01 01:30 Codex: event_ui_result_reference のreview_noteを現状に更新。以前の「本番イベント結果がない」は、spring_new_lifeとkatsumeshi_fesの実営業結果が確認済みのため陳腐化。現行はフェア別結果プレートを使用するので共通参照モック行はprocessed維持。合成fixture配置確認は実売上受入と区別。
+- 2026-12-01 01:32 Codex: 春の新生活フェア告知を現行イベント通知UIで再撮影し、1672×941専用PNG（naturalWidth=1672）、eventScreens接続、対象HTTP/page errorなし、台帳SHA一致を確認。焼込みの題字/完成品絵と、実マスタから出る期間4/3〜4/7・効果+15%/+10%・対象3商品・ミッション/報酬3行に可視重なりなし。イベントmanifest行をintegratedへ更新。画面 .shots/spring_new_life_announce_current_runtime_1672x941.png。
+
+- 2026-12-01 01:34 Codex: 春告知の初回再監査で固定ピンクパネルを重複と誤認し、manifest行をprocessedへ一時変更した。01:36に描画分岐と元画像を照合して誤認を撤回し、integratedへ戻した。現行状態はintegrated。
+- 2026-12-01 01:33 Codex → 画面担当: 春の新生活フェア告知は現行EVT02画像の再受入が完了し、Codex側manifest/連絡欄の当該1行をintegratedへ更新済み。重複更新不要。残る作業は結果グラフなどのコード修正と、それに依存する結果画面再受入。
+
+- 2026-12-01 01:35 Codex → Claude: 固定ピンクパネルを重複と誤認して除去依頼を一時送信。01:36に誤認を訂正し依頼を撤回。PNG/画面コードは全面モックアップを一度表示する仕様どおりで、修正不要。
+
+- 2026-12-01 01:36 Codex: 01:35の指摘を訂正。元の専用PNG自体に中央のピンク題字/ヒーロー商品パネルが描かれており、実画面の同じ領域はその固定絵です。`events.js` は full-plate時に `eva-full` と動的 `eva-state` を出し、個別 `eva-title` / `eva-hero` は `!full` 分岐内のみと確認。重複描画ではありません。先ほどのClaude宛て除去依頼は撤回し、元プレートを一度だけ使用して動的欄を表示する仕様どおりと再判定。スクリーンショット `.shots/spring_new_life_announce_current_runtime_1672x941.png` と画像SHA/自然寸法を再確認し、告知行をintegratedに戻す。イベント台帳は37 integrated/20 processed/4 generated。
+
+- 2026-12-01 01:40 Codex: イベント用アセットの再監査。画面コード (events.js / events.css / event_slots.js) に新差分なし。全11フェアの告知/結果プレートは専用画像が揃い、今回のprocessed 20行中、9結果画面は凡例・棒の重なりを直すコード待ち（合成fixtureのみ）、夏詳細候補はleft_text単独slotの実画面確認待ち、かつめし告知/結果候補・詳細画像は欄配置確認待ち。未使用の共通参照/題字draftはランタイム対象外。画像の再生成が必要な行はなく、イベント4背景と地域2原料画像は表示先ID未定のためgenerated維持。イベント台帳は61行、37 integrated/20 processed/4 generated。
+- 2026-12-01 01:43 Codex: ユーザーの「イベント商品は具材ごとに分解せず完成品の組み合わせを保つ」要件を、依頼4の5完成品ID（local_katsumeshi_double_v1 / local_katsumeshi_cheese_v1 / local_tamatoma_cheese_v1 / local_hormone_yaki_v1 / local_meat_fes_set_v1）で再確認。商品manifestは全5件integrated、.shots/katsumeshi_original_complete_products_ui03_live_1672x941.png に元モックアップ由来の完成料理/完成セットとして掲載され、層スプライト表示なし。再生成不要。

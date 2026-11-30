@@ -277,8 +277,7 @@ window.EVT_SLOTS = {
   "summer_burger_fair": {
     "src": "events/20_event_summer_burger_fair",
     "png": [
-      {"v": "left_text", "drop": true},
-      {"v": "left_days", "box": [1008, 139, 1166, 171], "fs": 19, "cls": "white"}
+      {"v": "left_text", "box": [942, 139, 1170, 171], "fs": 19, "cls": "white c"}
     ],
     "slots": [
       {"v": "date", "box": [86, 4, 258, 40], "fill": "flat", "fs": 15, "cls": "top c"},
