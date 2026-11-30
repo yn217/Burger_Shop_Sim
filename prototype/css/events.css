@@ -329,3 +329,10 @@
 
 /* regional burgers drawn from their stack sprites (App.stackSvg) */
 .ev-art.stack svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }
+
+/* interim EVT02/EVT03 (no per-fair image yet): banner cut from mockup 12 / 13 beside the fair's detail screen */
+.evd-banner { position: absolute; left: 22px; top: 40px; width: 380px; z-index: 5; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
+.evd-sum { position: absolute; left: 34px; top: 150px; width: 356px; z-index: 5; display: grid; gap: 10px; }
+.evd-sum div { background: rgba(255,248,236,.96); border-radius: 14px; box-shadow: inset 0 0 0 2px #e2c9a4, 0 3px 8px rgba(0,0,0,.35); padding: 8px 14px; display: flex; justify-content: space-between; align-items: baseline; color: #3b2414; font-weight: 900; }
+.evd-sum span { font-size: 17px; } .evd-sum b { font-size: 28px; color: #a8241c; } .evd-sum small { font-size: 15px; color: #3b2414; margin-left: 2px; }
+.evd-dim { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; background: rgba(24,12,4,.62); }

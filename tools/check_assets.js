@@ -18,8 +18,8 @@ groups.push({ name: "UI04 積層スプライト（placeholder/layers の色替�
 const fairIds = JSON.parse(fs.readFileSync(path.join(root, "data", "events.json"), "utf8")).fairs.map((f) => f.id);
 groups.push({ name: "EVT02 告知の題字（assets/events/titles）", missing: fairIds.filter((id) => !exists("assets/events/titles/" + id + "_title_wide.png")) });
 // per-fair announce / result screens (mockup 12 / 13 layout, numbers blank); without them the shared plate with painted-out texts is shown as 仮画像
-groups.push({ name: "EVT02 フェア別の告知画像（assets/events/announce、ないものは共通下地で仮表示）", missing: fairIds.filter((id) => !exists("assets/events/announce/" + id + ".png")).map((id) => "announce/" + id) });
-groups.push({ name: "EVT03 フェア別の結果画像（assets/events/result、ないものは共通下地で仮表示）", missing: fairIds.filter((id) => !exists("assets/events/result/" + id + ".png")).map((id) => "result/" + id) });
+groups.push({ name: "EVT02 フェア別の告知画像（assets/events/announce、ないものはそのフェアの詳細画面＋モック12の帯で代用）", missing: fairIds.filter((id) => !exists("assets/events/announce/" + id + ".png")).map((id) => "announce/" + id) });
+groups.push({ name: "EVT03 フェア別の結果画像（assets/events/result、ないものはそのフェアの詳細画面＋モック13の帯と集計で代用）", missing: fairIds.filter((id) => !exists("assets/events/result/" + id + ".png")).map((id) => "result/" + id) });
 
 // 3. Store tiles / equipment sprites for the UI11 layout (map_and_store_layout.md §3, 128×64 tiles)
 const city = JSON.parse(fs.readFileSync(path.join(root, "data", "city_and_operations.json"), "utf8"));

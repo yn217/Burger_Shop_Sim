@@ -463,9 +463,9 @@
   }
 
   /* ---------- EVT04–09 detail (portrait template, scaled into the stage) ---------- */
-  function openDetail(id) {
+  function openDetail(id, start) {
     var S = sim(), def = S.eventDef(id); if (!def) return;
-    var s = schedule().filter(function (x) { return x.def.id === id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === id; })[0];
+    var s = (start != null ? S.fairSchedule(G.cal(start).year).filter(function (x) { return x.def.id === id && x.start === start; })[0] : null) || schedule().filter(function (x) { return x.def.id === id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === id; })[0];
     var t = theme(def), items = S.fairItems(def), live = s.live, res = s.result;
     if (window.EVT_SLOTS && window.EVT_SLOTS[id]) { slotDetail(id, def, s, items); return; }
     if (MOCKUP_SCREEN[id]) { mockupDetail(id, def, s, items); return; }
@@ -509,6 +509,16 @@
   ["spring_new_life", "egg_tomato_fair", "river_marche", "summer_burger_fair", "river_festival", "fig_fair", "autumn_fair", "katsumeshi_fes", "meat_offal_fes", "strawberry_fair", "spring_gourmet"].forEach(function (id) { TITLE_ART[id] = "assets/events/titles/" + id + "_title_wide.png"; });
   // placeholder lettering until Codex delivers the title art (tools/make_title_placeholders.py)
   var TITLE_PLACEHOLDER = []; // fairs whose title art is not delivered yet (tools/make_title_placeholders.py); all 11 have art now
+  function evdBanner(kind, res) {
+    var d = $("#ev-detail"); if (d.classList.contains("hidden")) return;
+    var h = '<img class="evd-banner ' + kind + '" src="placeholder/banner_' + kind + '.png" alt="' + (kind === "announce" ? "地域イベント発生！" : "イベント結果レポート") + '">';
+    if (kind === "result" && res) {
+      var done = res.missionResults.filter(function (m) { return m.done; }).length;
+      h += '<div class="evd-sum"><div><span>総売上</span><b>' + yen(res.revenue) + '<small>円</small></b></div><div><span>対象商品の販売</span><b>' + yen(res.sold) + '<small>食</small></b></div><div><span>来店客数</span><b>' + yen(res.visitors) + '<small>人</small></b></div><div><span>ミッション達成</span><b>' + done + " / " + res.missionResults.length + "</b></div></div>";
+    }
+    d.insertAdjacentHTML("afterbegin", '<div class="evd-dim"></div>');
+    d.insertAdjacentHTML("beforeend", h);
+  }
   function hasScreen(kind, id) { var e = window.BURGER_MASTER.eventScreens || {}; return (e[kind] || []).indexOf(id) >= 0; }
   function announceModal(n) {
     var S = sim(), def = S.eventDef(n.id), s = schedule().filter(function (x) { return x.def.id === n.id && x.start === n.start; })[0] || S.fairSchedule(G.cal(n.start).year).filter(function (x) { return x.def.id === n.id; })[0];
@@ -517,6 +527,9 @@
     // the fair's own announce image (Codex, layout of mockup 12, numbers left blank) is used as-is: only numbers and states are drawn.
     // Without it the shared plate (12 with the title / art / texts painted out) is a fallback marked 仮画像.
     var full = hasScreen("announce", def.id);
+    // no per-fair announce image yet: the fair's own detail screen (its mockup, title as drawn, numbers live) with the
+    // 12_ banner beside it, instead of the shared plate with the title / art painted out (user rule 2026-11-30)
+    if (!full && !window.__EVT_SHARED_PLATE) { openDetail(def.id, s.start); evdBanner("announce"); return; }
     var h = '<div class="eva-dim"></div>' + (full ? '<img class="eva-full" src="assets/events/announce/' + def.id + '.png" alt="">' : '<img class="eva-plate" src="placeholder/plate_event_announce.png" alt=""><i class="ph-tag eva-ph" title="このフェア専用の告知画像が未納品のため、共通の下地に文字を重ねて仮表示しています">仮画像</i>');
     // title: the event's transparent title art when Codex has delivered one (mockup 21 lettering), else the name shrunk to fit 556px
     var tArt = TITLE_ART[def.id] || (TITLE_PLACEHOLDER.indexOf(def.id) >= 0 ? "placeholder/titles/" + def.id + ".png" : null), tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
@@ -662,7 +675,12 @@
     if (n.type === "announce") announceModal(n);
     else if (n.type === "ending") App.modal("🏆 地域No.1 達成", n.message_ja, [["経営を続ける", null, "btn-red"]]);
     else if (n.type === "gameover") { if (App.game.gameOverModal) App.game.gameOverModal(); }
-    else if (n.type === "result") { var r = S.state.events.history.filter(function (h) { return h.id === n.id && h.start === n.start; })[0]; lastResult = r; App.show("event-result"); }
+    else if (n.type === "result") {
+      var r = S.state.events.history.filter(function (h) { return h.id === n.id && h.start === n.start; })[0]; lastResult = r;
+      // no per-fair result image yet: the fair's detail screen in its final state with the 13_ ribbon beside it
+      if (!hasScreen("result", n.id) && !window.__EVT_SHARED_PLATE) { openDetail(n.id, n.start); evdBanner("result", r); }
+      else App.show("event-result");
+    }
     else { var d = S.eventDef(n.id); App.toast(n.message_ja || (d ? d.name_ja + "：" + d.message_ja : n.id)); if (!manual) setTimeout(function () { showNotices(false); }, 400); }
     G.notify();
     return true;

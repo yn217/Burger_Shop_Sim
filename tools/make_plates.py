@@ -263,6 +263,27 @@ def build_reward_icons():
         im.save(os.path.join(OUT, "rw_" + name + ".png"), optimize=True)
     print("reward icons")
 
+def build_banners():
+    # EVT02/EVT03 banners cut from mockups 12 / 13 (no text painted out): shown beside a fair's own detail screen
+    # while its per-fair announce / result image is not delivered. 12: the red pill (rounded mask); 13: the ribbon
+    # with laurels, keyed out of the sky by warmth (sky/water are bluish, ribbon and laurels are warm).
+    from PIL import ImageDraw
+    im = Image.open(os.path.join(ROOT, "assets", "mockups", "events", "12_event_announcement_modal.png")).convert("RGBA").crop((468, 52, 1198, 134))
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), 38, fill=255); im.putalpha(m)
+    im.save(os.path.join(OUT, "banner_announce.png"), optimize=True)
+    im = Image.open(os.path.join(ROOT, "assets", "mockups", "events", "13_event_result_report.png")).convert("RGBA").crop((470, 64, 1210, 170))
+    from collections import deque
+    px = im.load(); w, h = im.size; seen = set(); q = deque([(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)])
+    while q:  # flood from the border over bluish sky/water only, so white letter outlines inside the ribbon stay
+        x, y = q.popleft()
+        if x < 0 or y < 0 or x >= w or y >= h or (x, y) in seen: continue
+        seen.add((x, y)); r, g, bb, _ = px[x, y]
+        if bb <= r - 28: continue
+        px[x, y] = (r, g, bb, 0); q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+    a = im.getchannel("A").filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(.7)); im.putalpha(a)
+    im.save(os.path.join(OUT, "banner_result.png"), optimize=True)
+    print("banners")
+
 def build_announce():
     from PIL import ImageDraw
     im = Image.open(os.path.join(ROOT, "assets", "mockups", "events", "12_event_announcement_modal.png")).convert("RGB")
@@ -360,6 +381,7 @@ def build(view):
 
 if __name__ == "__main__":
     for v in (sys.argv[1:] or list(PLATES) + ["event_announce"] + ["evt:" + k for k in evt_slots()]):
-        if v == "event_announce": build_announce()
+        if v == "banners": build_banners()
+        elif v == "event_announce": build_announce()
         elif v.startswith("evt:"): build_evt(v[4:])
         else: build(v)
