@@ -67,13 +67,15 @@
   /* item art: recipe-id driven (no fixed burger art in event screens, event_mockup_baseline §3) */
   // Codex pictures named by recipe id (M.productArt, built from prototype/assets/products/<id>.png) join the table above
   (window.BURGER_MASTER.productArt || []).forEach(function (id) { if (!PRODUCT_ART[id]) PRODUCT_ART[id] = "assets/products/" + id + ".png"; });
+  // until Codex delivers them, items drawn on a fair mockup use that drawing (cut out, marked 仮画像)
+  var ART_PH = {}; (window.BURGER_MASTER.productArtPlaceholder || []).forEach(function (id) { if (!PRODUCT_ART[id]) { PRODUCT_ART[id] = "placeholder/products/" + id + ".png"; ART_PH[id] = 1; } });
   function itemArt(it) {
     if (!it.known) return '<div class="ev-art pending"><span>?</span></div>';
     // burgers without a finished-product photo (regional recipes): drawn from their own stack sprites
     var stack = !PRODUCT_ART[it.id] && it.category === "burger" && App.stackSvg ? App.stackSvg(it.id) : null;
     if (stack) return '<div class="ev-art stack">' + stack + "</div>";
     var src = PRODUCT_ART[it.id] || (it.id.indexOf("katsumeshi") >= 0 ? "placeholder/stage_katsumeshi.png" : it.category === "burger" ? "assets/signature_burger.png" : it.category === "set" ? "placeholder/db_set.png" : null);
-    if (src) return '<div class="ev-art"><img src="' + src + '" alt=""></div>';
+    if (src) return '<div class="ev-art' + (ART_PH[it.id] ? ' ph' : '') + '"><img src="' + src + '" alt=""' + (ART_PH[it.id] ? ' title="仮画像（モックから切り出し）"' : '') + '></div>';
     return '<div class="ev-art emoji">' + ({ drink: "🥤", dessert: "🍨", side: "🍗" }[it.category] || "🍔") + "</div>";
   }
   function range(s) { return G.shortDate(s.start) + "〜" + G.shortDate(s.end); }

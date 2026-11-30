@@ -428,3 +428,5 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 2026-11-30 17:30 Claude: docs/balance_and_playtest.md に、フェアのデータ変更後の30日測定値を一行追記しました。
 
 - 2026-11-30 17:50 Claude: モックの報酬レシピ（かつめしソース・マルシェ野菜ソース・祭りバーガー）を実データ化。ソース2種（R3で解放、報酬で先に仕入れ可）と祭りバーガー（和牛パティ使用）を地域パックに追加。画像は「依頼」4に追記。
+
+- 2026-11-30 18:10 Claude: 完成品画像のないフェア対象商品17品は、各イベントモックから切り出した仮画像（prototype/placeholder/products/、「仮」札つき）で表示するようにしました。正式画像は依頼4のとおり `prototype/assets/products/<recipe_id>.png` に置けば自動で優先されます（hot_v1 / classic_set_v1 / double_set_v1 / katsumeshi_v1 / strawberry_cream_v1 も未納品として `check_assets.js` に出ます）。

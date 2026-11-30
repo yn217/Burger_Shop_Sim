@@ -45,6 +45,8 @@ master.storeArt = { tiles: {}, equipment: {} };
 }
 // finished-product pictures named by recipe id (prototype/assets/products/<recipe_id>.png, e.g. the regional local_*_v1)
 master.productArt = fs.readdirSync(path.join(root, "prototype", "assets", "products")).filter((n) => /_v\d+\.png$/.test(n)).map((n) => n.replace(/\.png$/, "")).sort();
+// interim pictures cut from the event mockups that draw them (prototype/placeholder/products/<recipe_id>.png); Codex art wins
+master.productArtPlaceholder = fs.readdirSync(path.join(root, "prototype", "placeholder", "products")).filter((n) => /_v\d+\.png$/.test(n)).map((n) => n.replace(/\.png$/, "")).filter((id) => master.productArt.indexOf(id) < 0).sort();
 // per-fair EVT02 announce / EVT03 result screens (Codex, same layout as mockups 12 / 13, number areas blank):
 // prototype/assets/events/announce/<fair_id>.png and result/<fair_id>.png; events.js uses them as-is and draws numbers only
 master.eventScreens = {};

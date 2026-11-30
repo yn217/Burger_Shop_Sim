@@ -21,6 +21,12 @@ groups.push({ name: "EVT02 告知の題字（assets/events/titles）", missing: 
 groups.push({ name: "EVT02 フェア別の告知画像（assets/events/announce、ないものはそのフェアの詳細画面＋モック12の帯で代用）", missing: fairIds.filter((id) => !exists("assets/events/announce/" + id + ".png")).map((id) => "announce/" + id) });
 groups.push({ name: "EVT03 フェア別の結果画像（assets/events/result、ないものはそのフェアの詳細画面＋モック13の帯と集計で代用）", missing: fairIds.filter((id) => !exists("assets/events/result/" + id + ".png")).map((id) => "result/" + id) });
 
+// fair items' finished-product pictures (assets/products/<recipe_id>.png); without one, the item is cut out of its fair mockup
+// (placeholder/products) or drawn from its stack sprites
+const evAll = JSON.parse(fs.readFileSync(path.join(root, "data", "events.json"), "utf8")).fairs, staticArt = fs.readFileSync(path.join(root, "prototype", "js", "events.js"), "utf8");
+const fairItems = [...new Set(evAll.flatMap((f) => f.items.concat(f.combo_set ? [f.combo_set] : [])))];
+groups.push({ name: "EVT 対象商品の完成品画像（assets/products、ないものはモックからの切り出しか積層画像で代用）", missing: fairItems.filter((id) => !exists("assets/products/" + id + ".png") && staticArt.indexOf(id + ": \"assets/products/") < 0) });
+
 // 3. Store tiles / equipment sprites for the UI11 layout (map_and_store_layout.md §3, 128×64 tiles)
 const city = JSON.parse(fs.readFileSync(path.join(root, "data", "city_and_operations.json"), "utf8"));
 const storeNeed = ["tiles/floor_kitchen", "tiles/floor_aisle", "tiles/floor_dining"].concat(city.equipment.map((e) => "equipment/" + e.id));
