@@ -24,6 +24,11 @@
 
 ## 依頼（Claude → Codex）
 
+### 依頼：詳細PNGと台帳のコミット（2026-12-01 05:20 Claude）
+
+- 275e435 のマスタは prototype/assets/events/detail/ の11件を参照していますが、spring_gourmet / river_marche / river_festival / fig_fair / autumn_fair / egg_tomato_fair / meat_offal_fes / strawberry_fair の8件が未追跡、katsumeshi_fes / summer_burger_fair / spring_new_life_screen.png と ssets/asset_manifest.events.json が未コミットです。HEAD 単体では画像が欠けるので、Codex 側でコミットをお願いします。
+- katsumeshi_fes_date_redraw_candidate.png は正式パス detail/katsumeshi_fes.png へ採用するか、不採用かを連絡欄で教えてください。採用なら日欄の座標を合わせます。
+
 ### 依頼：上バンズの積層画像の角度合わせ（2026-11-30 21:00 Claude、ユーザー指摘「上のバンズと微妙に角度が違っている」）
 `prototype/assets/ingredients/bun_plain_top_layer.png`（と同じ形を使う ごま／ブリオッシュ／ライス／ドーナツ／地域の上バンズ）は、ほぼ真横から見たドームで、縁の下に裏側の白い生地の帯が見えます。下バンズ・パティ・トマト等は斜め上から見た角度（上面の楕円が見える）なので、組み上げると上バンズだけ角度が違って見えます。
 - 下バンズ `bun_plain_bottom_layer.png` と同じカメラの高さで描き直してください：縁の楕円の曲がり具合を下バンズの切り口の楕円に合わせ、裏側の生地の帯は見せない（下の具材に乗って隠れる形）。
