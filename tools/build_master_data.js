@@ -10,8 +10,11 @@ const master = {
   city: read("city_and_operations.json"),
   events: read("events.json"),
 };
+// Extension packs stay raw here; index.html enables them explicitly with BurgerSim.applyExtensionPacks (validated at load).
+master.extension_packs = [read("kakogawa_local_foods.json")];
 // Ingredient art delivered by Codex (assets/asset_manifest*.json): id -> path relative to prototype/
 master.art = {};
+const ingIds = new Set(master.ingredients.ingredients.concat(master.extension_packs.flatMap((x) => x.ingredients)).map((i) => i.id));
 for (const f of fs.readdirSync(path.join(root, "assets")).filter((n) => /^asset_manifest.*\.json$/.test(n))) {
   let m;
   const text = fs.readFileSync(path.join(root, "assets", f), "utf8");
@@ -21,7 +24,9 @@ for (const f of fs.readdirSync(path.join(root, "assets")).filter((n) => /^asset_
   }
   for (const a of m.assets || []) {
     if (a.category !== "ingredient" || a.status === "rejected" || !a.path) continue;
-    if (path.basename(a.path, ".png") !== a.ingredient_or_equipment_id) continue;
+    // the file name must be the ID, or another ingredient's ID (an alias, e.g. local_strawberry → strawberry.png)
+    const base = path.basename(a.path, ".png");
+    if (base !== a.ingredient_or_equipment_id && !ingIds.has(base)) continue;
     if (!fs.existsSync(path.join(root, a.path))) continue;
     master.art[a.ingredient_or_equipment_id] = a.path.replace(/^prototype\//, "");
   }

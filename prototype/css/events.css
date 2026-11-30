@@ -24,7 +24,7 @@
 .evh-sales b { display: block; font-size: 25px; font-weight: 900; line-height: 28px; }
 .evh-sales small { font-size: 15px; font-weight: 700; }
 .evh-badge { background: #e8322a; color: #fff; border-radius: 50%; font-size: 20px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
-.ev-yearpill { font-size: 15px; font-weight: 900; color: #3b2414; background: #fbf4e8; border-radius: 11px; text-align: center; line-height: 22px; }
+.ev-yearpill { white-space: nowrap; overflow: hidden; font-size: 15px; font-weight: 900; color: #3b2414; background: #fbf4e8; border-radius: 11px; text-align: center; line-height: 22px; }
 
 /* calendar row */
 .ev-cal .mh { position: absolute; top: 4px; height: 27px; background: linear-gradient(180deg, #e9dcc6, #d9c6a6); color: #4a2a14; font-size: 19px; font-weight: 900; text-align: center; line-height: 27px; border-radius: 6px 6px 0 0; }
@@ -32,7 +32,7 @@
 .ev-cal .marker { position: absolute; top: -14px; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 16px solid #f39a2e; filter: drop-shadow(0 1px 0 #a35a10); }
 .ev-cal .cell { position: absolute; top: 33px; height: 72px; border-radius: 8px; border: 0; box-shadow: inset 0 0 0 1.5px rgba(160, 110, 80, .35); display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 900; font-size: 16px; line-height: 1.08; text-align: center; cursor: pointer; padding: 2px 3px 8px; letter-spacing: -.5px; }
 .ev-cal .cell .ic { font-size: 22px; flex: none; }
-.ev-cal .cell .nm.l3 { font-size: 14px; }
+.ev-cal .cell .nm { white-space: nowrap; }
 .ev-cal .cell.empty { background: #f4ece0; color: #6a5040; font-size: 22px; cursor: default; box-shadow: none; }
 .ev-cal .cell.feat { box-shadow: 0 0 0 3px #e9709a, inset 0 0 0 1.5px rgba(160, 110, 80, .35); }
 .ev-cal .cell .tag { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; line-height: 15px; background: rgba(70, 40, 30, .8); color: #fff; padding: 0 6px; border-radius: 6px; letter-spacing: 0; }
@@ -239,6 +239,8 @@
 .eva-dim { position: absolute; inset: 0; background: rgba(20, 12, 8, .62); }
 .eva-plate { position: absolute; left: 70px; top: 48px; width: 1536px; height: 844px; }
 .eva-title { text-align: center; }
+.eva-title b.art { height: 130px; line-height: 0; -webkit-text-stroke: 0; text-shadow: none; }
+.eva-title b.art img { max-width: 556px; max-height: 130px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .3)); }
 .eva-title b { display: block; font-size: 84px; line-height: 110px; font-weight: 900; color: #a8160e; letter-spacing: -3px; white-space: nowrap; -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-shadow: 0 5px 0 #f6c34a, 0 8px 10px rgba(0, 0, 0, .35); }
 .eva-title em { display: inline-block; margin-top: 2px; font-style: normal; font-size: 46px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #d42a1c, #a3140c); padding: 0 34px; transform: rotate(-2deg); clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); text-shadow: 0 2px 0 #600; }
 .eva-bubble { font-size: 17px; font-weight: 900; color: #3b2414; text-align: center; display: flex; align-items: center; justify-content: center; line-height: 1.4; }

@@ -84,6 +84,75 @@
   var WEEKEND = { station: .8, coast: .5, east: 1.25, noguchi: 1.25, befu: 1.25, west: 1.25, onoe: 1.25 };
   var DAYPART = [[36000, 43200], [43200, 50400], [50400, 61200], [61200, 72000], [72000, 79200]];
 
+  /* ---------- master extension packs (docs/kakogawa_local_foods.md §6) ----------
+     An extension (data/kakogawa_local_foods.json) adds ingredients, reference recipes, suppliers and season rules to the
+     base master without changing it. It is enabled explicitly at load and validated first; any error rejects the whole
+     pack (the caller then runs on the base master and does not show the regional features). */
+  var RESEARCH_IDS = ["R1", "R2", "R3", "R4", "R5"], GAME_SEASONS = ["spring", "summer", "autumn", "winter"];
+  function validateExtension(master, ext) {
+    var errs = [], ing = {}, rec = {}, meth = {}, dist = {}, sup = {}, eq = {};
+    master.ingredients.ingredients.forEach(function (i) { ing[i.id] = i; });
+    master.recipes.recipes.forEach(function (r) { rec[r.id] = r; });
+    master.recipes.methods.forEach(function (m) { meth[m.id] = m; });
+    master.city.districts.forEach(function (d) { dist[d.id] = d; });
+    master.city.equipment.forEach(function (e) { eq[e.id] = e; });
+    if (ext.master_version !== master.ingredients.master_version) errs.push("master_version " + ext.master_version + " ≠ " + master.ingredients.master_version);
+    (ext.suppliers || []).forEach(function (s) {
+      if (sup[s.id]) errs.push("duplicate supplier " + s.id);
+      sup[s.id] = s;
+      if (!dist[s.district_id]) errs.push("supplier " + s.id + ": unknown district " + s.district_id);
+    });
+    (ext.ingredients || []).forEach(function (i) {
+      if (ing[i.id]) errs.push("duplicate ingredient " + i.id);
+      if (i.unlock_id != null && RESEARCH_IDS.indexOf(i.unlock_id) < 0) errs.push(i.id + ": unknown research " + i.unlock_id);
+      if (i.supplier_id && !sup[i.supplier_id]) errs.push(i.id + ": unknown supplier " + i.supplier_id);
+      (i.source_ids || []).forEach(function (k) { if (!ext.sources || !ext.sources[k]) errs.push(i.id + ": unknown source " + k); });
+      (i.allowed_methods || []).forEach(function (m) { if (!meth[m]) errs.push(i.id + ": unknown method " + m); });
+      ing[i.id] = i;
+    });
+    (ext.recipes || []).forEach(function (r) {
+      if (rec[r.id]) errs.push("duplicate recipe " + r.id);
+      rec[r.id] = r;
+      (r.parts || []).forEach(function (p) {
+        var i = ing[p.ingredient_id];
+        if (!i) errs.push(r.id + ": unknown ingredient " + p.ingredient_id);
+        else if ((i.allowed_methods || []).indexOf(p.method_id) < 0) errs.push(r.id + ": " + p.ingredient_id + " cannot use " + p.method_id);
+      });
+    });
+    (ext.seasonal_rules || []).forEach(function (s) {
+      s.ingredient_ids.forEach(function (id) { if (!ing[id]) errs.push("season rule: unknown ingredient " + id); });
+      s.game_seasons.forEach(function (x) { if (GAME_SEASONS.indexOf(x) < 0) errs.push("season rule: unknown season " + x); });
+    });
+    (ext.template_extensions || []).forEach(function (t) {
+      Object.keys(t.allow_add || {}).forEach(function (k) { t.allow_add[k].forEach(function (id) { if (!ing[id]) errs.push(t.template_id + ": unknown ingredient " + id); }); });
+      (t.add_slots || []).forEach(function (sl) { sl.allowed_ingredient_ids.forEach(function (id) { if (!ing[id]) errs.push(t.template_id + "." + sl.id + ": unknown ingredient " + id); }); });
+    });
+    (ext.new_templates || []).forEach(function (t) {
+      (t.required_equipment || []).forEach(function (e) { if (!eq[e]) errs.push(t.id + ": unknown equipment " + e); });
+      (t.slots || []).forEach(function (sl) { sl.allowed_ingredient_ids.forEach(function (id) { if (!ing[id]) errs.push(t.id + "." + sl.id + ": unknown ingredient " + id); }); });
+    });
+    (ext.initial_menu_add || []).forEach(function (id) { if (!rec[id]) errs.push("initial_menu_add: unknown recipe " + id); });
+    return errs;
+  }
+  function applyExtension(master, ext) {
+    var errs = validateExtension(master, ext);
+    if (errs.length) { var e = new Error("extension " + ext.extension_id + ": " + errs.join("; ")); e.errors = errs; throw e; }
+    var m = JSON.parse(JSON.stringify(master)), x = JSON.parse(JSON.stringify(ext));
+    m.ingredients.ingredients = m.ingredients.ingredients.concat(x.ingredients);
+    m.recipes.recipes = m.recipes.recipes.concat(x.recipes);
+    m.recipes.initial_menu = m.recipes.initial_menu.concat(x.initial_menu_add || []);
+    m.extensions = (m.extensions || []).concat([{ id: x.extension_id, suppliers: x.suppliers || [], seasonal_rules: x.seasonal_rules || [], template_extensions: x.template_extensions || [], new_templates: x.new_templates || [], sources: x.sources || {} }]);
+    return m;
+  }
+  /* browser bundle: master_data.js carries the packs raw in extension_packs; this applies them (invalid ones are skipped) */
+  function applyExtensionPacks(master) {
+    var m = master, errors = [];
+    (master.extension_packs || []).forEach(function (ext) { try { m = applyExtension(m, ext); } catch (e) { errors.push(e.message); } });
+    if (m === master) { m = JSON.parse(JSON.stringify(master)); }
+    delete m.extension_packs; m.extension_errors = errors;
+    return m;
+  }
+
   function createSim(master, opts) {
     opts = opts || {};
     var eng = Scoring.createEngine(master);
@@ -198,7 +267,19 @@
     master.recipes.initial_menu.forEach(function (id) { addToMenu(id); });
 
     /* appeal of a menu item for a segment (sets: scoring contract §5 / side_menu_templates §3) */
-    function appealOf(m, seg) {
+    /* regional preference (kakogawa_local_foods.md §4): a product with the "local" tag gets +5 appeal from residents
+       (every segment except passing drivers) and +5 more while a regional fair runs (a fair listing a local product).
+       Capped at +10 and 0–100. Tasting scores are not changed. */
+    var LOCAL = { resident: 5, regionalEvent: 5, cap: 10, nonResident: ["driver"] };
+    function isLocalItem(id) { return components(id).some(function (rid) { return evalRecipe(getRecipe(rid)).tags.indexOf("local") >= 0; }); }
+    function regionalFairActive() { return S.events.active.some(function (a) { var d = eventDef(a.id); return d && d.items.some(function (id) { return knownItem(id) && isLocalItem(id); }); }); }
+    function localBonus(id, seg) {
+      if (!isLocalItem(id)) return 0;
+      var b = (LOCAL.nonResident.indexOf(seg) < 0 ? LOCAL.resident : 0) + (regionalFairActive() ? LOCAL.regionalEvent : 0);
+      return Math.min(LOCAL.cap, b);
+    }
+    function appealOf(m, seg) { return Math.max(0, Math.min(100, baseAppeal(m, seg) + localBonus(m.id, seg))); }
+    function baseAppeal(m, seg) {
       var w = segWeights(seg), wsum = 0;
       Object.keys(w).forEach(function (k) { wsum += w[k]; });
       function noPrice(res) { var v = 0, ws = 0; AXES.forEach(function (k, i) { v += res.axes[i] * w[k]; ws += w[k]; }); return v / ws; }
@@ -228,6 +309,11 @@
     }
     function dayOf(year, month, dom) { return (year - 1) * YEAR + ((month + 8) % 12) * MONTH_DAYS + dom; }
     function eventDef(id) { return EV.fairs.filter(function (f) { return f.id === id; })[0] || EV.incidents.filter(function (f) { return f.id === id; })[0] || null; }
+    function recipeByName(name) {
+      var norm = function (x) { return String(x).replace(/[と・\s]/g, ""); }, hit = null;
+      Object.keys(recipes).forEach(function (k) { if (!hit && norm(recipes[k].name_ja) === norm(name)) hit = recipes[k]; });
+      return hit;
+    }
     function knownItem(id) { return !!(recipes[id] || sets[id] || S.extraRecipes[id]); }
     function fairItems(def) {
       return def.items.map(function (id) {
@@ -280,6 +366,11 @@
       if (r.cash) post("event_reward", r.cash, r.cash, a.id + ":" + mis.id);
       if (r.reputation) S.reputation = Math.min(100, S.reputation + r.reputation);
       if (r.decoration && S.events.decorations.indexOf(r.decoration) < 0) S.events.decorations.push(r.decoration);
+      if (r.recipe_ja) { // learn a reference recipe: its research-locked ingredients become buyable before the research
+        var rr = recipeByName(r.recipe_ja);
+        if (rr) { S.research.rewardUnlocks = S.research.rewardUnlocks || {}; rr.parts.forEach(function (p) { if (eng.ingredient(p.ingredient_id).unlock_id) S.research.rewardUnlocks[p.ingredient_id] = S.day; }); }
+        S.events.notices.push({ type: "reward", id: a.id, day: S.day, message_ja: "レシピ「" + (rr ? rr.name_ja : r.recipe_ja) + "」を習得しました" + (rr ? "（必要な食材を研究前でも仕入れられます）" : "") });
+      }
       logEvent("mission", a.id, { mission: mis.id });
     }
     function missionProgress(a, mis, final) {
@@ -293,7 +384,7 @@
         return { value: q, goal: mis.count, done: q >= mis.count };
       }
       if (mis.type === "revenue") return { value: a.revenue, goal: mis.count, done: a.revenue >= mis.count };
-      if (mis.type === "research") return { value: 0, goal: 1, done: false, unsupported: true }; // research projects are not simulated yet
+      if (mis.type === "research") return { value: a.researched ? 1 : 0, goal: 1, done: !!a.researched }; // a new composition with the fair's ingredient tasted during the fair
       if (mis.type === "visitors") return { value: a.visitors, goal: mis.count, done: a.visitors >= mis.count };
       if (mis.type === "revenue_ratio") {
         var days = a.byDay.length, avg = days ? a.revenue / days : 0, ratio = a.baseline && a.baseline.revenue > 0 ? avg / a.baseline.revenue : null;
@@ -456,6 +547,7 @@
     function placePurchase(id, portions, emergency) {
       var ing = eng.ingredient(id);
       if (!isUnlocked(ing.id)) return { ok: false, reason: "locked" };
+      if (!inSeason(ing.id)) return { ok: false, reason: "season" };
       portions = Math.max(1, Math.floor(portions));
       if (emergency && (S.phase === "PLANNING" || S.emergencyToday >= 2)) return { ok: false, reason: "emergency_limit" };
       var disc = S.events.active.reduce(function (d, a) { var e = (eventDef(a.id) || {}).effect || {}; return (e.discount_ingredients || []).indexOf(id) >= 0 ? Math.max(d, e.purchase_discount || 0) : d; }, 0); // fair effect: cheaper local ingredient
@@ -660,11 +752,11 @@
        Money and RP are paid at the start, one project at a time, no cancelling. Day 1 is the day after the start;
        progress is counted after closing and the unlock applies from the next planning phase. */
     var RESEARCH = [
-      { id: "R1", name_ja: "食材調達", needs: ["G1"], cost: 30000, rp: 5, days: 2, effect_ja: "ライス・豚・エビ・白身魚・タルタル・海苔塩などを解放" },
-      { id: "R2", name_ja: "特殊食材", needs: ["G2", "R1"], cost: 80000, rp: 12, days: 3, effect_ja: "モッツァレラ・ブルーチーズ・アボカド・あんこ・納豆・たこ焼きを解放" },
+      { id: "R1", name_ja: "食材調達", needs: ["G1"], cost: 30000, rp: 5, days: 2, effect_ja: "ライス・豚・エビ・白身魚・タルタル・海苔塩などと、加古川の野菜・果物・米/小麦バンズ・海苔・味噌を解放" },
+      { id: "R2", name_ja: "特殊食材", needs: ["G2", "R1"], cost: 80000, rp: 12, days: 3, effect_ja: "モッツァレラ・ブルーチーズ・アボカド・あんこ・納豆・たこ焼きと加古川の栗を解放" },
       { id: "R3", name_ja: "高級食材", needs: ["G4", "R2"], cost: 200000, rp: 25, days: 5, effect_ja: "和牛などの高級食材を解放" },
       { id: "R4", name_ja: "高速厨房", needs: ["G3", "R1"], cost: 150000, rp: 20, days: 4, effect_ja: "大容量グリル・フライヤー（本店のグリルとフライヤーが各1台増える）" },
-      { id: "R5", name_ja: "地域開発", needs: ["G4", "R2"], cost: 120000, rp: 18, days: 3, effect_ja: "地域限定の仕入れ先（加古川の地域食材データ統合後に有効）" }
+      { id: "R5", name_ja: "地域開発", needs: ["G4", "R2"], cost: 120000, rp: 18, days: 3, effect_ja: "北部食肉卸から加古川和牛・志方牛カツ・牛ホルモン・味噌漬け牛肉を仕入れられる" }
     ];
     var GOALS = [
       { id: "G1", name_ja: "地元の人気店", cond_ja: "累計100注文完了" },
@@ -735,6 +827,11 @@
     }
     /* tasting a new burger composition (parts only: price / name changes do not count) gives 1 RP, max 3 a day */
     function recordTasting(parts) {
+      // fair "research" missions: tasting a new composition that uses the fair's discounted ingredient (ソース等) during the fair
+      S.events.active.forEach(function (a) {
+        var d = eventDef(a.id), ids = ((d && d.effect && d.effect.discount_ingredients) || []);
+        if (d && d.missions.some(function (mm) { return mm.type === "research"; }) && (parts || []).some(function (p) { return ids.indexOf(p.ingredient_id) >= 0 && /jam|sauce|demi|miso/.test(p.ingredient_id + eng.ingredient(p.ingredient_id).category); })) a.researched = a.researched || S.day;
+      });
       var sig = JSON.stringify((parts || []).map(function (p) { return [p.ingredient_id, p.quantity, p.method_id]; }));
       if (S.research.tastedDay !== S.day) { S.research.tastedDay = S.day; S.research.tastedToday = 0; }
       if (S.research.tasted[sig] || S.research.tastedToday >= 3) return false;
@@ -753,7 +850,22 @@
       var def = RESEARCH.filter(function (r) { return r.id === a.id; })[0];
       S.events.notices.push({ type: "research", id: a.id, day: S.day, message_ja: "研究「" + def.name_ja + "」が完了しました：" + def.effect_ja });
     }
-    function isUnlocked(ingId) { var u = eng.ingredient(ingId).unlock_id; return !u || S.research.unlockAll || !!S.research.done[u]; }
+    function isUnlocked(ingId) { var u = eng.ingredient(ingId).unlock_id; return !u || S.research.unlockAll || !!S.research.done[u] || !!(S.research.rewardUnlocks || {})[ingId]; }
+    /* seasonal ingredients (extension seasonal_rules): outside their game seasons they cannot be bought; stock already
+       bought stays usable until it expires. Ingredients without a rule are sold all year. */
+    var SEASON_KEY = { "春": "spring", "夏": "summer", "秋": "autumn", "冬": "winter" }, SEASON_JA = { spring: "春", summer: "夏", autumn: "秋", winter: "冬" };
+    function seasonRule(ingId) {
+      var hit = null;
+      (master.extensions || []).forEach(function (x) { x.seasonal_rules.forEach(function (r) { if (r.ingredient_ids.indexOf(ingId) >= 0) hit = r; }); });
+      return hit;
+    }
+    function inSeason(ingId, day) { var r = seasonRule(ingId); return !r || r.offseason_purchase || r.game_seasons.indexOf(SEASON_KEY[calendar(day == null ? S.day : day).season]) >= 0; }
+    function seasonLabel(ingId) { var r = seasonRule(ingId); return r ? r.game_seasons.map(function (k) { return SEASON_JA[k]; }).join("・") : null; }
+    function supplierOf(ingId) {
+      var id = eng.ingredient(ingId).supplier_id, hit = null; if (!id) return null;
+      (master.extensions || []).forEach(function (x) { x.suppliers.forEach(function (s) { if (s.id === id) hit = s; }); });
+      return hit;
+    }
 
     /* ---------- ads (progression_and_events.md §3) ----------
        Paid in cash and profit at contract, effective from the next day. The same ad cannot run twice at once; different
@@ -1157,11 +1269,11 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, equipmentSlotsUsed: equipmentSlotsUsed, EXPANSION_SLOTS: EXPANSION_SLOTS, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };
   }
 
-  return { createSim: createSim, pcgNew: pcgNew, pcgNext: pcgNext, sha256: sha256, canonical: canonical };
+  return { createSim: createSim, applyExtension: applyExtension, applyExtensionPacks: applyExtensionPacks, validateExtension: validateExtension, pcgNew: pcgNew, pcgNext: pcgNext, sha256: sha256, canonical: canonical };
 });

@@ -3,8 +3,10 @@
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, "data", f), "utf8"));
-const master = { ingredients: read("ingredients.json"), recipes: read("recipes_and_methods.json"), scoring: read("scoring_reference.json"), city: read("city_and_operations.json"), events: read("events.json") };
+const baseMaster = { ingredients: read("ingredients.json"), recipes: read("recipes_and_methods.json"), scoring: read("scoring_reference.json"), city: read("city_and_operations.json"), events: read("events.json") };
 const Sim = require(path.join(root, "prototype", "sim.js"));
+const kakogawa = read("kakogawa_local_foods.json");
+const master = Sim.applyExtension(baseMaster, kakogawa); // the game runs with the Kakogawa pack enabled
 let fail = 0;
 const check = (name, ok, extra) => { console.log((ok ? "ok   " : "FAIL ") + name + (extra ? "  " + extra : "")); if (!ok) fail++; };
 
@@ -108,7 +110,8 @@ const restock = (s) => {
   check("calendar: day1 = 1年目4月1日(月) 春", c1.year === 1 && c1.month === 4 && c1.dom === 1 && c1.weekdayJa === "月" && c1.season === "春");
   check("calendar: 30日 = 1 season, 120日 = 1 year", c31.season === "夏" && c31.month === 7 && c121.year === 2 && c121.month === 4 && E.dayOf(2, 4, 1) === 121);
   const sch = E.fairSchedule(1), fig = sch.find((x) => x.def.id === "fig_fair"), spring = sch.find((x) => x.def.id === "spring_new_life");
-  check("fair needing unmerged master items is pending", fig.status === "pending_master");
+  const figBase = Sim.createSim(baseMaster, { seed: 5 }).fairSchedule(1).find((x) => x.def.id === "fig_fair");
+  check("fair needing extension items is pending without the pack, upcoming with it", figBase.status === "pending_master" && fig.status === "upcoming", figBase.status + " / " + fig.status);
   const go = (sim, n) => { for (let i = 0; i < n; i++) { sim.runDay(); restock(sim); sim.nextDay(); } };
   // run to the day before the spring fair, announce it, then compare a run with notices taken (presentation shown) vs. never taken (skipped)
   go(E, spring.start - 1);
@@ -373,6 +376,50 @@ const restock = (s) => {
   check("save with IDs missing from the master is refused with the IDs", (() => { try { Sim.createSim(master, { seed: 1 }).load(bad); return false; } catch (e) { return /dragon_fruit_x/.test(e.message); } })());
   check("newer schema_version is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: 2 }); return false; } catch (e) { return /newer/.test(e.message); } })());
   check("older schema_version without a migration is refused", (() => { try { Sim.createSim(master, { seed: 1 }).load({ ...doc, schema_version: 0 }); return false; } catch (e) { return /migration/.test(e.message); } })());
+}
+
+// Kakogawa extension pack (kakogawa_local_foods.md §4–6)
+{
+  check("extension adds 26 ingredients and 18 recipes (84 / 42)", master.ingredients.ingredients.length === 84 && master.recipes.recipes.length === 42);
+  check("base master files are not changed by the pack", baseMaster.ingredients.ingredients.length === 58 && baseMaster.recipes.recipes.length === 24);
+  const dup = JSON.parse(JSON.stringify(kakogawa)); dup.ingredients.push({ ...dup.ingredients[0], id: "beef_patty" });
+  const badRef = JSON.parse(JSON.stringify(kakogawa)); badRef.recipes[0].parts[0].ingredient_id = "no_such_item"; badRef.ingredients[1].supplier_id = "nobody"; badRef.ingredients[2].unlock_id = "R9";
+  check("duplicate ingredient ID rejects the pack", (() => { try { Sim.applyExtension(baseMaster, dup); return false; } catch (e) { return /duplicate ingredient beef_patty/.test(e.message); } })());
+  const errs = Sim.validateExtension(baseMaster, badRef);
+  check("unknown ingredient / supplier / research are reported", errs.some((e) => /no_such_item/.test(e)) && errs.some((e) => /nobody/.test(e)) && errs.some((e) => /R9/.test(e)), errs.join(" | "));
+  const packed = Sim.applyExtensionPacks({ ...baseMaster, extension_packs: [dup] });
+  check("an invalid pack is skipped (base master, error kept)", packed.ingredients.ingredients.length === 58 && packed.extension_errors.length === 1);
+  const X = Sim.createSim(master, { seed: 2 });
+  check("reference recipe costs match expected_cost_yen", kakogawa.recipes.every((r) => X.engine.cost(r) === r.expected_cost_yen));
+  check("katsumeshi sauce is available from day 1, others are locked (R1/R2/R5)", X.isUnlocked("local_katsumeshi_demi") && !X.isUnlocked("local_egg") && !X.isUnlocked("local_chestnut") && !X.isUnlocked("local_wagyu_patty"));
+  X.state.research.done.R1 = 1;
+  check("R1 unlocks regional produce, not the chestnut or regional meat", X.isUnlocked("local_egg") && X.isUnlocked("shikata_rice_top") && !X.isUnlocked("local_chestnut") && !X.isUnlocked("shikata_beef_cutlet"));
+  X.state.research.done.R2 = 1; X.state.research.done.R5 = 1;
+  check("R2 unlocks the chestnut, R5 the regional meat", X.isUnlocked("local_chestnut") && X.isUnlocked("local_wagyu_patty") && X.isUnlocked("local_miso_beef"));
+  X.state.cash = 1e7;
+  const spring = X.placePurchase("shikata_fig", 5), berry = X.placePurchase("local_strawberry", 5), jam = X.placePurchase("shikata_fig_jam", 5);
+  check("figs cannot be bought in spring; strawberries and jam can", !spring.ok && spring.reason === "season" && berry.ok && jam.ok, JSON.stringify(spring));
+  X.state.day = 31;
+  check("figs can be bought in summer; strawberries cannot", X.placePurchase("shikata_fig", 5).ok && X.placePurchase("local_strawberry", 5).reason === "season");
+  check("seasons and suppliers are labelled", X.seasonLabel("local_chestnut") === "秋" && X.supplierOf("local_nori").district_id === "onoe" && X.supplierOf("beef_patty") === null);
+  check("local tag: base katsumeshi rule and full regional portion", X.isLocalItem("katsumeshi_v1") && X.isLocalItem("local_egg_burger_v1") && !X.isLocalItem("classic_v1"));
+  const pinch = X.engine.evaluate({ category: "burger", style: "savory_burger", parts: [{ ingredient_id: "bun_plain_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "beef_patty", quantity: 1, method_id: "griddle" }, { ingredient_id: "local_nori", quantity: 1, method_id: "ready" }, { ingredient_id: "bun_plain_top", quantity: 1, method_id: "toast" }] });
+  const half = X.engine.evaluate({ category: "burger", style: "savory_burger", parts: [{ ingredient_id: "local_durum_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "beef_patty", quantity: 1, method_id: "griddle" }, { ingredient_id: "bun_plain_top", quantity: 1, method_id: "toast" }] });
+  check("a pinch of a regional item or one regional bun half is not local", pinch.tags.indexOf("local") < 0 && half.tags.indexOf("local") < 0, pinch.tags + " / " + half.tags);
+  check("regional wagyu / Shikata cutlet are luxury, Shikata rice buns unusual", X.engine.evaluate(X.getRecipe("local_shikata_katsu_v1")).tags.join() === "unusual_bun,luxury,local");
+  const Y = Sim.createSim(master, { seed: 2 });
+  check("residents get +5 for a local product, drivers none, classic none", Y.localBonus("katsumeshi_v1", "family") === 5 && Y.localBonus("katsumeshi_v1", "driver") === 0 && Y.localBonus("classic_v1", "family") === 0);
+  Y.state.events.active.push({ id: "katsumeshi_fes", key: "x", start: 1, end: 3, sold: 0, soldBy: {}, revenue: 0, visitors: 0, byDay: [], missions: {}, bought: {}, boughtTimes: {} });
+  check("a regional fair adds +5 more (cap +10)", Y.localBonus("katsumeshi_v1", "family") === 10 && Y.localBonus("katsumeshi_v1", "driver") === 5);
+  const Z = Sim.createSim(master, { seed: 3 }), fig = Z.fairSchedule(1).find((x) => x.def.id === "fig_fair");
+  Z.state.day = fig.start; Z.state.events.active.push({ id: "fig_fair", key: "fig_fair:1", start: fig.start, end: fig.start + 9, sold: 0, soldBy: {}, revenue: 0, visitors: 0, byDay: [], missions: {}, bought: {}, boughtTimes: {} });
+  const act = Z.state.events.active[0], m4 = fig.def.missions.find((m) => m.type === "research");
+  check("fig fair research mission starts open", !Z.missionProgress(act, m4).done);
+  Z.recordTasting([{ ingredient_id: "bun_brioche_bottom", quantity: 1, method_id: "toast" }, { ingredient_id: "shikata_fig_jam", quantity: 15, method_id: "ready" }, { ingredient_id: "bun_brioche_top", quantity: 1, method_id: "toast" }]);
+  check("tasting a fig-sauce burger during the fair completes it", Z.missionProgress(act, m4).done);
+  // a save made with the base master (no pack) still loads with the pack enabled
+  const B0 = Sim.createSim(baseMaster, { seed: 4 }); B0.runDay();
+  check("a base-master save loads with the pack enabled", (() => { try { Sim.createSim(master, { seed: 4 }).load(B0.save("auto")); return true; } catch (e) { return e.message; } })() === true);
 }
 
 // menu / price / retire / player sets (ui_and_screen_flow UI03/06/14, product_development.md §8)

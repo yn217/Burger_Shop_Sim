@@ -18,6 +18,24 @@
   var PACKAGING = { burger: 10, side: 8, drink: 10, dessert: 10 };
   var MEAT = ["beef_patty", "wagyu", "pork_patty", "chicken_patty", "bacon", "beef_cutlet", "chicken_cutlet", "shrimp_cutlet", "white_fish"];
   var SWEET = ["chocolate", "whipped_cream", "anko", "strawberry", "pineapple", "bun_donut_top", "bun_donut_bottom"];
+  // Kakogawa extension (kakogawa_local_foods.md §5): regional meats / fruits / jams / chestnut join the existing sets
+  MEAT = MEAT.concat(["local_wagyu_patty", "local_wagyu_steak", "shikata_beef_cutlet", "local_beef_hormone", "local_miso_beef"]);
+  SWEET = SWEET.concat(["shikata_fig", "shikata_fig_jam", "local_strawberry", "local_strawberry_jam", "local_chestnut"]);
+  var LUXURY = ["wagyu", "local_wagyu_patty", "local_wagyu_steak", "shikata_beef_cutlet"];
+  var UNUSUAL_BUN = ["bun_donut_top", "bun_donut_bottom", "bun_rice_top", "bun_rice_bottom", "shikata_rice_top", "shikata_rice_bottom", "local_blackrice_top", "local_blackrice_bottom"];
+  /* local tag: beef cutlet + demi (base rule), or one full portion of any regional non-bun ingredient (meat, vegetable,
+     fruit, grain, nori, katsumeshi sauce ...), or a regional top AND bottom bun. A pinch of a regional item does not count. */
+  function isLocal(items) {
+    var ids = {}, top = false, bottom = false, main = false;
+    items.forEach(function (c) {
+      ids[c.ing.id] = true;
+      if (!c.ing.origin_type) return;
+      if (c.ing.category === "bun_top") top = true;
+      else if (c.ing.category === "bun_bottom") bottom = true;
+      else if (c.quantity >= c.ing.portion_quantity) main = true;
+    });
+    return (ids.beef_cutlet && ids.demi) || main || (top && bottom);
+  }
   var TAG_JA = { sweet_savory: "甘じょっぱ", unusual_bun: "変わりバンズ", giant: "デカ盛り", luxury: "高級", local: "ご当地", extreme_spicy: "激辛", unusual_pair: "奇抜な組合せ" };
 
   function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
@@ -75,11 +93,11 @@
       function any(list) { return list.some(function (id) { return ids[id]; }); }
       var tags = [];
       if (any(MEAT) && any(SWEET)) tags.push("sweet_savory");
-      if (any(["bun_donut_top", "bun_donut_bottom", "bun_rice_top", "bun_rice_bottom"])) tags.push("unusual_bun");
+      if (any(UNUSUAL_BUN)) tags.push("unusual_bun");
       var std = STANDARD_MASS[recipe.category];
       if (mass >= std * 2 || height >= 150) tags.push("giant");
-      if (ids.wagyu) tags.push("luxury");
-      if (ids.beef_cutlet && ids.demi) tags.push("local");
+      if (any(LUXURY)) tags.push("luxury");
+      if (isLocal(items)) tags.push("local");
       if (profile[5] >= 45 || hot >= 20) tags.push("extreme_spicy");
       if ((any(["beef_patty", "wagyu", "potato"]) && ids.chocolate) || (ids.natto && ids.blue_cheese)) tags.push("unusual_pair");
       return tags;

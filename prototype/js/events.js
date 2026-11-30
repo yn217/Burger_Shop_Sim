@@ -82,7 +82,7 @@
     if (m.type === "sell_kinds") return "対象商品を" + m.count + "種類販売する";
     if (m.type === "purchase") return (m.label_ja || m.ingredient_id) + "を" + m.count + (m.unit === "times" ? "回入荷する" : "個仕入れる");
     if (m.type === "revenue") return "期間中の売上を" + fmtYen(m.count) + "以上にする";
-    if (m.type === "research") return "「" + (m.label_ja || "") + "」の研究を完了する";
+    if (m.type === "research") return "「" + (m.label_ja || "") + "」を使った新作を試食する";
     return m.type;
   }
   function rewardText(r) {
@@ -203,7 +203,7 @@
     var S = sim(), s = schedule().filter(function (x) { return x.def.id === def.id && x.end >= S.state.day; })[0] || S.fairSchedule(curYear()).filter(function (x) { return x.def.id === def.id; })[0], a = s.live || s.result;
     return def.missions.map(function (m) {
       var p = a ? S.missionProgress(a, m, !!s.result) : null, done = a && a.missions[m.id];
-      return (done ? "✔ " : "□ ") + missionText(m) + (p && p.unsupported ? "（研究は未実装）" : p && m.type !== "revenue_ratio" ? "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）" : "") + "\n　報酬：" + rewardText(m.reward);
+      return (done ? "✔ " : "□ ") + missionText(m) + (p && m.type === "research" ? "（" + (p.done ? "達成" : "未達成") + "）" : p && m.type !== "revenue_ratio" ? "（" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + "）" : "") + "\n　報酬：" + rewardText(m.reward);
     }).join("\n");
   }
 
@@ -251,7 +251,7 @@
     if (notes) h += '<div class="evh-badge abs" ' + box(1484, 10, 32, 30) + ">" + notes + "</div>";
     h += '<button class="hit abs" ' + box(1404, 10, 116, 74) + ' data-ev="notices" aria-label="お知らせ"></button>';
     h += '<button class="hit abs" ' + box(1538, 10, 112, 74) + ' data-ev="settings" aria-label="設定"></button>';
-    h += '<div class="ev-yearpill abs" ' + box(598, 234, 168, 22) + ">（" + y + "年目：4月〜翌年3月）</div>";
+    h += '<div class="ev-yearpill abs" ' + box(598, 234, 168, 22) + ">" + y + "年目 4月〜翌3月</div>";
     // left menu (baked) → hit areas
     [["dashboard", 216], ["recipe", 283], ["inventory", 350], ["staff", 418], ["map", 485], ["research", 552], ["events", 622], ["report", 702], ["@save", 770]].forEach(function (m) {
       h += '<button class="hit abs" ' + box(16, m[1], 208, 58) + ' data-ev-go="' + m[0] + '"></button>';
@@ -264,13 +264,15 @@
       h += '<div class="mh' + (cur ? " cur" : "") + '" style="left:' + (X0 - 250 + i * CW) + "px;width:" + (CW - 4) + 'px">' + m + "月</div>";
       if (cur) h += '<div class="marker" style="left:' + (X0 - 250 + i * CW + CW / 2 - 13) + 'px"></div>';
     });
+    // names keep their line breaks (short_ja) and shrink so no line wraps inside the cell (icon about 25px + padding)
+    function cellFont(name, w) { var ls = name.split("\n"), n = Math.max.apply(null, ls.map(function (l) { return l.length; })); return Math.max(10, Math.min(ls.length > 2 ? 14 : 16, Math.floor((w - 32) / n))); }
     var used = {};
     sch.forEach(function (s) {
       var mi = MONTHS.indexOf(s.def.trigger.calendar.month), span = s.def.trigger.calendar.days > 10 ? 2 : 1;
       if (used[mi]) return; used[mi] = 1;
       var t = theme(s.def), name = s.def.short_ja || s.def.name_ja;
       h += '<button class="cell st-' + s.status + (f && f.def.id === s.def.id ? " feat" : "") + '" data-ev-open="' + s.def.id + '" style="left:' + (X0 - 250 + mi * CW) + "px;width:" + (CW * span - 4) + "px;background:" + t.cell + ";color:" + t.ink + '">' +
-        '<span class="ic">' + icon(s.def) + '</span><span class="nm' + (name.split("\n").length > 2 ? " l3" : "") + '">' + esc(name).replace(/\n/g, "<br>") + "</span>" + (s.status !== "upcoming" ? '<span class="tag">' + STATUS_JA[s.status] + "</span>" : "") + "</button>";
+        '<span class="ic">' + icon(s.def) + '</span><span class="nm" style="font-size:' + cellFont(name, CW * span - 4) + 'px">' + esc(name).replace(/\n/g, "<br>") + "</span>" + (s.status !== "upcoming" ? '<span class="tag">' + STATUS_JA[s.status] + "</span>" : "") + "</button>";
     });
     MONTHS.forEach(function (m, i) { if (!used[i]) h += '<div class="cell empty" style="left:' + (X0 - 250 + i * CW) + "px;width:" + (CW - 4) + 'px">—</div>'; });
     h += "</div>";
@@ -402,12 +404,15 @@
   function closeDetail() { $("#ev-detail").classList.add("hidden"); G.pause && G.pause(false); }
 
   /* ---------- EVT02 announcement modal (over the dimmed current screen) ---------- */
+  var TITLE_ART = { spring_new_life: "assets/events/titles/spring_new_life_title_wide.png" };
   function announceModal(n) {
     var S = sim(), def = S.eventDef(n.id), s = schedule().filter(function (x) { return x.def.id === n.id && x.start === n.start; })[0] || S.fairSchedule(G.cal(n.start).year).filter(function (x) { return x.def.id === n.id; })[0];
     var items = S.fairItems(def), a = s.live, m0 = def.missions.filter(function (m) { return m.type === "sell"; })[0];
     // plate = the 12_ mockup panel (character, frame, banner, labels, buttons); coordinates below are stage px
     var h = '<div class="eva-dim"></div><img class="eva-plate" src="placeholder/plate_event_announce.png" alt="">';
-    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + '><b>' + esc(def.name_ja) + "</b><em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
+    // title: the event's transparent title art when Codex has delivered one (mockup 21 lettering), else the name shrunk to fit 556px
+    var tArt = TITLE_ART[def.id], tFs = Math.min(84, Math.floor(556 / Math.max(1, def.name_ja.length)) + 3);
+    h += '<div class="eva-title abs" ' + box(410, 140, 556, 180) + ">" + (tArt ? '<b class="art"><img src="' + tArt + '" alt="' + esc(def.name_ja) + '"></b>' : '<b style="font-size:' + tFs + 'px">' + esc(def.name_ja) + "</b>") + "<em>" + (s.status === "active" ? "開催中" : STATUS_JA[s.status]) + "</em></div>";
     h += '<div class="eva-bubble abs" ' + box(88, 286, 152, 154) + ">" + esc(def.lead_ja) + "</div>";
     h += '<div class="eva-hero abs" ' + box(500, 300, 580, 296) + ">" + itemArt(items.filter(function (x) { return x.known; })[0] || items[0]) + "</div>";
     h += '<div class="eva-per abs" ' + box(1166, 192, 360, 44) + ">" + range(s) + "</div>";

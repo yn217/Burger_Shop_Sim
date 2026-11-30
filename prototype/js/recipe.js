@@ -33,15 +33,29 @@
   var STAGE_FIT = { bunW: 500, maxH: 430, bottom: 448, margin: 8, bunPx: 360, squash: .68 };
   var EMOJI = { protein: "🍖", cheese: "🧀", vegetable: "🥬", fruit: "🍓", sweet: "🍫", special: "⭐", sauce: "🥫", seasoning: "🧂", bun_top: "🍔", bun_bottom: "🍔" };
   var SPECIFIC_EMOJI = { chicken_patty: "🍗", bacon: "🥓", egg: "🍳", white_fish: "🐟", shrimp_cutlet: "🍤", pickle: "🥒", avocado: "🥑", pineapple: "🍍", strawberry: "🍓", anko: "🫘", whipped_cream: "🍦", chocolate: "🍫", natto: "🫘", takoyaki: "🐙", ketchup: "🍅", mayo: "🥚", tartar: "🥚", hot_sauce: "🌶", salt: "🧂", nori_salt: "🧂", mozzarella: "🧀", blue_cheese: "🧀" };
-  var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放" };
+  var UNLOCK_JA = { R1: "研究R1で解放", R2: "研究R2で解放", R3: "研究R3で解放", R4: "研究R4で解放", R5: "研究R5で解放" };
 
   var BUNS = [
     { key: "plain", name: "プレーンバンズ" },
     { key: "sesame", name: "ごまバンズ" },
     { key: "brioche", name: "ブリオッシュバンズ" },
     { key: "donut", name: "ドーナツバンズ", emoji: "🍩" },
-    { key: "rice", name: "ライスバンズ", emoji: "🍙" }
-  ];
+    { key: "rice", name: "ライスバンズ", emoji: "🍙" },
+    // Kakogawa extension buns (kakogawa_local_foods.md §2): separate top / bottom IDs
+    { key: "local_durum", name: "デュラム小麦バンズ", emoji: "🍞", top: "local_durum_top", bottom: "local_durum_bottom" },
+    { key: "shikata_rice", name: "志方米ライスバンズ", emoji: "🍙", top: "shikata_rice_top", bottom: "shikata_rice_bottom" },
+    { key: "local_blackrice", name: "紫黒米ライスバンズ", emoji: "🍙", top: "local_blackrice_top", bottom: "local_blackrice_bottom" }
+  ].filter(function (b) { return !b.top || M.ingredients.ingredients.some(function (i) { return i.id === b.top; }); });
+  function bunTop(b) { return b.top || "bun_" + b.key + "_top"; }
+  function bunBottom(b) { return b.bottom || "bun_" + b.key + "_bottom"; }
+  function bunByKey(k) { return BUNS.filter(function (b) { return b.key === k; })[0]; }
+  /* ご当地 filter + labels (kakogawa_local_foods.md §5: 食材一覧に「ご当地」フィルタ、由来、季節、仕入れ先、原価) */
+  var ORIGIN_JA = { city_production: "市内の生産", city_brand: "市の地域ブランド", city_processing: "市内の加工文化", food_culture: "郷土の食文化", fictional_derivative: "地域食材のゲーム用加工品" };
+  function isLocalIng(ing) { return !!ing.origin_type; }
+  function localNote(ing) {
+    var S = App.game && App.game.sim, sup = S && S.supplierOf(ing.id), sea = S && S.seasonLabel(ing.id);
+    return "ご当地：" + (ORIGIN_JA[ing.origin_type] || "") + (ing.origin_note ? "（" + ing.origin_note + "）" : "") + (sea ? "\n季節：" + sea + "のみ仕入れ可" : "") + (sup ? "\n仕入れ先：" + sup.name_ja + "（架空）" : "") + "\n原価：¥" + ing.portion_cost_yen;
+  }
   var TABS = [
     { key: "bun", label: "バンズ", art: "tab_buns" },
     { key: "patty", label: "パティ", art: "tab_patty", cats: ["protein"] },
@@ -66,7 +80,7 @@
   };
   var initialSig = JSON.stringify(R.layers);
 
-  function bunFamily() { return R.layers[0].ingredient_id.replace(/^bun_/, "").replace(/_top$/, ""); }
+  function bunFamily() { var id = R.layers[0].ingredient_id, b = BUNS.filter(function (x) { return bunTop(x) === id; })[0]; return b ? b.key : id.replace(/^bun_/, "").replace(/_top$/, ""); }
   function fillings() { return R.layers.length - 2; }
   function recipe() {
     return { category: "burger", style: hasSweetStyle() ? "sweet_burger" : "savory_burger", packaging_cost_yen: 10, parts: R.layers.slice().reverse() };
@@ -92,9 +106,9 @@
     render();
   }
   function setBun(fam) {
-    var top = "bun_" + fam + "_top", bottom = "bun_" + fam + "_bottom";
+    var bb = bunByKey(fam), top = bunTop(bb), bottom = bunBottom(bb);
     var ing = eng.ingredient(top);
-    if (App.locked(ing)) return App.toast(BUNS.filter(function (b) { return b.key === fam; })[0].name + "は" + UNLOCK_JA[ing.unlock_id] + "されます");
+    if (App.locked(ing)) return App.toast(bb.name + "は" + UNLOCK_JA[ing.unlock_id] + "されます");
     if (bunFamily() === fam) return;
     snapshot();
     R.layers[0] = part(top); R.layers[R.layers.length - 1] = part(bottom);
@@ -155,28 +169,39 @@
   function renderList() {
     var list = $("#ing-list"); list.innerHTML = "";
     var present = {}; R.layers.forEach(function (p) { present[p.ingredient_id] = true; });
+    var tabIngs = R.tab === "bun" ? BUNS.map(function (b) { return eng.ingredient(bunTop(b)); }) : M.ingredients.ingredients.filter(function (i) { var t = TABS.filter(function (x) { return x.key === R.tab; })[0]; return t.cats.indexOf(i.category) >= 0; });
+    var nLocal = tabIngs.filter(isLocalIng).length;
+    if (nLocal) {
+      var f = el("button", "ing-filter" + (R.localOnly ? " on" : ""), '<span class="box">' + (R.localOnly ? "✓" : "") + '</span>ご当地のみ表示<small>加古川の食材 ' + nLocal + "種</small>");
+      f.addEventListener("click", function () { R.localOnly = !R.localOnly; renderList(); list.scrollTop = 0; });
+      list.appendChild(f);
+    }
     if (R.tab === "bun") {
       var base = eng.ingredient("bun_plain_top").portion_cost_yen + eng.ingredient("bun_plain_bottom").portion_cost_yen;
       BUNS.forEach(function (b) {
-        var top = eng.ingredient("bun_" + b.key + "_top"), bot = eng.ingredient("bun_" + b.key + "_bottom");
+        var top = eng.ingredient(bunTop(b)), bot = eng.ingredient(bunBottom(b));
+        if (R.localOnly && !isLocalIng(top)) return;
         var diff = top.portion_cost_yen + bot.portion_cost_yen - base;
         var sel = bunFamily() === b.key, locked = App.locked(top);
         var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
-        var bart = art("bun_" + b.key + "_top");
+        var bart = art(bunTop(b));
         row.innerHTML = (bart ? '<img src="' + bart + '" alt="">' : '<span class="emoji">' + b.emoji + "</span>") +
           '<span class="name">' + esc(b.name) + "</span>" +
+          (isLocalIng(top) ? '<i class="loc">ご当地</i>' : "") +
           (sel ? '<span class="check">✓</span>' : '<span class="price">' + (locked ? "🔒 " + UNLOCK_JA[top.unlock_id] : diff > 0 ? "+¥" + diff : "±¥0") + "</span>");
+        if (isLocalIng(top)) row.title = localNote(top);
         row.addEventListener("click", function () { setBun(b.key); });
         list.appendChild(row);
       });
     } else {
       var tab = TABS.filter(function (t) { return t.key === R.tab; })[0];
-      M.ingredients.ingredients.filter(function (i) { return tab.cats.indexOf(i.category) >= 0; }).forEach(function (ing) {
+      tabIngs.filter(function (i) { return !R.localOnly || isLocalIng(i); }).forEach(function (ing) {
         var locked = App.locked(ing), sel = present[ing.id];
         var row = el("button", "ing-row" + (sel ? " selected" : "") + (locked ? " locked" : ""));
         row.innerHTML = pic(ing.id) + '<span class="name">' + esc(LIST_NAME[ing.id] || ing.name_ja) + "</span>" +
+          (isLocalIng(ing) ? '<i class="loc">ご当地</i>' : "") +
           '<span class="price">' + (locked ? "🔒 " + UNLOCK_JA[ing.unlock_id] : "+¥" + ing.portion_cost_yen) + "</span>";
-        row.title = locked ? UNLOCK_JA[ing.unlock_id] : "クリックで上バンズの下に追加";
+        row.title = (locked ? UNLOCK_JA[ing.unlock_id] : "クリックで上バンズの下に追加") + (isLocalIng(ing) ? "\n" + localNote(ing) : "");
         row.addEventListener("click", function () { addIngredient(ing.id); });
         list.appendChild(row);
       });

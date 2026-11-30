@@ -22,6 +22,15 @@
     var src = M.art && M.art[ing.id];
     return src ? '<img class="inv-row-art" src="' + esc(src) + '" alt="">' : '<span class="inv-row-art inv-row-fallback" aria-hidden="true">' + (ROW_FALLBACK[ing.category] || "🍽") + "</span>";
   }
+  /* long regional names: break only at word boundaries (加古川産|イチゴ, not 加古川産イチ|ゴ) and shrink so the longest
+     piece fits the ~103px title column */
+  var NAME_BREAK = /(かつめし風|加古川産|加古川の|加古川沖の|加古川|志方米|志方牛|志方|紫黒米|デュラム|小麦|ライス|バンズ|味噌漬け|仕込み|ネギニラ風|いちじく風?|イチゴ|海苔)/g;
+  function titleFit(name) {
+    if (!/^(加古川|志方|紫黒米|かつめし)/.test(name)) return ">" + esc(name);
+    var parts = name.replace(NAME_BREAK, "$1").split("").filter(Boolean);
+    var longest = Math.max.apply(null, parts.map(function (x) { return x.length; }));
+    return ' style="word-break:keep-all;font-size:' + Math.max(14, Math.min(20, Math.floor(104 / longest))) + 'px">' + parts.map(esc).join("<wbr>");
+  }
   function liveCards() {
     var sim = App.game && App.game.sim; if (!sim) return;
     CARD_ID.forEach(function (id, i) {
@@ -59,7 +68,8 @@
     h += '<select class="abs inv-sel" ' + box(334, 215, 150, 30) + ' id="inv-filter" aria-label="表示"><option>在庫あり</option><option>すべて</option><option>残りわずか</option></select>';
     h += tx(522, 214, 90, 32, "並び替え：", "w", "font-size:18px");
     h += '<select class="abs inv-sel" ' + box(614, 215, 172, 30) + ' aria-label="並び替え"><option>カテゴリ順</option><option>在庫が少ない順</option><option>鮮度順</option></select>';
-    h += tx(900, 214, 216, 32, '<span id="inv-count">全58種類中 44種類を表示</span>', "r w", "font-size:16px");
+    h += '<button class="abs inv-local" ' + box(796, 214, 104, 32) + ' data-invlocal="1" title="加古川のご当地食材だけを表示">ご当地</button>';
+    h += tx(900, 214, 216, 32, '<span id="inv-count">全' + M.ingredients.ingredients.length + '種類中 44種類を表示</span>', "r w", "font-size:16px");
     h += '<div id="inv-cards"></div><div id="inv-list" class="abs hidden" ' + box(252, 256, 880, 586) + "></div>";
     h += tx(1214, 150, 120, 30, "倉庫の状況", "w", "font-size:21px;font-weight:900");
     h += tx(1170, 192, 290, 30, '使用容量 <b style="font-size:23px;margin-left:12px">1,820 / 2,400</b>', "", "font-size:17px");
@@ -90,10 +100,11 @@
     renderCards(); renderOrder(); renderSuppliers(); renderCats();
     App.onShow.inventory = function () { liveCards(); if (!INV.order.length) INV.order = recommendedList(); renderCards(); renderOrder(); };
     view.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-invcat],[data-invtab],[data-supplier],[data-inv],[data-step],[data-del],[data-add]"); if (!t) return;
+      var t = e.target.closest("[data-invlocal],[data-invcat],[data-invtab],[data-supplier],[data-inv],[data-step],[data-del],[data-add]"); if (!t) return;
       var d = t.dataset;
       if (d.invcat) { INV.cat = Number(d.invcat); renderCats(); renderCards(); App.$("#inv-list").scrollTop = 0; }
       else if (d.invtab) { var k = Number(d.invtab); if (k) App.modal(["", "仕入れ発注", "仕入れ履歴", "価格動向"][k], ["", "発注リストを編集して「この内容で発注する」で確定します。", "直近の発注：4/11 ¥48,200 ／ 4/10 ¥51,900 ／ 4/9 ¥39,600", "レタス +8%（天候）、ビーフパティ ±0%、チーズ −3%"][k]); }
+      else if (d.invlocal) { INV.local = !INV.local; renderCards(); }
       else if (d.supplier) { INV.supplier = Number(d.supplier); renderSuppliers(); }
       else if (d.step) { var o = INV.order[Number(d.i)]; o[1] = Math.max(0, o[1] + Number(d.step) * 5); renderOrder(); }
       else if (d.del) { INV.order.splice(Number(d.del), 1); renderOrder(); }
@@ -104,7 +115,7 @@
         var sim = App.game.sim, open = App.game.isRunning();
         App.confirm(open ? "緊急発注の確認" : "発注の確認", "仕入れ先：" + INV.suppliers[INV.supplier][0] + "\n合計：" + fmtYen(open ? Math.round(tot * 1.25) : tot) + (open ? "（営業中の緊急発注：単価1.25倍・1時間後入荷・1日2回まで）" : "\n納品：翌朝"), "発注する", function () {
           var paid = 0, failed = [];
-          INV.order.forEach(function (o) { if (!o[4]) { failed.push(o[0]); return; } var r = sim.placePurchase(o[4], o[1], open); if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + { cash: "資金不足", locked: "未解放", emergency_limit: "緊急発注の上限" }[r.reason] + "）"); });
+          INV.order.forEach(function (o) { if (!o[4]) { failed.push(o[0]); return; } var r = sim.placePurchase(o[4], o[1], open); if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + { cash: "資金不足", locked: "未解放", emergency_limit: "緊急発注の上限", season: "季節外" }[r.reason] + "）"); });
           INV.order = []; renderOrder(); App.game.notify();
           App.toast("発注しました（" + fmtYen(paid) + "）" + (failed.length ? "　未発注：" + failed.join("、") : ""));
         });
@@ -121,7 +132,8 @@
   }
   function renderCards() {
     var wrap = App.$("#inv-cards"), list = App.$("#inv-list");
-    if (INV.cat === 0) {
+    var lb = App.$("[data-invlocal]"); if (lb) lb.classList.toggle("on", !!INV.local);
+    if (INV.cat === 0 && !INV.local) {
       list.classList.add("hidden");
       var h = "";
       INV.cards.forEach(function (c, i) {
@@ -134,19 +146,21 @@
         h += '<button class="abs inv-add" ' + box(x + 4, y + 4, 204, low - y + 108) + ' data-add="' + esc(c[1]) + '" title="クリックで発注リストに追加" aria-label="' + esc(c[1]) + 'を発注リストに追加"></button>';
       });
       wrap.innerHTML = h;
-      App.$("#inv-count").textContent = "全58種類中 44種類を表示";
+      App.$("#inv-count").textContent = "全" + M.ingredients.ingredients.length + "種類中 44種類を表示";
     } else {
       wrap.innerHTML = "";
       var cats = INV.cats[INV.cat][1];
-      var items = M.ingredients.ingredients.filter(function (i) { return cats.indexOf(i.category) >= 0; });
+      var items = M.ingredients.ingredients.filter(function (i) { return (!cats || cats.indexOf(i.category) >= 0) && (!INV.local || i.origin_type); });
       list.classList.remove("hidden");
       list.innerHTML = items.map(function (ing) {
-        var locked = App.locked(ing);
+        var locked = App.locked(ing), sim = App.game.sim, off = !locked && !sim.inSeason(ing.id), sea = sim.seasonLabel(ing.id), sup = sim.supplierOf(ing.id);
         var prep = ing.category === "side_base" && (ing.allowed_methods || []).indexOf("fry") >= 0 ? "未調理・冷凍" : ing.category === "soup_base" && (ing.allowed_methods || []).indexOf("steam") >= 0 ? "加熱前・冷蔵" : (({ ambient: "常温", chilled: "冷蔵", frozen: "冷凍" }[ing.storage] || ing.storage) + "・期限" + ing.expiry_days + "日");
         var titleClass = ing.id === "onion_ring" ? " inv-row-title-tight" : ing.id === "corn_soup" ? " inv-row-title-soup" : "";
-        return '<button class="inv-row' + (locked ? " locked" : "") + '" data-add="' + esc(ing.name_ja) + '">' + rowThumb(ing) + '<b class="inv-row-title' + titleClass + '">' + esc(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : "＋ 発注") + "</em></button>";
+        if (ing.origin_type) prep = (sup ? sup.name_ja : "地域の仕入れ先") + (sea ? "・" + sea + "のみ" : "");
+        var tip = ing.origin_type ? ' title="ご当地食材' + (sup ? "&#10;仕入れ先：" + esc(sup.name_ja) + "（架空・納期" + sup.lead_days + "日）" : "") + (sea ? "&#10;季節：" + sea + "（季節外は仕入れ不可。在庫は期限内なら使えます）" : "") + '"' : "";
+        return '<button class="inv-row' + (locked || off ? " locked" : "") + (ing.origin_type ? " local" : "") + '" data-add="' + esc(ing.name_ja) + '"' + tip + '>' + rowThumb(ing) + '<b class="inv-row-title' + titleClass + '"' + titleFit(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : off ? "季節外" : "＋ 発注") + "</em></button>";
       }).join("") || '<p class="inv-empty">このカテゴリの食材はありません</p>';
-      App.$("#inv-count").textContent = "全58種類中 " + items.length + "種類を表示";
+      App.$("#inv-count").textContent = "全" + M.ingredients.ingredients.length + "種類中 " + items.length + "種類を表示";
     }
   }
   function addToOrder(name) {
@@ -155,6 +169,7 @@
     if (!ing) return App.toast(name + "は食材マスタ未登録のため発注できません");
     name = ing.name_ja;
     if (ing && App.locked(ing)) return App.toast(name + "は研究" + ing.unlock_id + "で解放されます");
+    if (ing && !App.game.sim.inSeason(ing.id)) return App.toast(name + "は" + App.game.sim.seasonLabel(ing.id) + "だけ仕入れられます");
     var o = INV.order.filter(function (r) { return r[0] === name; })[0];
     if (o) o[1] += 10;
     else INV.order.push([name, 10, "食", ing.portion_cost_yen, ing.id]);
