@@ -175,3 +175,13 @@
 .pd-recipe li { display: flex; justify-content: space-between; padding: 7px 4px; border-bottom: 1px dashed #e0c9a0; font-size: 18px; }
 .pd-recipe li em { font-style: normal; color: #7a5a3a; font-size: 16px; }
 .pd-recipe p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: #6a4a2a; }
+
+/* UI11 配置図 tabs + isometric layout */
+.eq-tabs { float: right; display: flex; gap: 6px; margin-top: -2px; }
+.eq-tabs button { padding: 2px 14px; border-radius: 14px; background: #fff6e2; box-shadow: inset 0 0 0 2px #c4a274; color: #5a3a1e; font-size: 15px; font-weight: 900; }
+.eq-tabs button.on { background: #c4301f; color: #fff; box-shadow: none; }
+.eq-isowrap { position: absolute; inset: 46px 0 0; display: flex; flex-direction: column; align-items: center; }
+.eq-iso { width: 1060px; height: 600px; }
+.eq-legend { margin: 0; font-size: 15px; font-weight: 800; color: #4a3220; display: flex; gap: 6px; align-items: center; }
+.eq-legend i { display: inline-block; width: 18px; height: 14px; border-radius: 3px; margin-left: 10px; }
+.eq-legend i.dash { border: 2px dashed #c4301f; background: rgba(255,255,255,.5); }

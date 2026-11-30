@@ -11,7 +11,56 @@
   };
   // tile footprints from map_and_store_layout.md §3 (others 1×1)
   var SIZE = { grill: "2×1", fryer: "2×1", worktop: "2×1", seats: "2×2" };
-  var EQ = { sel: "grill" };
+  var EQ = { sel: "grill", view: "list" };
+
+  /* ---------- 配置図: the small store's fixed 12×8 tile layout (map_and_store_layout.md §3) ----------
+     2:1 isometric, tile(x,y) → screen((x−y)·W/2, (x+y)·H/2) with W:H = 2:1, scaled to the panel. Zones: kitchen y=0–2,
+     staff aisle y=3, customer area y=4–7; entrance (0,4), register (4,4), pick-up (5,4). The spec fixes those points and
+     the footprints; the other positions below are this prototype's choice (spec gap). Four expansion slots sit at the
+     kitchen's right end and bought equipment fills them in order. R4 adds grill/fryer capacity in place (no slot). */
+  var LAYOUT = [
+    ["grill", 0, 0, 2, 1], ["fryer", 2, 0, 2, 1], ["toaster", 4, 0, 1, 1], ["worktop", 5, 0, 2, 1], ["drink_machine", 7, 0, 1, 1],
+    ["fridge", 0, 2, 1, 1], ["freezer", 1, 2, 1, 1], ["packaging", 6, 2, 1, 1], ["register", 4, 4, 1, 1], ["seats", 7, 5, 2, 2], ["seats", 9, 5, 2, 2]
+  ];
+  var SLOT_POS = [[9, 0], [10, 0], [11, 0], [9, 2]];
+  var EQ_COLOR = { grill: "#6d6a68", fryer: "#8d8a86", toaster: "#b9a58a", worktop: "#c9c2b6", drink_machine: "#4f7fb0", fridge: "#d9e3ea", freezer: "#bcd3e6",
+    packaging: "#d8b27a", register: "#c4301f", seats: "#a8743f", blender: "#e58fb0", soup_warmer: "#c9883a", oven: "#7a4a2a" };
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * k))); }); return "rgb(" + c.join(",") + ")"; }
+  function extrasBought() { // units bought into expansion slots, in a stable order
+    var S = sim(), st = S.state, init = S.store.equipment, r4 = st.research.done.R4 ? { grill: 1, fryer: 1 } : {}, out = [];
+    M.city.equipment.forEach(function (e) { var n = (st.equipment[e.id] || 0) - (init[e.id] || 0) - (r4[e.id] || 0); for (var i = 0; i < n; i++) out.push(e.id); });
+    return out.slice(0, S.EXPANSION_SLOTS);
+  }
+  function layoutSvg() {
+    var W = 96, H = 48, ox = 8 * W / 2 + 40, oy = 90, JA = App.JA_EQ || {};
+    function P(x, y) { return [ox + (x - y) * W / 2, oy + (x + y) * H / 2]; }
+    function poly(pts, fill, extra) { return '<polygon points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="' + fill + '"' + (extra || "") + "/>"; }
+    function txt(pt, t, col) { return '<text x="' + pt[0].toFixed(1) + '" y="' + (pt[1] + 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + col + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + esc(t) + "</text>"; }
+    var g = "", wallH = 70;
+    g += poly([P(0, 0), P(12, 0), [P(12, 0)[0], P(12, 0)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#e9dcc4", ' stroke="#b89a70"');
+    g += poly([P(0, 0), P(0, 8), [P(0, 8)[0], P(0, 8)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#dccbad", ' stroke="#b89a70"');
+    for (var y = 0; y < 8; y++) for (var x = 0; x < 12; x++) {
+      var zone = y <= 2 ? ((x + y) % 2 ? "#cfd3d6" : "#c2c7cb") : y === 3 ? "#e6dfd2" : ((x + y) % 2 ? "#d9a86c" : "#cf9c5f");
+      g += poly([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)], zone, ' stroke="rgba(90,60,30,.25)" stroke-width="1"');
+    }
+    function block(id, x, y, w, d, hgt, label, dashed) {
+      var base = [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], mid = P(x + w / 2, y + d / 2);
+      if (dashed) return poly(base, "rgba(255,255,255,.35)", ' stroke="#c4301f" stroke-width="2.5" stroke-dasharray="8 6"') + txt(mid, label, "#c4301f");
+      var top = base.map(function (q) { return [q[0], q[1] - hgt]; }), c = EQ_COLOR[id] || "#9a8f80";
+      return poly([base[3], base[2], top[2], top[3]], shade(c, .78), ' stroke="rgba(0,0,0,.35)"') +
+        poly([base[1], base[2], top[2], top[1]], shade(c, .62), ' stroke="rgba(0,0,0,.35)"') +
+        poly(top, shade(c, 1.08), ' stroke="rgba(0,0,0,.35)"') + txt([mid[0], mid[1] - hgt], label, "#1e140c");
+    }
+    var items = LAYOUT.map(function (l) { return { id: l[0], x: l[1], y: l[2], w: l[3], d: l[4] }; }), ex = extrasBought();
+    SLOT_POS.forEach(function (q, i) { items.push(ex[i] ? { id: ex[i], x: q[0], y: q[1], w: 1, d: 1, slot: i + 1 } : { id: "slot", x: q[0], y: q[1], w: 1, d: 1, slot: i + 1, empty: true }); });
+    items.sort(function (a, b) { return (a.x + a.y + a.w + a.d) - (b.x + b.y + b.w + b.d); }); // back to front
+    items.forEach(function (it) {
+      if (it.empty) g += block("slot", it.x, it.y, 1, 1, 0, "増設" + it.slot, true);
+      else g += block(it.id, it.x, it.y, it.w, it.d, it.id === "seats" ? 18 : it.id === "register" ? 34 : 30, (JA[it.id] || it.id).replace(/（.*/, "") + (it.slot ? "＋" : ""));
+    });
+    g += txt(P(0.5, 4.5), "入口", "#2f6f2a") + txt(P(5.5, 4.5), "受取", "#3b2414") + txt(P(6, 3.5), "スタッフ通路", "#6b5a48");
+    return '<svg class="eq-iso" viewBox="0 0 1060 600" aria-label="店内配置図">' + g + "</svg>";
+  }
 
   function capacity(e) {
     if (e.storage_capacity_portions) return "保管 " + e.storage_capacity_portions + "食分";
@@ -36,13 +85,19 @@
     h += '<div class="mg-tile abs" ' + box(712, 74, 260, 60) + "><span>資金</span><b>¥" + Math.round(st.cash).toLocaleString("ja-JP") + "</b></div>";
     h += '<p class="mg-note abs" style="left:990px;top:76px;width:650px;bottom:auto;color:#f3e3c2;font-weight:700">小型店の固定レイアウトに増設枠が4つあります。設備を1台買うごとに1枠使います（研究R4の大容量化は枠を使いません）。設備は営業中も購入でき、その場で使えます。</p>';
     // table
-    h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）</div><div class="eq-list">';
+    var tabs = '<span class="eq-tabs"><button data-eqview="list" class="' + (EQ.view === "list" ? "on" : "") + '">一覧</button><button data-eqview="layout" class="' + (EQ.view === "layout" ? "on" : "") + '">配置図</button></span>';
+    if (EQ.view === "layout") {
+      h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（小型店 12×8タイル・増設枠 ' + used + " / " + max + "）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
+        '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i class="dash"></i>空きの増設枠（購入すると順に置かれます）</p></div></div>';
+    } else {
+    h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
     h += '<div class="eq-row eq-head"><span class="n">設備</span><span class="u">用途</span><span class="c">能力</span><span class="z">大きさ</span><span class="p">価格</span><span class="k">設置</span><span class="b"></span></div>';
     M.city.equipment.forEach(function (e) {
       var n = st.equipment[e.id] || 0, why = S.canBuyEquipment(e.id), need = usedBy(e.id).length;
       h += '<div class="eq-row' + (EQ.sel === e.id ? " on" : "") + (n ? "" : " none") + '" data-eq="' + e.id + '"><span class="n">' + esc(JA[e.id] || e.id) + '</span><span class="u">' + esc(USE_JA[e.id] || "") + '</span><span class="c">' + capacity(e) + '</span><span class="z">' + (SIZE[e.id] || "1×1") + '</span><span class="p">' + fmtYen(e.price_yen) + '</span><span class="k">' + (n ? n + "台" : "なし") + (need ? '<small>使用 ' + need + '品</small>' : "") + '</span><span class="b"><button class="mg-mini" data-buy="' + e.id + '"' + (why ? ' disabled title="' + esc(why) + '"' : "") + ">購入</button></span></div>";
     });
     h += "</div></div>";
+    }
     // detail + warnings
     var e = M.city.equipment.filter(function (x) { return x.id === EQ.sel; })[0], users = usedBy(EQ.sel), why = S.canBuyEquipment(EQ.sel);
     h += '<div class="mg-panel abs" ' + box(1130, 146, 518, 330) + '><div class="mg-hd">' + esc(JA[e.id] || e.id) + '</div><div class="eq-in">' +
@@ -72,6 +127,7 @@
     var s = document.getElementById("view-equipment");
     if (!s) { s = document.createElement("section"); s.id = "view-equipment"; s.className = "screen view hidden mg-view"; s.dataset.chrome = "dark"; document.getElementById("toast").before(s); }
     s.addEventListener("click", function (ev) {
+      var v = ev.target.closest("[data-eqview]"); if (v) { EQ.view = v.dataset.eqview; build(); return; }
       var b = ev.target.closest("[data-buy]"); if (b) { if (!b.disabled) buy(b.dataset.buy); return; }
       var r = ev.target.closest("[data-eq]"); if (r) { EQ.sel = r.dataset.eq; build(); }
     });
