@@ -300,6 +300,18 @@
       slots = slots.filter(function (sl) { return !by[sl.v] || !by[sl.v].drop; }).map(function (sl) { return by[sl.v] ? Object.assign({}, sl, by[sl.v]) : sl; });
       spec.png.forEach(function (o) { if (!o.drop && !spec.slots.some(function (sl) { return sl.v === o.v; })) slots.push(o); });
     }
+    // Codex's runtime PNGs drop the baked left nav and widen the content band: x' = (x - a) * r / (r - a) for boxes centred in band y (x past r stays);
+    // the table keeps mockup coordinates because make_plates.py paints the original mockups with it
+    var pm = png && spec.pngMap, hits = spec.hits || [];
+    function remap(b) {
+      if (!pm) return b; var cy = (b[1] + b[3]) / 2; if (cy < pm.y[0] || cy > pm.y[1]) return b;
+      var f = function (x) { return x >= pm.r ? x : Math.round((x - pm.a) * pm.r / (pm.r - pm.a)); };
+      return [f(b[0]), b[1], f(b[2]), b[3]];
+    }
+    if (png) {
+      slots = slots.map(function (sl) { return sl.box && !(spec.png || []).some(function (o) { return o.v === sl.v && o.box; }) ? Object.assign({}, sl, { box: remap(sl.box) }) : sl; }).filter(function (sl) { return !sl.box || sl.box[2] > 20; });
+      hits = hits.map(function (t) { return Object.assign({}, t, { box: remap(t.box) }); }).filter(function (t) { return t.box[2] > 20 && !(spec.pngNav && t.box[2] <= spec.pngNav); });
+    }
     var h = '<div class="evd-back" data-evd="close"></div><div class="evd evd-slots" style="background-image:url(' + (png ? "assets/events/detail/" + id + ".png" : "placeholder/plate_evt_" + id + ".jpg") + ')">';
     slots.forEach(function (sl) {
       if (sl.v === "-") return;
@@ -309,7 +321,7 @@
         (v.dots ? v.dots.map(function (on, i) { return '<s class="' + (on ? "on" : "") + '" style="left:' + ((v.pos ? v.pos[i] : i / (v.dots.length - 1)) * 100) + '%"></s>'; }).join("") : "") + "</div>";
       else h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '">' + esc(String(v)) + "</div>";
     });
-    (spec.hits || []).forEach(function (t) {
+    hits.forEach(function (t) {
       var b = t.box;
       h += '<button class="sl-hit" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + (b[2] - b[0]) + "px;height:" + (b[3] - b[1]) + 'px" ' + (t.go ? 'data-evd="go" data-go-to="' + t.go + '"' : 'data-evd="' + t.evd + '"') + ' aria-label="' + (t.go || t.evd) + '"></button>';
     });

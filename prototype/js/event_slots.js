@@ -4,6 +4,7 @@
  * fill: "flat" (colour or sampled) / "ring" (interpolate neighbours). v: value key (see events.js slotValue). */
 window.EVT_SLOTS = {
   "strawberry_fair": {
+    "pngMap": {"y": [54, 1310], "a": 95, "r": 1199},
     "src": "events/19_event_strawberry_fig_sweets",
     "slots": [
       { "v": "year", "box": [318, 8, 380, 42], "fill": "flat", "color": [88, 59, 37], "cls": "top c", "fs": 21 },
@@ -47,6 +48,7 @@ window.EVT_SLOTS = {
     ]
   },
   "autumn_fair": {
+    "pngMap": {"y": [70, 860], "a": 180, "r": 1199},
     "src": "events/16_event_rice_fair",
     "slots": [
       { "v": "date", "box": [232, 9, 406, 52], "fill": "flat", "cls": "top c", "fs": 17 },
@@ -86,6 +88,7 @@ window.EVT_SLOTS = {
     ]
   },
   "spring_gourmet": {
+    "pngMap": {"y": [130, 1005], "a": 126, "r": 765},
     "src": "events/14_event_gourmet_fair",
     "slots": [
       { "v": "date_ym", "box": [88, 8, 256, 38], "fill": "flat", "color": [60, 42, 20], "cls": "top c", "fs": 21 },
@@ -128,6 +131,7 @@ window.EVT_SLOTS = {
     ]
   },
   "fig_fair": {
+    "pngMap": {"y": [70, 715], "a": 132, "r": 1199},
     "src": "events/15_event_fig_harvest",
     "slots": [
       { "v": "date", "box": [266, 12, 456, 44], "fill": "flat", "color": [249, 245, 239], "cls": "light", "fs": 21 },
@@ -169,6 +173,7 @@ window.EVT_SLOTS = {
     ]
   },
   "river_marche": {
+    "pngMap": {"y": [130, 1005], "a": 124, "r": 770},
     "src": "events/22_event_riverside_marche",
     "slots": [
       {"v": "date", "box": [92, 4, 306, 40], "fill": "flat", "fs": 17, "cls": "top c", "color": [58, 34, 14]},
@@ -199,6 +204,7 @@ window.EVT_SLOTS = {
     "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "river_festival": {
+    "pngMap": {"y": [130, 1005], "a": 110, "r": 770},
     "src": "events/23_event_riverside_festival",
     "slots": [
       {"v": "date", "box": [86, 4, 394, 40], "fill": "flat", "fs": 18, "cls": "top c", "color": [58, 34, 14]},
@@ -231,6 +237,7 @@ window.EVT_SLOTS = {
     "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "katsumeshi_fes": {
+    "pngNav": 130,
     "src": "events/24_event_katsumeshi_festival",
     "png": [
       {"v": "date", "drop": true},
@@ -239,7 +246,10 @@ window.EVT_SLOTS = {
       {"v": "dom_day", "box": [229, 6, 256, 36], "fs": 13, "cls": "top c"},
       {"v": "left_text_dh", "drop": true},
       {"v": "left_d", "box": [1013, 143, 1052, 168], "fs": 18, "cls": "dark c"},
-      {"v": "left_h", "box": [1080, 143, 1117, 168], "fs": 18, "cls": "dark c"}
+      {"v": "left_h", "box": [1080, 143, 1117, 168], "fs": 18, "cls": "dark c"},
+      {"v": "price0", "box": [85, 966, 181, 994]},
+      {"v": "price1", "box": [325, 966, 425, 994]},
+      {"v": "price2", "box": [563, 966, 663, 994]}
     ],
     "slots": [
       {"v": "date", "box": [86, 4, 388, 40], "fill": "flat", "fs": 18, "cls": "top c", "color": [58, 34, 14]},
@@ -275,6 +285,7 @@ window.EVT_SLOTS = {
     "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "summer_burger_fair": {
+    "pngNav": 130,
     "src": "events/20_event_summer_burger_fair",
     "png": [
       {"v": "left_text", "box": [942, 139, 1170, 171], "fs": 19, "cls": "white c"}
@@ -304,6 +315,7 @@ window.EVT_SLOTS = {
     "hits": [{"go": "analysis", "box": [6, 180, 124, 262]}, {"go": "recipe", "box": [6, 266, 124, 350]}, {"go": "inventory", "box": [6, 354, 124, 440]}, {"go": "dashboard", "box": [6, 444, 124, 530]}, {"go": "research", "box": [6, 536, 124, 622]}, {"go": "events", "box": [6, 630, 124, 722]}, {"go": "map", "box": [6, 734, 124, 818]}, {"evd": "rewards", "box": [1064, 584, 1174, 624]}, {"evd": "missions", "box": [846, 914, 1130, 954]}, {"evd": "close", "box": [20, 1222, 182, 1292]}, {"evd": "edit", "box": [428, 1212, 612, 1300]}, {"evd": "missions", "box": [614, 1212, 798, 1300]}, {"evd": "rewards", "box": [800, 1212, 994, 1300]}, {"evd": "cal", "box": [996, 1212, 1186, 1300]}]
   },
   "egg_tomato_fair": {
+    "pngMap": {"y": [70, 1110], "a": 106, "r": 1199},
     "src": "events/17_event_egg_tomato_fair",
     "slots": [
       {"v": "day_n", "box": [340, 8, 458, 38], "fill": "flat", "fs": 20, "cls": "top c"},
@@ -339,6 +351,7 @@ window.EVT_SLOTS = {
     "hits": [{"go": "dashboard", "box": [0, 100, 104, 190]}, {"go": "recipe", "box": [0, 194, 104, 286]}, {"go": "inventory", "box": [0, 290, 104, 380]}, {"go": "research", "box": [0, 384, 104, 476]}, {"go": "map", "box": [0, 480, 104, 572]}, {"evd": "cal", "box": [0, 584, 104, 680]}, {"go": "analysis", "box": [0, 688, 104, 782]}, {"go": "product", "box": [0, 788, 104, 886]}, {"evd": "missions", "box": [660, 660, 1190, 896]}, {"go": "recipe", "box": [1048, 682, 1168, 724]}, {"go": "inventory", "box": [130, 900, 640, 1100]}, {"evd": "rewards", "box": [660, 900, 1190, 1100]}, {"go": "operation", "box": [838, 1134, 1186, 1278]}]
   },
   "meat_offal_fes": {
+    "pngMap": {"y": [70, 910], "a": 107, "r": 1199},
     "src": "events/18_event_meat_offal_festival",
     "slots": [
       {"v": "rank_lv", "box": [322, 12, 404, 48], "fill": "flat", "fs": 17, "cls": "top c"},
