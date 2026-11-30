@@ -1,0 +1,1398 @@
+{
+  "schema_version": 1,
+  "status": "draft_integrated_assets",
+  "assets": [
+    {
+      "asset_id": "food_bun_plain_top",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_plain_top",
+      "variant": "top",
+      "path": "prototype/assets/ingredients/bun_plain_top.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        127
+      ],
+      "anchor_bottom": [
+        256,
+        384
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "8ca2c746c4b53f993ad78302a42b54ef351128f381712926d5b8b3eade583c5d"
+    },
+    {
+      "asset_id": "food_bun_plain_bottom",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_plain_bottom",
+      "variant": "bottom",
+      "path": "prototype/assets/ingredients/bun_plain_bottom.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        138
+      ],
+      "anchor_bottom": [
+        256,
+        373
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "88fbd6ba92801326d625a8ff3bd7e9fb155cc32632fd0e695a51f53bd07cbc9d"
+    },
+    {
+      "asset_id": "food_bun_sesame_top",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_sesame_top",
+      "variant": "top",
+      "path": "prototype/assets/ingredients/bun_sesame_top.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        128
+      ],
+      "anchor_bottom": [
+        256,
+        384
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "488bb916f7f182ae97556b0f36d3ed3e29858ad9aecc9de85c26130f6f245b6a"
+    },
+    {
+      "asset_id": "food_bun_sesame_bottom",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_sesame_bottom",
+      "variant": "bottom",
+      "path": "prototype/assets/ingredients/bun_sesame_bottom.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        125
+      ],
+      "anchor_bottom": [
+        256,
+        386
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "2f6a4f7489d4058970084c6141dfef38f131d658e71837dec7cb863bd23cf833"
+    },
+    {
+      "asset_id": "food_bun_brioche_top",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_brioche_top",
+      "variant": "top",
+      "path": "prototype/assets/ingredients/bun_brioche_top.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        131
+      ],
+      "anchor_bottom": [
+        256,
+        380
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: ingredient library thumbnail. Fixed front/elevated view ~30°; 512×512 RGBA; centered; visible width 360px. Recipe composition uses separate horizontal *_layer.png assets; these anchors mark the visible thumbnail bounds only. Anchors are the visible centerline extents of this thumbnail; horizontal layer sprites have the calibrated stack contact anchors. UI09 runtime accepted at 1672x941: one-line bun-top title; visible 512px library thumbnail; 1 piece/¥28, ambient 3 days; full card/card boundary visible with no text/image/value overlap or clipping, no browser console/page errors. Evidence: .shots/food_thumb_accept_brioche_ui09_1672x941.png.",
+      "checksum": "5526d8c4cbf1bdfacb8b155226ddb0988686de9319f03d4565baa6247ada049a"
+    },
+    {
+      "asset_id": "food_bun_brioche_bottom",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_brioche_bottom",
+      "variant": "bottom",
+      "path": "prototype/assets/ingredients/bun_brioche_bottom.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        135
+      ],
+      "anchor_bottom": [
+        256,
+        376
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: ingredient library thumbnail. Fixed front/elevated view ~30°; 512×512 RGBA; centered; visible width 360px. Recipe composition uses separate horizontal *_layer.png assets; these anchors mark the visible thumbnail bounds only. Anchors are the visible centerline extents of this thumbnail; horizontal layer sprites have the calibrated stack contact anchors. UI09 runtime accepted at 1672x941: one-line bun-bottom title; visible 512px library thumbnail; 1 piece/¥22, ambient 3 days; full card/card boundary visible with no text/image/value overlap or clipping, no browser console/page errors. Evidence: .shots/food_thumb_accept_brioche_ui09_1672x941.png.",
+      "checksum": "c1f5e753c05004a48b6dae0164374ccf5f22e900b05b2377a3e895826785e4c4"
+    },
+    {
+      "asset_id": "food_bun_rice_top",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_rice_top",
+      "variant": "top",
+      "path": "prototype/assets/ingredients/bun_rice_top.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        133
+      ],
+      "anchor_bottom": [
+        256,
+        377
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "349e94474607b6091fa344cb4ba77b1718f9c5d23fe5877d95b6c7f40b774dbf"
+    },
+    {
+      "asset_id": "food_bun_rice_bottom",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_rice_bottom",
+      "variant": "bottom",
+      "path": "prototype/assets/ingredients/bun_rice_bottom.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        142
+      ],
+      "anchor_bottom": [
+        256,
+        370
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "ca87d27a2736c2cd2c6cef785ce608f47259ddcd290f696985d40b2c2a33a423"
+    },
+    {
+      "asset_id": "food_bun_donut_top",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_donut_top",
+      "variant": "top",
+      "path": "prototype/assets/ingredients/bun_donut_top.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        122
+      ],
+      "anchor_bottom": [
+        256,
+        390
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "a3d4ce22072588416740ca150d98497b705d43bca06bd9bfd675cade772afe80"
+    },
+    {
+      "asset_id": "food_bun_donut_bottom",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_donut_bottom",
+      "variant": "bottom",
+      "path": "prototype/assets/ingredients/bun_donut_bottom.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        125
+      ],
+      "anchor_bottom": [
+        256,
+        387
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 buns category verified at 1672x941: image naturalWidth 512 in 192x192 card; one-piece name, ¥/piece, ambient 3-day expiry and lock state match master data; cards fully visible across .shots/ingredient_batch_buns_ui09_top_1672x941.png, .shots/ingredient_batch_buns_ui09_middle_1672x941.png, .shots/ingredient_batch_buns_ui09_bottom_1672x941.png. Ingredient thumbnail only; burger stacking continues to use separate horizontal layer assets.",
+      "checksum": "e8e835bd9e4f8f3b0f66acc2e1877a1dbb8d4d818180c879810f654c848d4736"
+    },
+    {
+      "asset_id": "food_beef_patty",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_patty",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/beef_patty.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        137
+      ],
+      "anchor_bottom": [
+        256,
+        370
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein row verified at 1672x941: raw frozen pink-red 75g beef patty, no grill marks; 1 piece / ¥65 / frozen 14 days; naturalWidth 512, 192x192 frame. Screenshot .shots/ingredient_patty_and_bacon_ui09_protein_1672x941.png. Fixed ~30-degree view, 340px visible width. Burger composition remains on separate horizontal beef_patty_layer.png.",
+      "checksum": "44adafb35233fe924f721f61620229ff26e0983d4978d71760e1734f2d618bec"
+    },
+    {
+      "asset_id": "food_beef_cutlet",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_cutlet",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/beef_cutlet.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        142
+      ],
+      "anchor_bottom": [
+        256,
+        369
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein row verified at 1672x941: pale matte frozen raw panko with a narrow reddish raw beef edge, no fried browning; 1 piece / ¥115 / frozen 14 days; naturalWidth 512, 192x192 frame. Screenshot .shots/ingredient_beef_cutlet_ui09_protein_1672x941.png. Fixed ~30-degree view, 350px visible width. Burger composition remains on separate horizontal layer sprite.",
+      "checksum": "5c4cf8c2644c394646b13169ffb3346e42701b945864eda68582a724a01ad08c"
+    },
+    {
+      "asset_id": "food_bacon",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bacon",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/bacon.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        171
+      ],
+      "anchor_bottom": [
+        256,
+        352
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein row verified at 1672x941: two raw frozen pink-red bacon strips with ivory fat, no cooked color; 20g / ¥25 / frozen 14 days; naturalWidth 512, 192x192 frame. Screenshot .shots/ingredient_patty_and_bacon_ui09_protein_1672x941.png. Fixed ~30-degree view, 330px visible width. Burger composition remains on separate horizontal bacon layer sprite.",
+      "checksum": "8d28ead4d66cb55a3076a3e0d82b6b63a17ddb9741a45f8b0465901992a59bb4"
+    },
+    {
+      "asset_id": "food_lettuce",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "lettuce",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/lettuce.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        147
+      ],
+      "anchor_bottom": [
+        256,
+        375
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 vegetable/fruit category verified at 1672x941: image naturalWidth 512 in 192x192 card; title, quantity, price, chilled storage/3-day expiry, unlock and order controls visible with no overlap. Full card captured across .shots/ingredient_batch_vegetable_ui09_top_1672x941.png and .shots/ingredient_batch_vegetable_ui09_scroll_1672x941.png. Fixed ~30-degree ingredient-library view, transparent 512x512 asset.",
+      "checksum": "49e57b974d2603231f328d6ba0ee591f02943840acb072899231006c0a863b4f"
+    },
+    {
+      "asset_id": "food_tomato",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "tomato",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/tomato.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        144
+      ],
+      "anchor_bottom": [
+        256,
+        366
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 vegetable/fruit category verified at 1672x941: image naturalWidth 512 in 192x192 card; title, quantity, price, chilled storage/3-day expiry, unlock and order controls visible with no overlap. Full card captured across .shots/ingredient_batch_vegetable_ui09_top_1672x941.png and .shots/ingredient_batch_vegetable_ui09_scroll_1672x941.png. Fixed ~30-degree ingredient-library view, transparent 512x512 asset.",
+      "checksum": "1666084a8559e26d5a6943bba688df9f7ddf2704c9b51830225c562939b7c269"
+    },
+    {
+      "asset_id": "food_onion",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "onion",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/onion.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        174
+      ],
+      "anchor_bottom": [
+        256,
+        336
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 vegetable/fruit category verified at 1672x941: image naturalWidth 512 in 192x192 card; title, quantity, price, chilled storage/3-day expiry, unlock and order controls visible with no overlap. Full card captured across .shots/ingredient_batch_vegetable_ui09_top_1672x941.png and .shots/ingredient_batch_vegetable_ui09_scroll_1672x941.png. Fixed ~30-degree ingredient-library view, transparent 512x512 asset.",
+      "checksum": "4fbc7ff06979d9250db50d883d10a215d86dc98e87aedaea2fba85372748baff"
+    },
+    {
+      "asset_id": "food_cheddar",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "cheddar",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/cheddar.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        163
+      ],
+      "anchor_bottom": [
+        256,
+        349
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 cheese inventory verified at 1672x941: full cheddar card, image naturalWidth 512 in 192x192 frame, one-piece quantity, ¥18, refrigerated 5-day shelf life, order control, no title wrap; screenshot .shots/ingredient_batch_cheese_ui09_1672x941.png. Ingredient thumbnail only; burger composition uses separate layer asset.",
+      "checksum": "2f468244e64b3746ac6dcf70e705ee021e793c915dd1f05ae90e4e9697feb9b9"
+    },
+    {
+      "asset_id": "food_demi",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "demi",
+      "variant": "single",
+      "path": "prototype/assets/ingredients/demi.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        139
+      ],
+      "anchor_bottom": [
+        256,
+        371
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "f84a668005305bb3e8a2cd1af0defc62ca2e181d76846c4476098865652731d7"
+    },
+    {
+      "asset_id": "food_chicken_patty",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "chicken_patty",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/chicken_patty.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        145
+      ],
+      "anchor_bottom": [
+        256,
+        366
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。one 75g cooked chicken patty, grilled, no burger toppings。固定斜め上約30°、バンズ幅360px基準の相対寸法、可視横幅320pxで中央配置。積層する場合は別途横向き断面レイヤーを使う。",
+      "checksum": "9214c0f19a095b95b711c1637a9ee14ce1af48b3f7deb50450f6b1ac448cc968"
+    },
+    {
+      "asset_id": "food_pork_patty",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pork_patty",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/pork_patty.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        168
+      ],
+      "anchor_bottom": [
+        256,
+        431
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein inventory verified at 1672x941: full card visible in .shots/ingredient_batch_protein_ui09_middle_current_1672x941.png; image naturalWidth 512, quantity/price/storage and research lock match master data, title is one line, no browser errors. Ingredient thumbnail only; burger composition uses separate layer asset.",
+      "checksum": "72243995e1601bc6da69e19839b5860245ead83508b0cbb40cd224dd89ddf892"
+    },
+    {
+      "asset_id": "food_wagyu",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "wagyu",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/wagyu.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        182
+      ],
+      "anchor_bottom": [
+        256,
+        417
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein inventory verified at 1672x941: full card visible in .shots/ingredient_batch_protein_ui09_middle_current_1672x941.png; image naturalWidth 512, quantity/price/storage and research lock match master data, title is one line, no browser errors. Ingredient thumbnail only; burger composition uses separate layer asset.",
+      "checksum": "67550ce1e3fbd15004e10a27176711a92e3738cbbefdcac050d5a118129c7e3c"
+    },
+    {
+      "asset_id": "food_chicken_cutlet",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "chicken_cutlet",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/chicken_cutlet.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        201
+      ],
+      "anchor_bottom": [
+        256,
+        399
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein row verified at 1672x941: pale matte frozen raw breaded cutlet (uncooked), 1 piece / ¥70 / frozen 14 days; image naturalWidth 512, 192x192 card frame; screenshot .shots/ingredient_chicken_cutlet_ui09_protein_1672x941.png. Fixed front-elevated ~30 degree view, centered transparent 512x512 canvas, ~347px visible width. Separate horizontal layer sprite remains required for burger composition.",
+      "checksum": "e192d30c13fdf6a0e1951bd59e2af32e90a78bed9e16de3162914b9620c1016f"
+    },
+    {
+      "asset_id": "food_shrimp_cutlet",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "shrimp_cutlet",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/shrimp_cutlet.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        197
+      ],
+      "anchor_bottom": [
+        256,
+        406
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 protein row verified at 1672x941: pale matte frozen raw shrimp cutlet with subtle raw shrimp pieces at the lower edge, no cooked cross-section or browning; 1 piece / ¥90 / frozen 14 days / research R1 lock; naturalWidth 512, 192x192 frame. Screenshot .shots/ingredient_shrimp_cutlet_ui09_protein_1672x941.png. Fixed ~30-degree view, 350px visible width. Burger composition remains on separate horizontal layer sprite.",
+      "checksum": "1d21ae245c8d403d1f54f92d053cdfc80fb48788cf187cc5116658bca76c000b"
+    },
+    {
+      "asset_id": "food_white_fish",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "white_fish",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/white_fish.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        222
+      ],
+      "anchor_bottom": [
+        256,
+        378
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated into UI09 protein inventory. At 1672x941 the card shows one raw frozen fillet, 1個 / ¥70 / 冷凍・期限14日 / 研究R1. Image naturalWidth=512, visible alpha bbox 300x157 within the 192x192 frame; full card visible, lock state and no browser errors in .shots/ingredient_batch_f_white_fish_ui09_protein_1672x941.png.",
+      "checksum": "e7749c349fd24b622c3ece8c0ccd37dc2a6e2350c68310af161d36a1e99ef239"
+    },
+    {
+      "asset_id": "food_egg",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "egg",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/egg.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        177
+      ],
+      "anchor_bottom": [
+        256,
+        333
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。食材マスタは1個・50g、griddle対応。現行recipes_and_methods.jsonにeggを使うレシピIDはないが、バーガー開発モックアップの目玉焼き選択肢を参照して、殻なし・パンなしの焼成後形状を描く。固定斜め上約30°、バンズ幅360px基準で可視幅230px。レシピ合成に使う場合は材料登録と専用断面レイヤーを確認する。",
+      "checksum": "7a49aeccd404bc5fff1426162e472c00ab0890fc8d2ec5682226ed0512e972e0"
+    },
+    {
+      "asset_id": "food_mozzarella",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "mozzarella",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/mozzarella.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        196
+      ],
+      "anchor_bottom": [
+        256,
+        403
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Single 20g mozzarella slice for the ingredient library, not a melted or completed dish. Fixed front-elevated ~30 degree view, centered at 280px visible width on transparent 512x512 canvas. Use a separate horizontal layer sprite for burger composition. UI09 runtime accepted at 1672x941: title fits on one line; visible 512px library thumbnail; 20g/¥28, chilled 5 days, R2 lock; full card/card boundary visible with no text/image/value overlap or clipping, no browser console/page errors. Evidence: .shots/food_thumb_accept_cheese_ui09_1672x941.png.",
+      "checksum": "ff6a55c49bc35654070d13083dd17ae27c0839f8f24f19020f23e2538354e2a7"
+    },
+    {
+      "asset_id": "food_blue_cheese",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "blue_cheese",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/blue_cheese.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        217
+      ],
+      "anchor_bottom": [
+        256,
+        383
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Single blue-cheese portion with visible blue-green veining, library thumbnail only. Fixed front-elevated ~30 degree view, centered at 220px visible width on transparent 512x512 canvas. Separate horizontal layer asset is required for burger composition. UI09 runtime accepted at 1672x941: title wraps only at the natural word boundary ブルー｜チーズ; visible 512px library thumbnail; 20g/¥45, chilled 5 days, R2 lock; full card/card boundary visible with no text/image/value overlap or clipping, no browser console/page errors. Evidence: .shots/food_thumb_accept_cheese_ui09_1672x941.png.",
+      "checksum": "b2bfaa27899afe8f34d501a3df59accd26e5b308fadf2d4d19571ac8aae5f0a7"
+    },
+    {
+      "asset_id": "food_cabbage",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "cabbage",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/cabbage.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        185
+      ],
+      "anchor_bottom": [
+        256,
+        326
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。raw 20g finely shredded cabbage, low loose layer for katsumeshi burger/salad; no lettuce leaf。固定斜め上約30°、バンズ直径360px基準の実寸比。可視横幅240pxで中央配置。積層する場合は別の横向き断面レイヤーを使う。",
+      "checksum": "ac27f3d64c3b043d85b427d40719c51119d1892a3dcd9c6d15a9fdfc32636e35"
+    },
+    {
+      "asset_id": "food_pickle",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pickle",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/pickle.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        183
+      ],
+      "anchor_bottom": [
+        256,
+        330
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 vegetable/fruit category verified at 1672x941: image naturalWidth 512 in 192x192 card; title, quantity, price, chilled storage/3-day expiry, unlock and order controls visible with no overlap. Full card captured across .shots/ingredient_batch_vegetable_ui09_top_1672x941.png and .shots/ingredient_batch_vegetable_ui09_scroll_1672x941.png. Fixed ~30-degree ingredient-library view, transparent 512x512 asset.",
+      "checksum": "b38707cc059eebdeacad810f7bf25610f4f16875e412f7305a536a382669b80a"
+    },
+    {
+      "asset_id": "food_avocado",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "avocado",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/avocado.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        214
+      ],
+      "anchor_bottom": [
+        256,
+        386
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 vegetable/fruit category verified at 1672x941: image naturalWidth 512 in 192x192 card; title, quantity, price, chilled storage/3-day expiry, unlock and order controls visible with no overlap. Full card captured across .shots/ingredient_batch_vegetable_ui09_top_1672x941.png and .shots/ingredient_batch_vegetable_ui09_scroll_1672x941.png. Fixed ~30-degree ingredient-library view, transparent 512x512 asset.",
+      "checksum": "420acdd5b069a422014a7cdf3d1ad8187cb9bf7da752f7c3c6391a7a46305b62"
+    },
+    {
+      "asset_id": "food_pineapple",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pineapple",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/pineapple.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        202
+      ],
+      "anchor_bottom": [
+        256,
+        397
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 vegetable/fruit category verified at 1672x941: image naturalWidth 512 in 192x192 card; title, quantity, price, chilled storage/3-day expiry, unlock and order controls visible with no overlap. Full card captured across .shots/ingredient_batch_vegetable_ui09_top_1672x941.png and .shots/ingredient_batch_vegetable_ui09_scroll_1672x941.png. Fixed ~30-degree ingredient-library view, transparent 512x512 asset.",
+      "checksum": "5f5349ff7bae5288256b38a3702d7e45bd1e9805223bcd90cfa8846367064e5d"
+    },
+    {
+      "asset_id": "food_strawberry",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "strawberry",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/strawberry.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        157
+      ],
+      "anchor_bottom": [
+        256,
+        353
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。raw 30g portion shown as exactly two ripe berries (one halved), for strawberry cream burger/shake/pie。固定斜め上約30°、バンズ直径360px基準の実寸比。可視横幅210pxで中央配置。積層する場合は別の横向き断面レイヤーを使う。",
+      "checksum": "eea5e782b7e89fa2d9fc3c391d46b7c9e1b8a79fe0eaf004c7d53cf219ac8a6c"
+    },
+    {
+      "asset_id": "food_anko",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "anko",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/anko.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        222
+      ],
+      "anchor_bottom": [
+        256,
+        378
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 dessert inventory verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantity/price/storage and order or lock state match master data; screenshots .shots/ingredient_batch_dessert_ui09_top_1672x941.png, .shots/ingredient_batch_dessert_ui09_middle_1672x941.png, .shots/ingredient_batch_dessert_ui09_bottom_full_1672x941.png. Ingredient thumbnail only; not a finished dessert or stacking layer.",
+      "checksum": "eea509788c24b49f5aec9177569ab0463b0a7513d8cda305c433f766cf0d18da"
+    },
+    {
+      "asset_id": "food_whipped_cream",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "whipped_cream",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/whipped_cream.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        175
+      ],
+      "anchor_bottom": [
+        256,
+        336
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。ready 30g piped rosette for shake/parfait/dessert burger; no cup or cone。固定斜め上約30°、バンズ直径360px基準の実寸比。可視横幅190pxで中央配置。積層する場合は別の横向き断面レイヤーを使う。",
+      "checksum": "2c0919bc74194f04de2f7579f74aacb7370750ee36d921fd4eeffcc607a924be"
+    },
+    {
+      "asset_id": "food_chocolate",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "chocolate",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/chocolate.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        192
+      ],
+      "anchor_bottom": [
+        256,
+        318
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。ready 15g dark chocolate drizzle portion used over fries, sundae and donut; no dish。固定斜め上約30°、バンズ直径360px基準の実寸比。可視横幅220pxで中央配置。積層する場合は別の横向き断面レイヤーを使う。",
+      "checksum": "49d3b91a2dcb42478bbc08feb82ba3d6e2d826fee85220b96bf4bac5df324e70"
+    },
+    {
+      "asset_id": "food_natto",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "natto",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/natto.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        226
+      ],
+      "anchor_bottom": [
+        256,
+        374
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 egg/processed category verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantities/prices/refrigerated 14-day shelf life and R2 lock match master data; one-line titles, no console/page errors. Screenshot .shots/ingredient_batch_processed_ui09_1672x941.png. Ingredient-library thumbnail only; not a finished dish or stacking layer.",
+      "checksum": "a6e41e863b1de8b5f3d83d20f8f0e64aca1d93502eedd86868594d95e5626be9"
+    },
+    {
+      "asset_id": "food_takoyaki",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "takoyaki",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/takoyaki.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        212
+      ],
+      "anchor_bottom": [
+        256,
+        388
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 egg/processed category verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantities/prices/refrigerated 14-day shelf life and R2 lock match master data; one-line titles, no console/page errors. Screenshot .shots/ingredient_batch_processed_ui09_1672x941.png. Ingredient-library thumbnail only; not a finished dish or stacking layer.",
+      "checksum": "2cfc4d63e9f215434ce8244780fe302b813de59e0ffd0cb388a4948c48094787"
+    },
+    {
+      "asset_id": "food_potato",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "potato",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/potato.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        177
+      ],
+      "anchor_bottom": [
+        256,
+        333
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。100g pale unseasoned frozen straight-cut fries before frying, as raw inventory input; no salt/basket/sauce。固定斜め上約30°、バンズ直径360px基準の実寸比。可視横幅250pxで中央配置。積層する場合は別の横向き断面レイヤーを使う。",
+      "checksum": "31a729e1b57300dd47c2b1bce4403d14489b5762cb258a560ada041c3680c2dd"
+    },
+    {
+      "asset_id": "food_nugget",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "nugget",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/nugget.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        184
+      ],
+      "anchor_bottom": [
+        256,
+        317
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated into UI09 inventory under the existing side filter. Runtime: naturalWidth=512, HTTP 200; 1個 / ¥18 / 未調理・冷凍. Card fully visible and no browser errors in .shots/ingredient_batch_e_side_base_1672x941.png.",
+      "checksum": "7b451b6435fa6ab7f58541e741bd986630266fc6cc8b14d69cb988fe1eecbfad"
+    },
+    {
+      "asset_id": "food_onion_ring",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "onion_ring",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/onion_ring.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        158
+      ],
+      "anchor_bottom": [
+        256,
+        346
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated into UI09 inventory under the existing side filter. Runtime: naturalWidth=512, HTTP 200; 1個 / ¥15 / 未調理・冷凍. Narrow title rule keeps オニオンリング on one line without overlap; image remains 192x192 element. Full card and no browser errors in .shots/ingredient_batch_e_side_base_1672x941.png.",
+      "checksum": "ee310cdd4a11b3c860a8459d27bf49bda60ea3d455f43dc9479b6b2aae313342"
+    },
+    {
+      "asset_id": "food_corn_soup",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "corn_soup",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/corn_soup.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        140
+      ],
+      "anchor_bottom": [
+        256,
+        365
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Integrated into UI09 inventory under the existing side/soup filter. At 1672x941, title コーンスープベース fits on one line at 15px; 150ml / ¥40 / 加熱前・冷蔵 match the asset. The image element remains 192x192 with naturalWidth=512 (HTTP 200). Full card visible, no overlap with the order button, and no console/page errors in .shots/ingredient_batch_e_side_base_1672x941.png.",
+      "checksum": "0143cf258c856b907378faea3d4d1d80f29897479380dc5c8c22fe1f487e224c"
+    },
+    {
+      "asset_id": "food_ketchup",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "ketchup",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/ketchup.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        213
+      ],
+      "anchor_bottom": [
+        256,
+        298
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "c02026b263538cf7a1063f1629f562bb685385ba15bf51f12e07c0ba83653a5d"
+    },
+    {
+      "asset_id": "food_mayo",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "mayo",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/mayo.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        212
+      ],
+      "anchor_bottom": [
+        256,
+        299
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "f94f36065c80f85017a5bf251909853781aeabbe24f9a83addcff0513caab167"
+    },
+    {
+      "asset_id": "food_teriyaki",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "teriyaki",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/teriyaki.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        239
+      ],
+      "anchor_bottom": [
+        256,
+        361
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "d007bb94ea597d5883c43b5a9fcd84b51c45a0b5a73a22c7807e61a29faff617"
+    },
+    {
+      "asset_id": "food_tartar",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "tartar",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/tartar.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        230
+      ],
+      "anchor_bottom": [
+        256,
+        369
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "0eb78ffee62935fe2b6df7171fde5182362dd2909eedfbdb20d406c31028d4e2"
+    },
+    {
+      "asset_id": "food_hot_sauce",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "hot_sauce",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/hot_sauce.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        234
+      ],
+      "anchor_bottom": [
+        256,
+        366
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "bf5701401408c230951f362b8a6849fa3068d5d46773b1e0d18c0bbd79889b5c"
+    },
+    {
+      "asset_id": "food_bbq",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bbq",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/bbq.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        212
+      ],
+      "anchor_bottom": [
+        256,
+        298
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。10g smoky reddish-mahogany BBQ sauce ribbon with small drips; no bowl。固定斜め上約30°、バンズ幅360px基準の相対寸法、可視横幅190pxで中央配置。積層する場合は別途横向き断面レイヤーを使う。",
+      "checksum": "a26aa2b1dc94941df2f1c00e6513f6a420c9e5741f704fa03074036d4d162f5b"
+    },
+    {
+      "asset_id": "food_salt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "salt",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/salt.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        275
+      ],
+      "anchor_bottom": [
+        256,
+        324
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "d0ca6abbc9fcc4347c5efda0e68efc3204a66d33f8831e3be68507c2a6df59d8"
+    },
+    {
+      "asset_id": "food_nori_salt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "nori_salt",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/nori_salt.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        269
+      ],
+      "anchor_bottom": [
+        256,
+        331
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "a256f8374181194f09dc0a54b7be8646e25f15b1606edbcb360f4489eb958057"
+    },
+    {
+      "asset_id": "food_cola",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "cola",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/cola.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        166
+      ],
+      "anchor_bottom": [
+        256,
+        434
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 dessert inventory verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantity/price/storage and order or lock state match master data; screenshots .shots/ingredient_batch_dessert_ui09_top_1672x941.png, .shots/ingredient_batch_dessert_ui09_middle_1672x941.png, .shots/ingredient_batch_dessert_ui09_bottom_full_1672x941.png. Ingredient thumbnail only; not a finished dessert or stacking layer.",
+      "checksum": "5679dddc69bd4462e78207ca3fba713778eeb49fa21fed4a03d4579f1c4ee708"
+    },
+    {
+      "asset_id": "food_orange_juice",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "orange_juice",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/orange_juice.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        166
+      ],
+      "anchor_bottom": [
+        256,
+        433
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "250ml chilled orange juice base in a plain measuring beaker, stock ingredient before pouring; not a finished consumer drink. Fixed front-elevated ~30 degree view, transparent 512x512 canvas, full measuring vessel visible at small card size. UI09 runtime accepted at 1672x941: title wraps at the natural word boundary オレンジ｜ジュース; visible 512px library thumbnail; 250ml/¥40, chilled 14 days; full card/card boundary visible with no text/image/value overlap or clipping, no browser console/page errors. Evidence: .shots/food_thumb_accept_drinks_ui09_1672x941.png.",
+      "checksum": "90c105e25cfaf8459183be5245964e2f2c004f4612969d42c8a73adad1c05a36"
+    },
+    {
+      "asset_id": "food_melon_soda",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "melon_soda",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/melon_soda.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        162
+      ],
+      "anchor_bottom": [
+        256,
+        438
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 dessert inventory verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantity/price/storage and order or lock state match master data; screenshots .shots/ingredient_batch_dessert_ui09_top_1672x941.png, .shots/ingredient_batch_dessert_ui09_middle_1672x941.png, .shots/ingredient_batch_dessert_ui09_bottom_full_1672x941.png. Ingredient thumbnail only; not a finished dessert or stacking layer.",
+      "checksum": "0be1f00382253434ea957607112407df457f13919ed3d00bbaffc9fd683fc541"
+    },
+    {
+      "asset_id": "food_coffee",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "coffee",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/coffee.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        165
+      ],
+      "anchor_bottom": [
+        256,
+        435
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "200ml chilled coffee base in a plain measuring beaker, stock ingredient before pouring; not a finished consumer drink. Fixed front-elevated ~30 degree view, transparent 512x512 canvas, full measuring vessel visible at small card size. UI09 runtime accepted at 1672x941: title wraps at the natural word boundary コーヒー｜ベース; visible 512px library thumbnail; 200ml/¥35, chilled 14 days; full card/card boundary visible with no text/image/value overlap or clipping, no browser console/page errors. Evidence: .shots/food_thumb_accept_drinks_ui09_1672x941.png.",
+      "checksum": "88840abff7e8a78eb6005513812a77f3dc9b714b4c765a452fd0158bc86d3dcf"
+    },
+    {
+      "asset_id": "food_milk",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "milk",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/milk.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        165
+      ],
+      "anchor_bottom": [
+        256,
+        435
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 dessert inventory verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantity/price/storage and order or lock state match master data; screenshots .shots/ingredient_batch_dessert_ui09_top_1672x941.png, .shots/ingredient_batch_dessert_ui09_middle_1672x941.png, .shots/ingredient_batch_dessert_ui09_bottom_full_1672x941.png. Ingredient thumbnail only; not a finished dessert or stacking layer.",
+      "checksum": "c7907688ec4a71fee8ac0d32f8c87a3c90413a8b2b13c1cdd1ddcfd06d326073"
+    },
+    {
+      "asset_id": "food_vanilla_ice",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "vanilla_ice",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/vanilla_ice.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        157
+      ],
+      "anchor_bottom": [
+        256,
+        353
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "用途: 食材ライブラリ用512×512 RGBA透過サムネイル。80g vanilla ice cream, one scoop for shake/sundae; single scoop, no cone。固定斜め上約30°、バンズ幅360px基準の相対寸法、可視横幅210pxで中央配置。積層する場合は別途横向き断面レイヤーを使う。",
+      "checksum": "79a6c23c0cd32cf85420fb79a9f8331f41903528066f8a6268a6356cb8a46ac8"
+    },
+    {
+      "asset_id": "food_donut",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "donut",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/donut.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        168
+      ],
+      "anchor_bottom": [
+        256,
+        432
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 dessert inventory verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantity/price/storage and order or lock state match master data; screenshots .shots/ingredient_batch_dessert_ui09_top_1672x941.png, .shots/ingredient_batch_dessert_ui09_middle_1672x941.png, .shots/ingredient_batch_dessert_ui09_bottom_full_1672x941.png. Ingredient thumbnail only; not a finished dessert or stacking layer.",
+      "checksum": "2e250d7bb0f8709cb880349396c9e81f32252c69bef4ccbd0c8e18999feee8d8"
+    },
+    {
+      "asset_id": "food_pie_shell",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pie_shell",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/pie_shell.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        199
+      ],
+      "anchor_bottom": [
+        256,
+        400
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 dessert inventory verified at 1672x941: full card, image naturalWidth 512 in 192x192 frame, quantity/price/storage and order or lock state match master data; screenshots .shots/ingredient_batch_dessert_ui09_top_1672x941.png, .shots/ingredient_batch_dessert_ui09_middle_1672x941.png, .shots/ingredient_batch_dessert_ui09_bottom_full_1672x941.png. Ingredient thumbnail only; not a finished dessert or stacking layer.",
+      "checksum": "f469cdeb6da493db32ab17e5acb2ed39b1621a128b23240812786a54202dde40"
+    },
+    {
+      "asset_id": "food_sugar",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "sugar",
+      "variant": "library_thumbnail",
+      "path": "prototype/assets/ingredients/sugar.png",
+      "source": "ChatGPT ImageGen; normalized as 512px transparent library thumbnail",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": [
+        256,
+        272
+      ],
+      "anchor_bottom": [
+        256,
+        328
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI09 sauce/seasoning category verified at 1672x941: image naturalWidth 512 in 192x192 frame, title on one line, quantity/price/storage/expiry/unlock and order action match the master data with no overlap. Small salt/nori salt/sugar portions remain identifiable at card size. Full card evidence: .shots/ingredient_batch_sauce_ui09_top_1672x941.png, .shots/ingredient_batch_sauce_ui09_scroll_1672x941.png, .shots/ingredient_batch_sauce_ui09_bottom_1672x941.png.",
+      "checksum": "2fd5d8b568867debacf6b8fd9c8862a3343c4066c6f6f3713c091491f0432217"
+    }
+  ]
+}

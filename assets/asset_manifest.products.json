@@ -1,0 +1,1357 @@
+{
+  "schema_version": 1,
+  "status": "draft_integrated_assets",
+  "assets": [
+    {
+      "asset_id": "product_side_fries_wedges",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_fries",
+      "variant": "thick_spicy_cheese",
+      "path": "prototype/assets/products/fries_wedges.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_default_wedges_shake_cream_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "4fdab7d1478db2cf8df61ef32cd625bae06c84b03e6992b0416e0753c0fded27",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_fries_thin",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_fries",
+      "variant": "thin_spicy_cheese",
+      "path": "prototype/assets/products/fries_thin.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 thin-cut combo state captured at 1672x941 after long-title sizing correction: fries_thin.png and shake_strawberry.png each naturalWidth 512 in 197x271 hero cells; title wraps to two 17px lines within the hero panel without overlapping recipe controls; no console/page errors. Screenshot .shots/product_ui05_fries_thin_titlefix_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "a1b4d2a36b093596390863c9f7c6b5ef9f9c0abc8183866b736bb864ec307796",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "variant": "strawberry_clear_cup_whipped_cream",
+      "path": "prototype/assets/products/shake_strawberry.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_default_wedges_shake_cream_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "08e43ab46d6dc453fb694333abf1bbeeb37d36295860090fae13ac93464d362b",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry_plain",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "recipe_id": "shake_v1",
+      "variant": "strawberry_clear_cup_whipped_cream_off",
+      "path": "prototype/assets/products/shake_strawberry_plain.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_shake_plain_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "e1bdbfc739bf449709e33695adbc6457aecab3d04f2b06b312a92bccb12cdb7e",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards",
+        "product template preview"
+      ]
+    },
+    {
+      "asset_id": "product_side_nuggets_bbq",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_nuggets",
+      "recipe_id": "nuggets_v1",
+      "variant": "standard_5pc_bbq_dip",
+      "path": "prototype/assets/products/nuggets_bbq.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_nuggets_bbq_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "d37c48e6140202b80a8487a2ca1b51c17232345a4922a2a0e6c34483480fc65c",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_salad_mayo",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_salad",
+      "recipe_id": "salad_v1",
+      "variant": "lettuce_cabbage_tomato_mayo",
+      "path": "prototype/assets/products/salad_mayo.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_salad_mayo_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "b7b75a1166a0a09b2ff60b1230e2f983affbf1eb80b00cc2adb2ca1d23bb0c11",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_corn_soup",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_soup",
+      "recipe_id": "corn_soup_v1",
+      "variant": "150ml_red_mug",
+      "path": "prototype/assets/products/corn_soup.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_corn_soup_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "763a79563df6a84382e67677bd06ce8463b6baff9819a1b9cf63cef90602e896",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_drink_cola",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_soda",
+      "recipe_id": "cola_v1",
+      "variant": "250ml_iced_clear_cup_red_white_straw",
+      "path": "prototype/assets/products/cola.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_cola_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "e29bf8b918ffc31bee86eba1cbbb67e1d0cbd49f6c8b6eafaa57844c760a0e94",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_drink_coffee",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_coffee",
+      "recipe_id": "coffee_v1",
+      "variant": "200ml_black_coffee_white_mug",
+      "path": "prototype/assets/products/coffee.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_coffee_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "c8011849e0b1d9df5c05f2939b1728194f8dd12ba30179f270c9649c8649cb86",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_dessert_sundae",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "dessert_sundae",
+      "recipe_id": "sundae_v1",
+      "variant": "vanilla_80g_chocolate_15g_no_whipped_cream",
+      "path": "prototype/assets/products/sundae.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_sundae_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "c49fa20c276a0616693a2fb352e293f0427df714b64a53a3d8087c2effa75820",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_dessert_donut_chocolate",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "dessert_donut",
+      "recipe_id": "donut_sweet_v1",
+      "variant": "one_ring_donut_chocolate_glaze",
+      "path": "prototype/assets/products/donut_chocolate.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_donut_chocolate_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "833cdc9d984fb6e228ed3e89e7233768b73df2b3b6c67b8981c655451bc91626",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_dessert_strawberry_pie",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "dessert_pie",
+      "recipe_id": "strawberry_pie_v1",
+      "variant": "one_individual_strawberry_hand_pie",
+      "path": "prototype/assets/products/strawberry_pie.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_strawberry_pie_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "25ecca4e660543be1e1d0a1a5bc355b477993ae2ab331846b9ca91bb2ac5c3f4",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_fries_classic",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_fries",
+      "recipe_id": "fries_v1",
+      "variant": "thin_salted_100g_regular_basket",
+      "path": "prototype/assets/products/fries_classic.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 recipe state captured at 1672x941; exact 512x512 asset loaded in hero area, ingredient/count/toppings/container match the corresponding recipe state; no console/page errors. Screenshot .shots/product_accept_ui05_fries_classic_1672x941.png. Isolated finished-product art; not an ingredient thumbnail or stack layer.",
+      "checksum": "50b7928f93681ce6bc1f76473edf311f2f358e80559e09690089eb6b41945aa0",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_onion_rings",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_rings",
+      "recipe_id": "onion_rings_v1",
+      "variant": "five_plain_fried_rings_regular_basket",
+      "path": "prototype/assets/products/onion_rings.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 live acceptance, 1672x941: title, recipe contents/quantity, and hero art match the selected recipe; correct 512x512 image loaded, clean capture after the selection toast cleared, and no console/page errors. Evidence: .shots/product_variant_onion_rings_live_1672x941.png.",
+      "checksum": "4c7007f26f526770af47d55c9512151ec3d904591aa96c2f36b7a44f7999c3b8",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_bucket_fries",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_fries",
+      "recipe_id": "bucket_fries_v1",
+      "variant": "400g_salted_fries_red_bucket",
+      "path": "prototype/assets/products/fries_bucket.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 live acceptance, 1672x941: title, recipe contents/quantity, and hero art match the selected recipe; correct 512x512 image loaded, clean capture after the selection toast cleared, and no console/page errors. Evidence: .shots/product_variant_bucket_fries_live_1672x941.png.",
+      "checksum": "71131b171a101ec1af6addca113bd9702d9c34928f8a56214d9f539d134e01f9",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_side_fries_chocolate",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "side_fries",
+      "recipe_id": "choco_fries_v1",
+      "variant": "100g_fries_chocolate_15g",
+      "path": "prototype/assets/products/fries_chocolate.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 live acceptance, 1672x941: title, recipe contents/quantity, and hero art match the selected recipe; correct 512x512 image loaded, clean capture after the selection toast cleared, and no console/page errors. Evidence: .shots/product_variant_choco_fries_live_1672x941.png.",
+      "checksum": "d8a1cf73a367c56bc174ff4fe1f86eb1882075d0f2c2c5b9e5631cb696ec2469",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_drink_orange_juice",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_juice",
+      "recipe_id": "orange_v1",
+      "variant": "250ml_orange_juice_no_ice",
+      "path": "prototype/assets/products/orange_juice.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 live acceptance, 1672x941: title, recipe contents/quantity, and hero art match the selected recipe; correct 512x512 image loaded, clean capture after the selection toast cleared, and no console/page errors. Evidence: .shots/product_variant_orange_juice_live_1672x941.png.",
+      "checksum": "56dc44e1c853a012ce003723a82f6ecc25925ac55dbebff659e92164f6989284",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_drink_melon_soda",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_soda",
+      "recipe_id": "melon_v1",
+      "variant": "250ml_iced_melon_soda",
+      "path": "prototype/assets/products/melon_soda.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "UI05 live acceptance, 1672x941: title, recipe contents/quantity, and hero art match the selected recipe; correct 512x512 image loaded, clean capture after the selection toast cleared, and no console/page errors. Evidence: .shots/product_variant_melon_soda_live_1672x941.png.",
+      "checksum": "c3867d21b6910722fbf354cfdc8ff5a6b3926528fe217d1cf238f9dd7fdd8eec",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_burger_classic",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "burger",
+      "recipe_id": "classic_v1",
+      "variant": "recipe_exact_product_card",
+      "path": "prototype/assets/products/burger_classic.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 0.3502,
+      "status": "integrated",
+      "review_note": "Plain toasted top/bottom buns, one beef patty, ketchup, exactly three pickle coins and onion rings; generated from classic_v1 parts.",
+      "checksum": "51c03ec43d731a705cf36cd5b7fc5c01660a95e7e3b2b615595f9f3366a2b538",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_burger_double_cheese",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "burger",
+      "recipe_id": "double_cheese_v1",
+      "variant": "recipe_exact_product_card",
+      "path": "prototype/assets/products/burger_double_cheese.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 0.3554,
+      "status": "integrated",
+      "review_note": "Sesame buns, two beef patties and two cheddar layers; exact double_cheese_v1 ingredient count and product-card view.",
+      "checksum": "c7dba5738a12da1c7e806bc930bae5e3d47f97a84fd47a574c0a63821e9e30dc",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_burger_tower10",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "burger",
+      "recipe_id": "tower10_v1",
+      "variant": "recipe_exact_product_card",
+      "path": "prototype/assets/products/burger_tower10.png",
+      "source": "ChatGPT ImageGen",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        478
+      ],
+      "scale": 0.3639,
+      "status": "integrated",
+      "review_note": "Tall card art for tower10_v1: sesame bottom bun, ten visibly separated patties, three cheddar sheets above patties, BBQ layer, sesame top bun; scaled to fit vertically without clipping.",
+      "checksum": "0f500e9afc91c272ee89aca736016eaa5ad31643461a3d6ec63c859a629df5a5",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_egg_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_egg_burger_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_egg_burger_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Plain bun, grilled beef patty, fried egg and thick tomato. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_egg_tomato_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "5c88448c0d879fd0666df228296a567289b5198274fe9b89ef50e88f50d414e5",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_wagyu_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_wagyu_burger_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_wagyu_burger_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Durum bun, griddled Wagyu patty, thick tomato and arugula. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_egg_tomato_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "cdc528eae9d41414af8d270021b17b6f3c12427a29a6ccd26f74f99c6c5435e7",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_hormone_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_hormone_burger_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_hormone_burger_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Sesame bun, griddled beef offal, miso, neginira and cabbage. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_meat_offal_fes_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "08469a191e60503a3f9f5d8030f6b3dee0125b66f03f40634e50800fdae00663",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_katsu_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_katsu_burger_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_katsu_burger_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Plain bun, shredded cabbage, breaded beef cutlet and katsumeshi demi-glace. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_meat_offal_fes_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "9ce53f25db5fe269cf2a650a8ccc7a13b92871b0f2b21202d8758224366d84db",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_gyu_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_gyu_burger_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_gyu_burger_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Toasted Shikata white-rice discs, griddled miso-marinated sliced beef, fresh mizuna and miso. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_autumn_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "33f0638594c3f15be7eed1c062edd83dc4ece16d96cc2ae1503f59b688a8810e",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_blackrice_nori_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_blackrice_nori_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_blackrice_nori_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Toasted purple-black rice discs, griddled chicken patty, a thin toasted nori sheet and miso. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_autumn_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "82a4903a2c0ec911448d8029597565536e790f2754a0dc074ec777926067e834",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_shikata_katsu_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_shikata_katsu_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_shikata_katsu_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Toasted Shikata white-rice discs, shredded cabbage, breaded Shikata beef cutlet and katsumeshi demi-glace. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_autumn_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "9cb1467919ecc171fcfcd288c50d76f707eeb30cb676608788b352b0386db15d",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_fig_sweet_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_fig_sweet_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_fig_sweet_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Toasted brioche, fresh Shikata figs, whipped cream and fig jam. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_fig_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "cd6dfbf08b9346541fdeec87dd77ce1fb0a0234209dc1ae18e55cbdcb29acf43",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_fig_shake_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_fig_shake_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_fig_shake_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Milk, vanilla ice cream, Shikata figs and fig jam, in a clear dome-lid shake cup. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_fig_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "04ca732a953225c73ab6860517750ee8b995d354a0e3b5d905648585067342dd",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_fig_sundae_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_fig_sundae_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_fig_sundae_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Vanilla ice cream and fresh Shikata figs in a clear sundae cup. Current UI03 product card and EVT02 announcement reference the supplied 512px PNG; 70px announcement card visually verified at 1672x941 in .shots/event_products_fig_fair_runtime_1672x941.png. Result award mechanics were outside this image check.",
+      "checksum": "8a479601f9e38ff914f77769cbcc6b370bb2a1aefb0c2a080b38e11be6a7c46f",
+      "display_contexts": [
+        "event announcement hero and cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_strawberry_shake_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_strawberry_shake_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_strawberry_shake_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Milk, vanilla ice cream and fresh local strawberry, in a clear dome-lid shake cup. Verified after normal new-game startup: UI03 product card references the delivered 512×512 PNG. The strawberry fair result card also shows this file at 162×162 in a synthetic sales fixture, with the shared result plate enabled: .shots/event_result_products_strawberry_fair_regenerated_1672x941.png.",
+      "checksum": "7d0933791b89e1d2c46cdae9b58866a00a2bf9816a336a74f377fed0781f1565",
+      "display_contexts": [
+        "event announcement product cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_chestnut_donut_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_chestnut_donut_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_chestnut_donut_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "One ring doughnut with whipped cream and cooked local chestnuts. Verified after normal new-game startup: UI03 product card references the delivered 512×512 PNG. The strawberry fair result card also shows this file at 162×162 in a synthetic sales fixture, with the shared result plate enabled: .shots/event_result_products_strawberry_fair_regenerated_1672x941.png.",
+      "checksum": "2c695a7c5aa5ab8354894cec91f6073c1f8136bd9effc5119973a0852087216c",
+      "display_contexts": [
+        "event announcement product cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_local_katsu_fries_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_katsu_fries_v1",
+      "recipe_template_id": null,
+      "variant": "regional_event_recipe_v1",
+      "path": "prototype/assets/products/local_katsu_fries_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "French fries with one breaded beef cutlet cut into strips, and katsumeshi demi-glace. Verified after normal new-game startup: UI03 product card references the delivered 512×512 PNG. The current event item data no longer includes this recipe in katsumeshi_fes, so it was accepted in UI03. The earlier announcement preview predates that data change.",
+      "checksum": "a29011a9df633cba483361485763597df1363de846201ef1ef4769f25c7b596d",
+      "display_contexts": [
+        "event announcement product cards",
+        "event result product cards",
+        "event detail product cards where rendered from data"
+      ]
+    },
+    {
+      "asset_id": "product_katsumeshi_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "katsumeshi_v1",
+      "variant": "event_mockup_complete_burger",
+      "path": "prototype/assets/products/katsumeshi_v1.png",
+      "source": "assets/mockups/events/24_event_katsumeshi_festival.png (existing 512px product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ],
+      "checksum": "b1c6623b4aa8ff7a74602b597546884566643bc4b8c8236f98e3b343561575cf"
+    },
+    {
+      "asset_id": "product_local_katsumeshi_double_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_katsumeshi_double_v1",
+      "variant": "event_mockup_complete_burger",
+      "path": "prototype/assets/products/local_katsumeshi_double_v1.png",
+      "source": "assets/mockups/events/24_event_katsumeshi_festival.png (existing 512px product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ],
+      "checksum": "75b3f0c378fa738d637605e26fef14abd7a3d6b69e731a1b45e118b2eee524ad"
+    },
+    {
+      "asset_id": "product_local_katsumeshi_cheese_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_katsumeshi_cheese_v1",
+      "variant": "event_mockup_complete_burger",
+      "path": "prototype/assets/products/local_katsumeshi_cheese_v1.png",
+      "source": "assets/mockups/events/24_event_katsumeshi_festival.png (existing 512px product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ],
+      "checksum": "472f2e4b3fe48864b50d812906eacf73566529d3c495536dd459d370e066532e"
+    },
+    {
+      "asset_id": "product_hot_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "hot_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/hot_v1.png",
+      "source": "assets/mockups/events/20_event_summer_burger_fair.png (existing 512px product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "097b99b6cfd7b776529894a11a2a4494c0dc5480dbc4e32570757fa2f8db40e7",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_double_set_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "double_set_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/double_set_v1.png",
+      "source": "assets/mockups/events/20_event_summer_burger_fair.png (existing 512px product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "d93c71342c25623d877474ed789d2bfacde9fc10eb952aff4eb35347016d4596",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_classic_set_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "classic_set_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/classic_set_v1.png",
+      "source": "assets/mockups/events/21_event_spring_new_life.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "6e2cd49daaf815e7e796d85fce12f70a4d80c41b428d9780aee69fc260d10bb6",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_hormone_yaki_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_hormone_yaki_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_hormone_yaki_v1.png",
+      "source": "assets/mockups/events/18_event_meat_offal_festival.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "b59bb5e55a920a67f99253842e66255a1be6d7566f8699efb59ccb3cd2f540f6",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_lettuce_avocado_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_lettuce_avocado_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_lettuce_avocado_v1.png",
+      "source": "assets/mockups/events/22_event_riverside_marche.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "04103601a00a0ea0c13f6ebf37267db7b6d159bff2263a34a9e950f49783ae30",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_marche_veggie_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_marche_veggie_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_marche_veggie_v1.png",
+      "source": "assets/mockups/events/22_event_riverside_marche.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "20cf78c7158755eb1c09c6a72f2463fd623e4e9d239c280d20dfbcfd39f5c877",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_matsuri_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_matsuri_burger_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_matsuri_burger_v1.png",
+      "source": "assets/mockups/events/23_event_riverside_festival.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "55e1f6889db28690a28f325aaea968c3d569fdc5b64db323ce869330f10c1f1b",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_meat_fes_set_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_meat_fes_set_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_meat_fes_set_v1.png",
+      "source": "assets/mockups/events/18_event_meat_offal_festival.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "532df1e490f97c7b1cd639c4774085cac0c76022339fc64bbbf2478830d9dd7c",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_natsu_teriyaki_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_natsu_teriyaki_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_natsu_teriyaki_v1.png",
+      "source": "assets/mockups/events/23_event_riverside_festival.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "6275b7472853143fc88b42b4b841b1a5c6f2f10e6558457cbdc93e2340455628",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_suika_cream_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_suika_cream_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_suika_cream_v1.png",
+      "source": "assets/mockups/events/23_event_riverside_festival.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "aaa402a6417f195f0baad4da411cb32c923d997d21136222327ccbf00bd38fc3",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_summer_grill_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_summer_grill_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_summer_grill_v1.png",
+      "source": "assets/mockups/events/22_event_riverside_marche.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "96607ce7f41b0e98f76de56414d7ed46e996edb86ed5a3695a38796378f4e7d5",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_tamatoma_cheese_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_tamatoma_cheese_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_tamatoma_cheese_v1.png",
+      "source": "assets/mockups/events/17_event_egg_tomato_fair.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "662075dcded6899c3b17770b30bccd659c598c37948bfd2c97e7744f9e9e6e4b",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_local_yatai_corn_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "local_yatai_corn_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/local_yatai_corn_v1.png",
+      "source": "assets/mockups/events/23_event_riverside_festival.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "013062201fb2e82d74fcb8b0d41f7d9c53ea1d03a4938bc520ce022f65caf2ff",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    },
+    {
+      "asset_id": "product_strawberry_cream_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": null,
+      "recipe_id": "strawberry_cream_v1",
+      "variant": "event_mockup_complete_product",
+      "path": "prototype/assets/products/strawberry_cream_v1.png",
+      "source": "assets/mockups/events/19_event_strawberry_fig_sweets.png (existing product-card crop)",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Original mockup crop used as one complete product. UI03 standard runtime after shared master rebuild loaded this exact 512x512 PNG and rendered no stack. Screenshots .shots/katsumeshi_original_complete_products_ui03_live_1672x941.png and .shots/summer_original_complete_products_ui03_live_1672x941.png.",
+      "checksum": "b06b27731091580232fc7ab0fd68a0177fc141306ff017f2ad91e10654ebbf28",
+      "display_contexts": [
+        "menu/product cards",
+        "event product cards"
+      ]
+    }
+  ]
+}
