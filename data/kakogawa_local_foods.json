@@ -275,7 +275,7 @@
     },
     {
       "id": "local_egg",
-      "name_ja": "加古川のこだわり卵",
+      "name_ja": "オクノの玉子",
       "category": "protein",
       "unit": "piece",
       "portion_quantity": 1,
@@ -319,7 +319,7 @@
     },
     {
       "id": "local_oval_tomato",
-      "name_ja": "加古川の肉厚トマト",
+      "name_ja": "たまとま",
       "category": "vegetable",
       "unit": "g",
       "portion_quantity": 25,
@@ -1195,6 +1195,137 @@
       "origin_note": "北部果樹園を参考にした加熱済み栗",
       "supplier_id": "local_farm",
       "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_corn",
+      "name_ja": "焼きとうもろこし",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 18,
+      "portion_mass_g": 30,
+      "unlock_id": null,
+      "flavor": [
+        55,
+        10,
+        4,
+        25,
+        2,
+        0,
+        8,
+        50
+      ],
+      "texture": [
+        35,
+        40,
+        60,
+        10
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "griddle"
+      ],
+      "color_tag": "yellow",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_corn",
+      "nutrition": null,
+      "source_ids": [
+        "farm"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "河川敷まつり（モック23）の「まつり食材」。北部の夏野菜を参考",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_watermelon",
+      "name_ja": "すいか",
+      "category": "fruit",
+      "unit": "g",
+      "portion_quantity": 30,
+      "portion_cost_yen": 25,
+      "portion_mass_g": 30,
+      "unlock_id": null,
+      "flavor": [
+        78,
+        2,
+        12,
+        3,
+        0,
+        0,
+        1,
+        42
+      ],
+      "texture": [
+        60,
+        15,
+        80,
+        3
+      ],
+      "thickness_mm": 8,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw"
+      ],
+      "color_tag": "red",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_watermelon",
+      "nutrition": null,
+      "source_ids": [
+        "farm"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "河川敷まつり（モック23）のすいかクリームバーガー用",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
+    },
+    {
+      "id": "local_summer_veg",
+      "name_ja": "夏野菜グリル",
+      "category": "vegetable",
+      "unit": "g",
+      "portion_quantity": 25,
+      "portion_cost_yen": 20,
+      "portion_mass_g": 25,
+      "unlock_id": null,
+      "flavor": [
+        25,
+        6,
+        8,
+        22,
+        8,
+        0,
+        8,
+        42
+      ],
+      "texture": [
+        40,
+        40,
+        55,
+        10
+      ],
+      "thickness_mm": 6,
+      "flavor_intensity": 1,
+      "allowed_methods": [
+        "raw",
+        "griddle"
+      ],
+      "color_tag": "green",
+      "storage": "chilled",
+      "expiry_days": 3,
+      "asset_id": "food_local_summer_veg",
+      "nutrition": null,
+      "source_ids": [
+        "farm"
+      ],
+      "origin_type": "city_production",
+      "origin_note": "河川敷マルシェ（モック22）の夏野菜（ズッキーニ・パプリカ）",
+      "supplier_id": "local_farm",
+      "brand_clearance": "review_before_release"
     }
   ],
   "recipes": [
@@ -1202,7 +1333,7 @@
       "id": "local_katsu_burger_v1",
       "recipe_id": "local_katsu_burger",
       "version": 1,
-      "name_ja": "加古川かつめしバーガー・特製",
+      "name_ja": "かつめしバーガー（特製）",
       "category": "burger",
       "style": "savory_burger",
       "price_yen": 720,
@@ -1242,7 +1373,7 @@
       "id": "local_wagyu_burger_v1",
       "recipe_id": "local_wagyu_burger",
       "version": 1,
-      "name_ja": "加古川和牛プレミアム",
+      "name_ja": "加古川和牛プレミアムバーガー",
       "category": "burger",
       "style": "savory_burger",
       "price_yen": 1280,
@@ -1407,7 +1538,7 @@
       "id": "local_egg_burger_v1",
       "recipe_id": "local_egg_burger",
       "version": 1,
-      "name_ja": "加古川たまごバーガー",
+      "name_ja": "たまごたまとまバーガー",
       "category": "burger",
       "style": "savory_burger",
       "price_yen": 550,
@@ -1849,6 +1980,475 @@
       "packaging_cost_yen": 10,
       "expected_cost_yen": 110,
       "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_katsumeshi_double_v1",
+      "recipe_id": "local_katsumeshi_double",
+      "version": 1,
+      "name_ja": "ダブルかつめしバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 880,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 318,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_katsumeshi_cheese_v1",
+      "recipe_id": "local_katsumeshi_cheese",
+      "version": 1,
+      "name_ja": "かつめしチーズバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 780,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "beef_cutlet",
+          "quantity": 1,
+          "method_id": "fry"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_katsumeshi_demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 201,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_tamatoma_cheese_v1",
+      "recipe_id": "local_tamatoma_cheese",
+      "version": 1,
+      "name_ja": "たまとまチーズバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 620,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_plain_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "cheddar",
+          "quantity": 1,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bacon",
+          "quantity": 20,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_oval_tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_plain_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 170,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_hormone_yaki_v1",
+      "recipe_id": "local_hormone_yaki",
+      "version": 1,
+      "name_ja": "ホルモン焼き",
+      "category": "side",
+      "style": "savory_burger",
+      "price_yen": 480,
+      "template_id": "side_hormone_yaki",
+      "parts": [
+        {
+          "ingredient_id": "local_beef_hormone",
+          "quantity": 80,
+          "method_id": "griddle",
+          "slot_id": "main"
+        },
+        {
+          "ingredient_id": "cabbage",
+          "quantity": 20,
+          "method_id": "raw",
+          "slot_id": "vegetable"
+        },
+        {
+          "ingredient_id": "local_neginira",
+          "quantity": 10,
+          "method_id": "ready",
+          "slot_id": "vegetable"
+        },
+        {
+          "ingredient_id": "local_miso",
+          "quantity": 20,
+          "method_id": "ready",
+          "slot_id": "sauce"
+        }
+      ],
+      "packaging_cost_yen": 8,
+      "expected_cost_yen": 153,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_marche_veggie_v1",
+      "recipe_id": "local_marche_veggie",
+      "version": 1,
+      "name_ja": "マルシェ野菜バーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 680,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "demi",
+          "quantity": 20,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "local_oval_tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 172,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_summer_grill_v1",
+      "recipe_id": "local_summer_grill",
+      "version": 1,
+      "name_ja": "夏野菜グリルバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 720,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "bbq",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "chicken_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_summer_veg",
+          "quantity": 25,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "onion",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 134,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_lettuce_avocado_v1",
+      "recipe_id": "local_lettuce_avocado",
+      "version": 1,
+      "name_ja": "加古川産レタスのアボカドバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 760,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "mayo",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "avocado",
+          "quantity": 30,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 30,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 186,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_yatai_corn_v1",
+      "recipe_id": "local_yatai_corn",
+      "version": 1,
+      "name_ja": "屋台風焼きとうもろこしバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 720,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "teriyaki",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_corn",
+          "quantity": 30,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "local_neginira",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "mayo",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 166,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_natsu_teriyaki_v1",
+      "recipe_id": "local_natsu_teriyaki",
+      "version": 1,
+      "name_ja": "夏祭り照り焼きバーガー",
+      "category": "burger",
+      "style": "savory_burger",
+      "price_yen": 680,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_sesame_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": 15,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "tomato",
+          "quantity": 25,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "beef_patty",
+          "quantity": 1,
+          "method_id": "griddle"
+        },
+        {
+          "ingredient_id": "teriyaki",
+          "quantity": 10,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_leaf_mizuna",
+          "quantity": 10,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_sesame_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 151,
+      "availability": "all_required_ingredients_unlocked"
+    },
+    {
+      "id": "local_suika_cream_v1",
+      "recipe_id": "local_suika_cream",
+      "version": 1,
+      "name_ja": "すいかクリームバーガー",
+      "category": "burger",
+      "style": "sweet_burger",
+      "price_yen": 580,
+      "template_id": null,
+      "parts": [
+        {
+          "ingredient_id": "bun_brioche_bottom",
+          "quantity": 1,
+          "method_id": "toast"
+        },
+        {
+          "ingredient_id": "whipped_cream",
+          "quantity": 30,
+          "method_id": "ready"
+        },
+        {
+          "ingredient_id": "local_watermelon",
+          "quantity": 30,
+          "method_id": "raw"
+        },
+        {
+          "ingredient_id": "bun_brioche_top",
+          "quantity": 1,
+          "method_id": "toast"
+        }
+      ],
+      "packaging_cost_yen": 10,
+      "expected_cost_yen": 105,
+      "availability": "all_required_ingredients_unlocked"
     }
   ],
   "template_extensions": [
@@ -1982,6 +2582,80 @@
           "portion_multiplier_max": 2
         }
       ]
+    },
+    {
+      "id": "side_hormone_yaki",
+      "category": "side",
+      "style": "savory_burger",
+      "container_id": "pasta_tray",
+      "required_equipment": [
+        "grill",
+        "worktop",
+        "packaging"
+      ],
+      "slots": [
+        {
+          "id": "main",
+          "min_count": 1,
+          "max_count": 1,
+          "allowed_ingredient_ids": [
+            "local_beef_hormone"
+          ],
+          "quantity_min": 50,
+          "quantity_max": 200,
+          "default_quantity": 80,
+          "method": "griddle"
+        },
+        {
+          "id": "vegetable",
+          "min_count": 0,
+          "max_count": 2,
+          "allowed_ingredient_ids": [
+            "cabbage",
+            "local_neginira"
+          ],
+          "portion_multiplier_min": 0.5,
+          "portion_multiplier_max": 2
+        },
+        {
+          "id": "sauce",
+          "min_count": 0,
+          "max_count": 2,
+          "allowed_ingredient_ids": [
+            "local_miso",
+            "local_katsumeshi_demi"
+          ],
+          "portion_multiplier_min": 0.5,
+          "portion_multiplier_max": 2
+        }
+      ],
+      "note_ja": "EVT08 肉とホルモン祭の報酬レシピ「ホルモン焼き」（モック18）用。2026-11-30 Claude 追加"
+    }
+  ],
+  "sets": [
+    {
+      "id": "local_meat_fes_set_v1",
+      "recipe_id": "local_meat_fes_set",
+      "version": 1,
+      "name_ja": "加古川肉まつりセット",
+      "category": "set",
+      "price_yen": 1580,
+      "packaging_cost_delta_yen": 0,
+      "components": [
+        {
+          "recipe_version_id": "local_wagyu_burger_v1",
+          "count": 1
+        },
+        {
+          "recipe_version_id": "fries_v1",
+          "count": 1
+        },
+        {
+          "recipe_version_id": "cola_v1",
+          "count": 1
+        }
+      ],
+      "expected_cost_yen": 398
     }
   ],
   "seasonal_rules": [

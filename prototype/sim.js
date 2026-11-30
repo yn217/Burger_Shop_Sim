@@ -131,6 +131,10 @@
       (t.required_equipment || []).forEach(function (e) { if (!eq[e]) errs.push(t.id + ": unknown equipment " + e); });
       (t.slots || []).forEach(function (sl) { sl.allowed_ingredient_ids.forEach(function (id) { if (!ing[id]) errs.push(t.id + "." + sl.id + ": unknown ingredient " + id); }); });
     });
+    (ext.sets || []).forEach(function (st) { // a pack may add sets of its own recipes (EVT08 限定コンボ)
+      if (master.recipes.sets.some(function (x) { return x.id === st.id; })) errs.push("duplicate set " + st.id);
+      (st.components || []).forEach(function (c) { if (!rec[c.recipe_version_id]) errs.push(st.id + ": unknown recipe " + c.recipe_version_id); });
+    });
     (ext.initial_menu_add || []).forEach(function (id) { if (!rec[id]) errs.push("initial_menu_add: unknown recipe " + id); });
     return errs;
   }
@@ -140,6 +144,7 @@
     var m = JSON.parse(JSON.stringify(master)), x = JSON.parse(JSON.stringify(ext));
     m.ingredients.ingredients = m.ingredients.ingredients.concat(x.ingredients);
     m.recipes.recipes = m.recipes.recipes.concat(x.recipes);
+    m.recipes.sets = m.recipes.sets.concat(x.sets || []);
     m.recipes.initial_menu = m.recipes.initial_menu.concat(x.initial_menu_add || []);
     m.extensions = (m.extensions || []).concat([{ id: x.extension_id, suppliers: x.suppliers || [], seasonal_rules: x.seasonal_rules || [], template_extensions: x.template_extensions || [], new_templates: x.new_templates || [], sources: x.sources || {} }]);
     return m;

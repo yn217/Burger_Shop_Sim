@@ -85,6 +85,7 @@
   }
   var STATUS_JA = { active: "開催中", upcoming: "開催予定", done: "終了", cancelled: "中止", missed: "終了", pending_master: "食材未統合" };
   function missionText(m) {
+    if (m.text_ja) return m.text_ja; // wording drawn in the fair's detail mockup (data/events.json)
     if (m.type === "sell") return "対象商品を期間中に" + m.count + "食販売";
     if (m.type === "visitors") return "期間中の来客を" + m.count + "人にする";
     if (m.type === "revenue_ratio") return "期間中の売上を通常時の" + Math.round(m.ratio * 100) + "%以上にする";
@@ -139,6 +140,8 @@
       if (m[2] === "n") return yen(mis.count);
       if (m[2] === "bar") return { bar: p.value == null ? 0 : frac(p.value, p.goal) };
       if (m[2] === "pcnt") return "(" + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal) + ")";
+      if (m[2] === "pv") return yen(Math.min(p.value || 0, p.goal)); // the two blanks of a mockup's printed "( / )"
+      if (m[2] === "pg") return yen(p.goal);
       if (m[2] === "cnt") return mis.type === "satisfaction" ? (p.value == null ? "—" : p.value + "%") + " / " + p.goal + "%" : (money ? "¥" : "") + yen(Math.min(p.value, p.goal)) + " / " + yen(p.goal);
       if (m[2] === "recipe") return mis.reward && mis.reward.recipe_ja ? "「" + mis.reward.recipe_ja + "」" : "";
       if (m[2] === "rp") return mis.reward && mis.reward.rp ? "+" + mis.reward.rp : "";
@@ -256,6 +259,9 @@
       case "rev_goal": return yen(a ? a.revenue : 0) + "円 / " + yen(revTop(def)) + "円";
       case "rev_bar": return { bar: revTop(def) && a ? Math.min(1, a.revenue / revTop(def)) : 0 };
       case "combo_name": case "combo_desc": case "combo_price":
+        // EVT08 限定コンボ: the fair's set (events.json combo_set, mockup 18 「加古川肉まつりセット」)
+        var cs = def.combo_set ? (window.BURGER_MASTER.recipes.sets || []).filter(function (x) { return x.id === def.combo_set; })[0] : null;
+        if (cs) return k === "combo_price" ? yen(cs.price_yen) + "円" : k === "combo_name" ? cs.name_ja : "";
         var best = ctx.items.filter(function (it) { return it.known; }).map(function (it) { return { it: it, n: a ? a.soldBy[it.id] || 0 : 0 }; }).sort(function (x, y) { return y.n - x.n; })[0];
         if (!best) return "—";
         if (k === "combo_name") return best.it.name;

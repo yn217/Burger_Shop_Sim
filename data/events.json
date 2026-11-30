@@ -5,6 +5,8 @@
   "notes": [
     "カレンダーは progression_and_events.md §3 に従う: 1年=120日（季節30日×4）、表示は4月始まりの12か月×各10日。曜日は1日目=月曜の7日周期。",
     "trigger.calendar は {month(1-12), day(1-10), days}。年1回（cooldown_days 120）。",
+    "2026-11-30 Claude: river_marche / river_festival も商品・説明文・ミッション・報酬を詳細モック（22 / 23）に合わせた。",
+    "2026-11-30 Claude: egg_tomato_fair / katsumeshi_fes / meat_offal_fes の商品・ミッション文・報酬を各詳細モック（17 / 24 / 18）に合わせた（ユーザー指示：モックの文字は消さず数字だけ差し替える）。missions[].text_ja は表示文（無ければ type から作る）、sell の items は対象商品の絞り込み、combo_set は EVT08 限定コンボ欄のセットID。",
     "items はフェア対象のレシピ/セットID。マスタに無いID（kakogawa_local_foods 拡張の local_*）は未統合として表示のみで、開催判定から除外する。",
     "effect: visitors=来客数補正（全体0〜2倍に制限）、item_bonus=対象商品の選ばれやすさ補正（画面表記『売上ボーナス』）、hype=対象商品の話題（魅力値に加算）。",
     "mission.type: sell=対象商品の期間合計販売数、visitors=期間合計来客数、revenue_ratio=期間平均売上÷開催前7日平均（終了時判定）。reward: cash(円)/reputation/decoration。",
@@ -29,26 +31,26 @@
       "id": "egg_tomato_fair", "name_ja": "加古川たまご&トマトフェア", "short_ja": "たまご&\nトマトフェア", "icon": "egg", "theme": "tomato",
       "trigger": { "calendar": { "month": 5, "day": 2, "days": 7 } }, "priority": 50, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "地元のたまごとトマトで、期間限定のご当地バーガーを開発しよう！",
-      "story_ja": "加古川の自慢のたまごと\n肉厚トマトを使った\n特別なバーガーで、\n街を盛り上げましょう！",
-      "items": ["local_egg_burger_v1", "local_wagyu_burger_v1"],
-      "ingredients_ja": ["加古川のこだわり卵", "加古川の肉厚トマト"],
+      "story_ja": "加古川の自慢の\nたまご「オクノの玉子」と\nトマト「たまとま」を使った\n特別なバーガーで、\n街を盛り上げましょう！",
+      "items": ["local_egg_burger_v1", "local_tamatoma_cheese_v1"],
+      "ingredients_ja": ["オクノの玉子", "たまとま"],
       "effect": { "visitors": 0.15, "item_bonus": 0.20, "hype": 10, "purchase_discount": 0.10, "discount_ingredients": ["local_egg", "local_oval_tomato"] },
       "missions": [
-        { "id": "m1", "type": "research", "label_ja": "地元のたまご・トマト", "ingredient_ids": ["local_egg", "local_oval_tomato"], "reward": { "rp": 5 } },
-        { "id": "m2", "type": "sell", "count": 50, "reward": { "recipe_ja": "加古川和牛プレミアム" } },
-        { "id": "m3", "type": "satisfaction", "count": 90, "reward": { "decoration": "限定のれん" } }
+        { "id": "m1", "type": "research", "label_ja": "イベント限定バーガー", "text_ja": "イベント限定バーガーを開発する", "ingredient_ids": ["local_egg", "local_oval_tomato"], "reward": { "rp": 5 } },
+        { "id": "m2", "type": "sell", "count": 50, "text_ja": "イベント商品を合計50個販売する", "reward": { "recipe_ja": "たまごたまとまバーガー" } },
+        { "id": "m3", "type": "satisfaction", "count": 90, "text_ja": "イベント期間の顧客満足度を90%以上にする", "reward": { "decoration": "限定のれん" } }
       ]
     },
     {
       "id": "river_marche", "name_ja": "加古川河川敷マルシェ連動フェア", "short_ja": "加古川\n河川敷マルシェ\n連動フェア", "icon": "leaf", "theme": "green",
       "trigger": { "calendar": { "month": 6, "day": 4, "days": 3 } }, "priority": 40, "cooldown_days": 120, "once": false, "district": null,
-      "lead_ja": "河川敷のマルシェに合わせて、野菜たっぷりのメニューを届けましょう！",
-      "items": ["classic_v1", "salad_v1", "teriyaki_chicken_v1"],
-      "ingredients_ja": ["レタス", "トマト", "赤たまねぎ"],
+      "lead_ja": "加古川河川敷のマルシェとコラボ！地元の新鮮な野菜を使った特別バーガーで加古川の魅力を味わおう！",
+      "items": ["local_marche_veggie_v1", "local_summer_grill_v1", "local_lettuce_avocado_v1"],
+      "ingredients_ja": ["加古川産レタス", "加古川産トマト", "地元の新鮮野菜"],
       "effect": { "visitors": 0.10, "item_bonus": 0.20, "hype": 0 },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 40, "reward": { "cash": 20000 } },
-        { "id": "m2", "type": "revenue_ratio", "ratio": 1.1, "reward": { "decoration": "マルシェの旗" } }
+        { "id": "m1", "type": "sell", "count": 40, "text_ja": "マルシェのバーガーを40食販売", "reward": { "cash": 20000, "recipe_ja": "マルシェ野菜ソース" } },
+        { "id": "m2", "type": "revenue_ratio", "ratio": 1.1, "text_ja": "売上を通常時の110%以上に", "reward": { "decoration": "マルシェの旗" } }
       ]
     },
     {
@@ -66,12 +68,14 @@
     {
       "id": "river_festival", "name_ja": "加古川河川敷まつり", "short_ja": "河川敷\nまつり", "icon": "fireworks", "theme": "night",
       "trigger": { "calendar": { "month": 8, "day": 10, "days": 2 } }, "priority": 60, "cooldown_days": 120, "once": false, "district": null,
-      "lead_ja": "河川敷のまつりで人出が増えます。ポテトやナゲットなどのスナックがよく売れます！",
-      "items": ["fries_v1", "nuggets_v1", "onion_rings_v1", "bucket_fries_v1"],
-      "ingredients_ja": ["じゃがいも", "鶏肉", "玉ねぎ"],
+      "lead_ja": "加古川の夏の風物詩をテーマに、特別なバーガーをお届け！焼きとうもろこしやすいかの限定バーガーが登場します。",
+      "items": ["local_yatai_corn_v1", "local_natsu_teriyaki_v1", "local_suika_cream_v1"],
+      "ingredients_ja": ["加古川野菜", "焼きとうもろこし", "すいか"],
       "effect": { "visitors": 0.30, "item_bonus": 0.30, "hype": 0 },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 60, "reward": { "cash": 30000 } }
+        { "id": "m1", "type": "sell", "count": 20, "items": ["local_yatai_corn_v1"], "text_ja": "限定バーガーを販売する", "reward": { "cash": 30000, "recipe_ja": "祭りバーガー" } },
+        { "id": "m2", "type": "sell", "count": 60, "text_ja": "イベントメニューを合計で販売する", "reward": { "reputation": 2 } },
+        { "id": "m3", "type": "purchase", "ingredient_id": "local_corn", "unit": "times", "count": 2, "label_ja": "まつり食材", "text_ja": "仕入れで「まつり食材」を入荷する", "reward": { "cash": 10000 } }
       ]
     },
     {
@@ -105,13 +109,13 @@
       "id": "katsumeshi_fes", "name_ja": "かつめし祭り", "short_ja": "かつめし\n祭り", "icon": "katsu", "theme": "festival",
       "trigger": { "calendar": { "month": 11, "day": 2, "days": 6 } }, "priority": 60, "cooldown_days": 120, "once": false, "district": null,
       "lead_ja": "加古川のご当地グルメ「かつめし」を、バーガースタイルでアレンジ！",
-      "items": ["katsumeshi_v1", "local_katsu_burger_v1", "local_katsu_fries_v1"],
-      "ingredients_ja": ["ビーフカツ", "デミグラス", "キャベツ"],
+      "items": ["katsumeshi_v1", "local_katsumeshi_double_v1", "local_katsumeshi_cheese_v1"],
+      "ingredients_ja": ["ビーフカツ", "かつめし風デミソース", "キャベツ"],
       "effect": { "visitors": 0.15, "item_bonus": 0.30, "hype": 0 },
       "missions": [
-        { "id": "m1", "type": "sell", "count": 20, "reward": { "cash": 30000 } },
-        { "id": "m2", "type": "sell", "count": 50, "reward": { "decoration": "かつめし祭りののぼり" } },
-        { "id": "m3", "type": "revenue_ratio", "ratio": 1.2, "reward": { "reputation": 3 } }
+        { "id": "m1", "type": "sell", "count": 20, "items": ["katsumeshi_v1"], "text_ja": "かつめしバーガーを販売する", "reward": { "cash": 30000 } },
+        { "id": "m2", "type": "sell", "count": 50, "text_ja": "かつめし関連メニューを合計で販売する", "reward": { "cash": 20000, "recipe_ja": "かつめしソース" } },
+        { "id": "m3", "type": "research", "label_ja": "かつめし風デミソース", "text_ja": "かつめしソースのレシピを開発する", "ingredient_ids": ["local_katsumeshi_demi"], "reward": { "reputation": 3, "decoration": "かつめし祭りののぼり" } }
       ]
     },
     {
@@ -120,14 +124,14 @@
       "lead_ja": "加古川の食肉文化を味わう、期間限定のグルメイベント！地域食材を使った特別なバーガーで来店客の心をつかもう！",
       "items": ["local_wagyu_burger_v1", "local_hormone_burger_v1", "local_katsu_burger_v1"],
       "ingredients_ja": ["加古川和牛", "牛ホルモン", "加古川仕込み味噌"],
-      "effect": { "visitors": 0.20, "item_bonus": 0.30, "hype": 15, "purchase_discount": 0.10, "discount_ingredients": ["local_wagyu_patty", "local_beef_hormone", "local_miso"] },
+      "effect": { "visitors": 0.20, "item_bonus": 0.30, "hype": 15, "purchase_discount": 0.10, "discount_ingredients": ["local_wagyu_patty", "local_beef_hormone", "local_miso"] }, "combo_set": "local_meat_fes_set_v1",
       "missions": [
         { "id": "m1", "type": "sell", "count": 100, "reward": { "reputation": 2 } },
         { "id": "m2", "type": "purchase", "ingredient_id": "local_wagyu_patty", "label_ja": "加古川和牛", "count": 30, "reward": { "cash": 10000 } },
         { "id": "m3", "type": "visitors", "count": 1000, "reward": { "reputation": 2 } },
         { "id": "m4", "type": "revenue", "count": 300000, "reward": { "cash": 30000 } },
         { "id": "m5", "type": "revenue", "count": 600000, "reward": { "decoration": "屋台の装飾" } },
-        { "id": "m6", "type": "revenue", "count": 1000000, "reward": { "recipe_ja": "ホルモン味噌バーガー" } }
+        { "id": "m6", "type": "revenue", "count": 1000000, "reward": { "recipe_ja": "ホルモン焼き" } }
       ]
     },
     {

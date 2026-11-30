@@ -380,7 +380,12 @@ const restock = (s) => {
 
 // Kakogawa extension pack (kakogawa_local_foods.md §4–6)
 {
-  check("extension adds 26 ingredients and 18 recipes (84 / 42)", master.ingredients.ingredients.length === 84 && master.recipes.recipes.length === 42);
+  check("extension adds its " + kakogawa.ingredients.length + " ingredients, " + kakogawa.recipes.length + " recipes and " + (kakogawa.sets || []).length + " set(s)",
+    master.ingredients.ingredients.length === 58 + kakogawa.ingredients.length && master.recipes.recipes.length === 24 + kakogawa.recipes.length && master.recipes.sets.length === baseMaster.recipes.sets.length + (kakogawa.sets || []).length);
+  check("pack set components resolve and its cost matches expected_cost_yen", (kakogawa.sets || []).every((st) => {
+    const E = Sim.createSim(master, { seed: 1 }).engine, rs = master.recipes.recipes;
+    return st.components.reduce((t, c) => t + E.cost(rs.find((r) => r.id === c.recipe_version_id)) * c.count, 0) + st.packaging_cost_delta_yen === st.expected_cost_yen;
+  }));
   check("base master files are not changed by the pack", baseMaster.ingredients.ingredients.length === 58 && baseMaster.recipes.recipes.length === 24);
   const dup = JSON.parse(JSON.stringify(kakogawa)); dup.ingredients.push({ ...dup.ingredients[0], id: "beef_patty" });
   const badRef = JSON.parse(JSON.stringify(kakogawa)); badRef.recipes[0].parts[0].ingredient_id = "no_such_item"; badRef.ingredients[1].supplier_id = "nobody"; badRef.ingredients[2].unlock_id = "R9";
