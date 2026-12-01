@@ -135,6 +135,8 @@
 .map-pill { display: grid; place-items: center; border-radius: 20px; font-size: 21px; font-weight: 900; color: #fff4dc; letter-spacing: 1px; background: linear-gradient(180deg, #6e3a1c, #4a2410); box-shadow: 0 0 0 2px #f2dcb4, 0 0 0 3.5px #4a2410, 0 3px 4px rgba(0,0,0,.4); }
 .map-pill.on { background: linear-gradient(180deg, #d9412c, #9e1c12); box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px #7a1a0c, 0 0 12px rgba(255,200,80,.8); }
 .map-pill:hover { filter: brightness(1.12); }
+.map-row { border-radius: 8px; background: linear-gradient(180deg, #fffaf0, #f6e8cc); box-shadow: 0 0 0 1px #e4cfa6, 0 2px 3px rgba(90, 50, 20, .18); pointer-events: none; }
+.map-thumb { border-radius: 6px; cursor: pointer; }
 .map-selrow { border-radius: 8px; background: linear-gradient(180deg, #ffe7a0, #fbd36a); box-shadow: 0 0 0 2px #e0a83c; mix-blend-mode: multiply; pointer-events: none; }
 .map-panel { border-radius: 16px; background: rgba(255, 247, 230, .93); box-shadow: 0 0 0 3px #6e3a1c, 0 6px 14px rgba(0, 0, 0, .35); }
 .map-panel.dark { background: linear-gradient(180deg, rgba(58, 30, 10, .86), rgba(40, 20, 6, .78)); box-shadow: 0 0 0 2px #c79a5a, 0 6px 14px rgba(0, 0, 0, .35); }

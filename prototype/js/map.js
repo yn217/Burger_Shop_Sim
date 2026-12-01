@@ -81,7 +81,10 @@
     var lh = "";
     LIST.forEach(function (r, i) {
       var c = [227, 296, 364, 432, 501, 570, 639, 708, 776][i];
+      // each row is a cream card with the district's picture, as in 04_city_map.png (pictures cut from the mockup)
+      lh += '<div class="abs map-row" ' + box(14, c - 31, 252, 62) + "></div>";
       if (r[0] === sel) lh += '<div class="abs map-selrow" ' + box(14, c - 31, 252, 62) + "></div>";
+      lh += '<img class="abs map-thumb" ' + box(24, c - 22, 57, 44) + ' src="placeholder/map_district_' + r[0] + '.png" alt="" data-district="' + r[0] + '">';
       lh += '<button class="tx abs col" ' + bx(94, c - 28, 170, 56, "align-items:flex-start") + ' data-district="' + r[0] + '"><b style="font-size:21px;font-weight:900">' + r[1] + '</b><span style="font-size:15.5px;font-weight:800">' + r[2] + "</span></button>";
       if (r[0] === sel) lh += tx(236, c - 14, 20, 28, "›", "", "font-size:30px;font-weight:900");
     });
