@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#44271b"/><stop offset=".22" stop-color="#74442a"/>
+      <stop offset=".52" stop-color="#8c5734"/><stop offset=".78" stop-color="#663a25"/><stop offset="1" stop-color="#3d241a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#b98248"/><stop offset=".24" stop-color="#734122"/><stop offset="1" stop-color="#3d241a"/>
+    </linearGradient>
+    <clipPath id="wall"><path d="M0 0 64 32 64 125 0 93Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#wall)">
+    <path d="M0 0 64 32 64 125 0 93Z" fill="url(#wood)"/>
+    <path d="M0 0 64 32 64 39 0 7Z" fill="url(#edge)"/>
+    <path d="M0 8 64 40 64 45 0 13Z" fill="#a96e3c" opacity=".72"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M7 5v84 M13 8v84 M19 11v84 M25 14v84 M31 17v84 M37 20v84 M43 23v84 M49 26v84 M55 29v84" stroke="#321d16" stroke-width="2" opacity=".75"/>
+      <path d="M8 5v84 M14 8v84 M20 11v84 M26 14v84 M32 17v84 M38 20v84 M44 23v84 M50 26v84 M56 29v84" stroke="#c28a54" stroke-width=".8" opacity=".58"/>
+      <path d="M3 5v84 M23 15v84 M43 25v84" stroke="#e0a868" stroke-width=".7" opacity=".35"/>
+    </g>
+    <path d="M0 77 64 109 64 125 0 93Z" fill="#263b31"/>
+    <path d="M0 77 64 109" fill="none" stroke="#c39a5e" stroke-width="2"/>
+    <path d="M0 87 64 119 M0 93 64 125" fill="none" stroke="#52624b" stroke-width="1" opacity=".9"/>
+    <path d="M10 82 10 98 M21 87 21 103 M32 93 32 109 M43 98 43 114 M54 104 54 120" fill="none" stroke="#65745b" stroke-width=".8" opacity=".8"/>
+  </g>
+  <path d="M0 0 64 32 64 125 0 93Z" fill="none" stroke="#3b2418" stroke-width="2"/>
+  <path d="M0 0 64 32" fill="none" stroke="#d1a465" stroke-width="3"/>
+  <path d="M0 3 64 35" fill="none" stroke="#714522" stroke-width="2"/>
+</svg>

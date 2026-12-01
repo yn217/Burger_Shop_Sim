@@ -71,8 +71,8 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "integrated",
-      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
-      "checksum": "4c9ae0e5b5f4e2b41b818c644944c8c2be084c46e3e042cd65e3084d583121da"
+      "review_note": "Accepted in live UI04 stack at 1672x941; full sprite loaded at naturalWidth=512, contents and adjacent layers are visible, stage contains the whole stack, no page or asset HTTP errors. Evidence: .shots/ui04_cheddar_widened_runtime_1672x941.png",
+      "checksum": "fc9e8febf821a3ca8e2f5aa52339356a76288ac31f1e750d577ce8bfc0ab0c52"
     },
     {
       "asset_id": "food_lettuce_layer",
@@ -80,23 +80,23 @@
       "ingredient_or_equipment_id": "lettuce",
       "variant": "layer",
       "path": "prototype/assets/ingredients/lettuce_layer.png",
-      "source": "ChatGPT ImageGen",
+      "source": "ChatGPT ImageGen; full-depth layer geometry generated for the UI04 stacking use",
       "license": "AI-generated; verify applicable service terms before commercial release",
       "width": 512,
-      "height": 53,
+      "height": 90,
       "anchor_top": [
         256,
-        20
+        12
       ],
       "anchor_bottom": [
         256,
-        33
+        78
       ],
       "foot_anchor": null,
       "scale": 1,
       "status": "integrated",
-      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
-      "checksum": "67d094f472e50bb33df17deb59979c7a222eca3efd02b7687ccb1b4fae692589"
+      "review_note": "Accepted in live UI04 stack at 1672x941; full sprite loaded at naturalWidth=512, contents and adjacent layers are visible, stage contains the whole stack, no page or asset HTTP errors. Evidence: .shots/ui04_stack_quantity_alt_confirm_1672x941.png",
+      "checksum": "b28ec1ad46ead69487c0ac9735fd8beed28eb5f61360dcad7a89573c13fe7f4a"
     },
     {
       "asset_id": "food_tomato_layer",
@@ -104,23 +104,23 @@
       "ingredient_or_equipment_id": "tomato",
       "variant": "layer",
       "path": "prototype/assets/ingredients/tomato_layer.png",
-      "source": "ChatGPT ImageGen",
+      "source": "ChatGPT ImageGen; full-depth layer geometry generated for the UI04 stacking use",
       "license": "AI-generated; verify applicable service terms before commercial release",
       "width": 512,
-      "height": 46,
+      "height": 94,
       "anchor_top": [
         256,
-        16
+        13
       ],
       "anchor_bottom": [
         256,
-        30
+        80
       ],
       "foot_anchor": null,
       "scale": 1,
       "status": "integrated",
-      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
-      "checksum": "b0f6404dc07b496222faafa13966b6335328c9f5823f02140af42e736514192c"
+      "review_note": "Accepted in live UI04 stack at 1672x941; full sprite loaded at naturalWidth=512, contents and adjacent layers are visible, stage contains the whole stack, no page or asset HTTP errors. Evidence: .shots/ui04_stack_quantity_alt_confirm_1672x941.png",
+      "checksum": "bd240fb5ea2416edd5700ab0c5b0a8282004f99060f8c5960bcc82804306cd09"
     },
     {
       "asset_id": "food_onion_layer",
@@ -224,23 +224,23 @@
       "ingredient_or_equipment_id": "bun_plain_top",
       "variant": "layer",
       "path": "prototype/assets/ingredients/bun_plain_top_layer.png",
-      "source": "ChatGPT ImageGen; corrected upper-bun view from the matching lower bun with the crust ending at the front contact rim",
+      "source": "ChatGPT ImageGen; full-depth layer geometry generated for the UI04 stacking use",
       "license": "AI-generated; verify applicable service terms before commercial release",
       "width": 512,
-      "height": 166,
+      "height": 190,
       "anchor_top": [
         256,
         18
       ],
       "anchor_bottom": [
         256,
-        148
+        174
       ],
       "foot_anchor": null,
       "scale": 1,
       "status": "integrated",
-      "review_note": "Corrected upper-bun camera and visible crust rim. Matched lower bun in actual UI04 with no route override, natural size 512x166, visible width 360, unchanged contact anchors [256,18]/[256,148]. .shots/top_angle_official_bun_plain_1672x941.png",
-      "checksum": "23e9e2a123ec01d226ea580e703783e0722a867dbe8ffc459a1e1fba2c1ddf99"
+      "review_note": "Accepted in actual UI04 at 1672x941 after renderer top-bun drop adjustment. Thick full cut face meets lettuce without an air gap; entire stack remains in stage. Evidence: .shots/ui04_topbun_plain_1672x941.png and .shots/ui04_cheddar_patty_duplicates_1672x941.png. Natural width 512; no page or asset HTTP errors.",
+      "checksum": "b2881e001d3a7f5de2abb2820cba8653bf8880a986906242d6fac79a90f6d0f4"
     },
     {
       "asset_id": "food_bun_plain_bottom_layer",
@@ -1393,6 +1393,198 @@
       "status": "integrated",
       "review_note": "UI04 real editor display checked on a fixture product with this exact sprite geometry, including bun contact and ingredient identity. .shots/standard_sauce_whipped_cream_ui04_1672x941.png Standard runtime anchor registration pending. Official runtime metadata and matching art decoded in the actual editor at 1672x941 with a fixture recipe and no route overrides (d2d5a90). Representative contact review .shots/ui04_layer_anchors_official_review.jpg.",
       "checksum": "9ebf37fde437cc9a9bf624e38104eb7e993a67ec3f78d1cbd2c653faf2e8f665"
+    },
+    {
+      "asset_id": "food_bun_sesame_top_layer",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bun_sesame_top",
+      "variant": "layer",
+      "path": "prototype/assets/ingredients/bun_sesame_top_layer.png",
+      "source": "ChatGPT ImageGen; game layer sprite generated for UI04 burger stacking",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 190,
+      "anchor_top": [
+        256,
+        18
+      ],
+      "anchor_bottom": [
+        256,
+        174
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in actual UI04 at 1672x941 after renderer top-bun drop adjustment. Sesame seeds and thick full cut face remain visible; bun meets lettuce without an air gap; entire stack remains in stage. Evidence: .shots/ui04_topbun_sesame_1672x941.png and .shots/ui04_sesame_lettuce_tomato_duplicates_1672x941.png. Natural width 512; no page or asset HTTP errors.",
+      "checksum": "bb883f075c60208afe07debef58d400302df9ae03d2a795fd48e5775549c2996"
+    },
+    {
+      "asset_id": "food_lettuce_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "lettuce",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/lettuce_layer_alt.png",
+      "source": "ChatGPT ImageGen; game layer sprite generated for UI04 burger stacking",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 90,
+      "anchor_top": [
+        256,
+        12
+      ],
+      "anchor_bottom": [
+        256,
+        78
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in live UI04 stack at 1672x941; full sprite loaded at naturalWidth=512, contents and adjacent layers are visible, stage contains the whole stack, no page or asset HTTP errors. Evidence: .shots/ui04_stack_quantity_alt_confirm_1672x941.png",
+      "checksum": "64cd896ad365b8086ad1b57a7cbe2310564ea9097cfeed03eac39a14e9ce820f"
+    },
+    {
+      "asset_id": "food_tomato_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "tomato",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/tomato_layer_alt.png",
+      "source": "ChatGPT ImageGen; game layer sprite generated for UI04 burger stacking",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 94,
+      "anchor_top": [
+        256,
+        13
+      ],
+      "anchor_bottom": [
+        256,
+        80
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in live UI04 stack at 1672x941; full sprite loaded at naturalWidth=512, contents and adjacent layers are visible, stage contains the whole stack, no page or asset HTTP errors. Evidence: .shots/ui04_stack_quantity_alt_confirm_1672x941.png",
+      "checksum": "bc7ba26dc188b2f8826219c59f8a3d0bf8f8f50b0af90c3c3fb36435fd40ba1c"
+    },
+    {
+      "asset_id": "food_onion_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "onion",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/onion_layer_alt.png",
+      "source": "ChatGPT ImageGen; quantity-matched UI04 alternate stack layer",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 63,
+      "anchor_top": [
+        256,
+        25
+      ],
+      "anchor_bottom": [
+        256,
+        38
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in actual UI04 duplicate operation. Onion base and alt appear as distinct 512px layers with quantity preserved, no stage clipping or overlap issue. Evidence: .shots/ui04_onion_pickle_duplicates_1672x941.png; no page or asset HTTP errors.",
+      "checksum": "fe2865d0194268ef6cffc06a19460bf1341cfdff35722c23a3c17b21e1ab9fd1"
+    },
+    {
+      "asset_id": "food_pickle_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "pickle",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/pickle_layer_alt.png",
+      "source": "ChatGPT ImageGen; quantity-matched UI04 alternate stack layer",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 63,
+      "anchor_top": [
+        256,
+        26
+      ],
+      "anchor_bottom": [
+        256,
+        39
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in actual UI04 duplicate operation. Pickle base and alt appear separately; thin-layer spacing makes two 3-slice portions legible without stage clipping. Evidence: .shots/ui04_onion_pickle_duplicates_1672x941.png; natural width 512; no page or asset HTTP errors.",
+      "checksum": "5d32752d9d2e0bdd1ea9e3e6d2ad761618a7c1544cf25b0655e6e24c1384e582"
+    },
+    {
+      "asset_id": "food_beef_patty_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_patty",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/beef_patty_layer_alt.png",
+      "source": "ChatGPT ImageGen; quantity-matched UI04 alternate stack layer",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 89,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        65
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in actual UI04 duplicate operation. Patty base and alt are distinct stacked pieces with serving count preserved and stage fully visible. Evidence: .shots/ui04_cheddar_patty_duplicates_1672x941.png; natural width 512; no page or asset HTTP errors.",
+      "checksum": "0b0cb6370093af59ca294e6923dc81bd7e02708a085a0f856dc79c8d8eed2cf0"
+    },
+    {
+      "asset_id": "food_bacon_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "bacon",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/bacon_layer_alt.png",
+      "source": "ChatGPT ImageGen; quantity-matched UI04 alternate stack layer",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 69,
+      "anchor_top": [
+        256,
+        23
+      ],
+      "anchor_bottom": [
+        256,
+        46
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in actual UI04 duplicate operation after moving both bacon portions to the patty top. Base and alt strips are separately visible and quantity is preserved. Evidence: .shots/ui04_bacon_duplicates_at_patty_1672x941.png; natural width 512; no page or asset HTTP errors.",
+      "checksum": "49e601bb832e370001633289596845d4914e729f65b89d5530f6382c8082056a"
+    },
+    {
+      "asset_id": "food_cheddar_layer_alt",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "cheddar",
+      "variant": "layer_alt",
+      "path": "prototype/assets/ingredients/cheddar_layer_alt.png",
+      "source": "ChatGPT ImageGen; quantity-matched UI04 alternate stack layer",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 42,
+      "anchor_top": [
+        256,
+        17
+      ],
+      "anchor_bottom": [
+        256,
+        25
+      ],
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in actual UI04 duplicate operation. Base and alt cheese slices are visibly separate after thin-layer spacing adjustment, both peeking above the patty without stage clipping. Evidence: .shots/ui04_cheddar_patty_duplicates_1672x941.png; natural width 512; no page or asset HTTP errors.",
+      "checksum": "0cbcc916d5ba724ef982ed5362a3aff22aa8a0d43466efc8e0e6588d387625a0"
     }
   ]
 }

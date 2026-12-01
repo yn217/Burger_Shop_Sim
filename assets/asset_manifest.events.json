@@ -152,7 +152,7 @@
       "ingredient_or_equipment_id": null,
       "variant": "spring_new_life_portrait",
       "path": "prototype/assets/events/spring_new_life_screen.png",
-      "source": "ChatGPT ImageGen; layout/style reference: assets/mockups/events/14_event_gourmet_fair.png",
+      "source": "ChatGPT ImageGen; primary layout/style reference: assets/mockups/events/21_event_spring_new_life.png",
       "license": "AI-generated; verify applicable service terms before commercial release",
       "width": 1108,
       "height": 1420,
@@ -161,8 +161,8 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "integrated",
-      "review_note": "Complete portrait event-screen mockup is the detail-screen base. Baked title, typography, and line breaks are retained; runtime date/status, finances, progress, menu prices, missions and effects are live. Rechecked at 1672x941: screenshot .shots/event_spring_new_life_current_1672x941.png; no pageerror.",
-      "checksum": "99b000a048a798c71d32a223b52053d1fbbcfa0215a0978bfb47db728157920a"
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1108x1420; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_spring_new_life_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "67854930ccd1be45941343b8efad655143cbbb2b8e621fa9344528c90716d356"
     },
     {
       "asset_id": "event_screen_river_marche",
@@ -341,7 +341,7 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "processed",
-      "review_note": "The EVT03 mockup is used as the source of runtime plate_event_result.jpg. Captured at 1672x941 with synthetic in-memory sample data to review layout only; no production event result was created. Dynamic event title and result fields render; keep processed pending review with an actual result and long menu names.",
+      "review_note": "This shared EVT03 mockup is a source reference; current runtime uses fair-specific result plates. Production results are now available for spring_new_life and katsumeshi_fes and use their respective fair-specific results. Keep this generic reference processed: it is not the runtime plate, and other fair results still need live result verification. Synthetic fixture captures establish layout only.",
       "checksum": "bd38e74e1e0c5174555e7af779ef79cbaeb179a83eab94763bc83deb0c9f79f7"
     },
     {
@@ -611,7 +611,7 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "processed",
-      "review_note": "Checked via Playwright with a temporary alignment for the live status text and progress fill. Runtime CSS alignment pending. .shots/katsumeshi_full_announce_aligned_preview_1672x941.png.",
+      "review_note": "Reference candidate only; the runtime uses the separate official announce/katsumeshi_fes.png plate. The official plate state/progress alignment was accepted in .shots/katsumeshi_announce_runtime_recheck_1672x941.png. This candidate remains processed because it is not a runtime asset.",
       "checksum": "f562a9a1441f9d37d1fa94008e54db2b1389e308f94031224ff2eeb195388622"
     },
     {
@@ -629,7 +629,7 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "processed",
-      "review_note": "Checked with synthetic sales and the full plate branch; date length and chart legend/bar spacing need runtime alignment. .shots/katsumeshi_full_result_preview_1672x941.png.",
+      "review_note": "Reference candidate only; runtime uses the official result/katsumeshi_fes.png plate. Current graph spacing and sales-ranked complete-product cards were accepted with actual simulation in .shots/katsumeshi_festival_actual_sales_3_finished_burgers_1672x941.png. This alternate candidate remains processed because it is not used at runtime.",
       "checksum": "a4e55a2021c516ab5ab240f99432fcc9b3abd92fc5e70855a94260c5cfffc9fd"
     },
     {
@@ -646,9 +646,9 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Original mockup pixels retained outside progress-fill and mission-check masks. Prices, dates and counts already have empty areas. Previewed using the existing detail modal and the 720/880/780 numeric overlays at 1672x941. Standard runtime path and remaining field alignment pending. .shots/katsumeshi_detail_original_art_price_preview_1672x941.png. Also removed the source sample weather in rectangle [399,2,488,37); all pixels outside it remained identical.",
-      "checksum": "04d383dadcfdf67a3699acab506962a71bc5203ad4dec715ec81c20575d9e980"
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941. Dynamic date displays 1年目 4月1日（月） in the four baked-label fields; 720/880/780円 prices fit their card wells. No visible overlap; page/asset errors absent. Screenshot .shots/event_detail_runtime_katsumeshi_fes_1672x941.png. SHA256 verified.",
+      "checksum": "8ddd2c47ce86ce183b81c1062523965e0a956b90b40913696a2bda361fbab98d"
     },
     {
       "asset_id": "event_screen_katsumeshi_announce_original_reference",
@@ -682,9 +682,9 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Only the sample progress fill was removed. Original baked title line breaks and product art preserved. Existing event detail modal previewed with calendar dates and current points overlaid at 1672x941; standard runtime path and remaining fields pending. .shots/summer_detail_original_art_preview_1672x941.png. Also removed the source sample weather in rectangle [401,2,439,38); all pixels outside it remained identical. Cleared the sample checkbox and coin in the unused third mission row; summer has two missions. Original row spacing and all pixels outside two icon boxes retained.",
-      "checksum": "7c4aacb54cf663c57051dc8cb3d672e0a944f996ac03042cc6546b15432bac20"
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941. Dynamic prices 690円/550円/990円 appear below each product name within the existing cards, with no image or text overlap. Left navigation is not duplicated; page/asset errors absent. Screenshot .shots/event_detail_runtime_summer_burger_fair_1672x941.png. SHA256 verified.",
+      "checksum": "82fc06f3bf230262f59a6378cca56d6f5966b9bb7fda764fc80cf58d5b268b10"
     },
     {
       "asset_id": "event_announce_katsumeshi_fes_plate",
@@ -700,8 +700,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Full plate uses the CSS clip path that excludes its baked global header, so the live game header shows current values; no header masking is needed. Preview verified date/effects/progress and naturalWidth=1672 with no browser errors, but status badge and progress-bar frame need CSS alignment before visual acceptance. See .shots/katsumeshi_announce_runtime_candidate_1672x941.png.",
+      "status": "integrated",
+      "review_note": "Current live full-plate announcement verified at 1672x941. Status is centered on baked red brush at [556,254,356,46] without covering fixed title. Dynamic date, +30% sales/+15% visitors, 3 products, all 3 missions/rewards, and 0/20 progress fit their fields. Dedicated PNG natural size 1672x941; pageerror and target image HTTP errors absent. Screenshot .shots/katsumeshi_announce_runtime_recheck_1672x941.png. SHA256 verified.",
       "checksum": "f562a9a1441f9d37d1fa94008e54db2b1389e308f94031224ff2eeb195388622"
     },
     {
@@ -718,8 +718,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Full runtime preview displayed fair title, lead/dialogue, report values, chart, ranking, missions and TOP3 using the 1672x941 plate; natural size and browser errors were clean. Synthetic result data used only for layout review. In the latest capture the period text fits its field, but chart bars still overlap the legend labels; awaiting chart alignment and final runtime capture. See .shots/katsumeshi_full_result_aligned_preview_1672x941.png.",
+      "status": "integrated",
+      "review_note": "Current live result accepted after chart-spacing adjustment, using a six-day regular simulation with ordinary purchasing and no injected sales. The three completed burger images match sales-ranked recipe IDs and receipt totals: katsumeshi cheese 149 / ¥116,220; katsumeshi 157 / ¥113,040; double katsumeshi 101 / ¥88,880. Total ¥318,140, visitors 819, six days. Graph legend/bar spacing is clear; contribution ranking rows and mission totals render. Screenshot .shots/katsumeshi_festival_actual_sales_3_finished_burgers_1672x941.png (1672x941); pageerror/asset HTTP errors absent. SHA256 and source dimensions verified.",
       "checksum": "27b731114ed1f0d2389eabd908ea134fa27e1f24f8a051b32bd9b4535c59de33"
     },
     {
@@ -736,8 +736,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Rechecked the source plate and full runtime screenshot. The centered pink title/hero panel is baked into the dedicated full-screen mockup and appears once; events.js creates only the live state label for full-plate mode, while separate title/hero HTML is inside the non-full branch. Live schedule, effects, target products, and three mission/reward rows fit the blank plate areas. naturalWidth=1672; manifest SHA matches; no target asset or page errors. Screenshot: .shots/spring_new_life_announce_current_runtime_1672x941.png.",
       "checksum": "f7eaf1db7421e33fd0e7b17a505943c50884f2a94d6b12cff6996bf2f194d76a"
     },
     {
@@ -772,8 +772,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_egg_tomato_fair_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "0b6d92a4d05d513054a625a3541c7aaeb6acf0bf077107db53e3d0b37661b811"
     },
     {
@@ -790,8 +790,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_egg_tomato_fair_1672x941.png.",
       "checksum": "df4f333a283394952fb883d7edfd8336d399f980bb14c9dc86b7dc11dd2f7f79"
     },
     {
@@ -808,8 +808,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_river_marche_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "51321cc75b1cd5953aacd308c2df063e047c65b439394f71772be73de1917b46"
     },
     {
@@ -826,8 +826,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_river_marche_1672x941.png.",
       "checksum": "173135f0f450df389584d0d2f67a2df96b60e8f5e126bbc8252fef7de290789d"
     },
     {
@@ -844,8 +844,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_summer_burger_fair_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "aeb4b7246a0fd45307e9bcb72ec204136755e81f36cdc70018a6170467df3bad"
     },
     {
@@ -862,8 +862,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_summer_burger_fair_1672x941.png.",
       "checksum": "6b243ca2dabb148976b1ca684f380ce365744c03b3a193bdc5d4dc237f88c98a"
     },
     {
@@ -880,8 +880,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_river_festival_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "56c6c33853427c9085ba7baacf82375586d84f42f0cd54e401dc8526412ab5e8"
     },
     {
@@ -898,8 +898,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_river_festival_1672x941.png.",
       "checksum": "587e628f94f10cfa60332bfa2def5c814f467e3141cef61a341d021940b98e32"
     },
     {
@@ -934,8 +934,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_fig_fair_1672x941.png.",
       "checksum": "601ea42afc6f325b35bf350ab48a54aedf5e14ad3a0d7217aba462d39fe306fb"
     },
     {
@@ -952,8 +952,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_autumn_fair_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "0cb2acc9158012ebf4fe883d41c0017c5ad97734f801a9b1fb9b65355fd1e051"
     },
     {
@@ -970,8 +970,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_autumn_fair_1672x941.png.",
       "checksum": "8ab2c54408eb44da699d496fb62dd345a450f47aec7c2a18bb7b21560ad1142b"
     },
     {
@@ -1006,8 +1006,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_meat_offal_fes_1672x941.png.",
       "checksum": "a9142a857c70305f299af77b67265aad78f8e9a5fa5a46f944e3d47690b956c4"
     },
     {
@@ -1024,8 +1024,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_strawberry_fair_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "9fa65a0d2d2bbf14e0bb225a5305dda0b4d217c02a9f6b782f8485adc92817c1"
     },
     {
@@ -1042,8 +1042,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_strawberry_fair_1672x941.png.",
       "checksum": "b5457f96ddd4367716bc9135985cb7e0d2882f00b864a53a2eb0bbde2d7ff9b2"
     },
     {
@@ -1060,8 +1060,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Runtime announcement art verified from the official master eventScreens mapping at 1672x941. Dedicated 1672x941 plate loaded at natural size with no fallback, page error or target asset HTTP error. Fixed title/product art and dynamic date/effect/mission fields fit without visible collision. Screenshot: .shots/plate_audit_announce_spring_gourmet_1672x941.png. This validates the announcement plate display; result screens remain under separate review.",
       "checksum": "d34018b99744f10bf9c316f3609f1c26da3cebd37e197a8ecdc3da15c06f8f7f"
     },
     {
@@ -1078,8 +1078,8 @@
       "anchor_bottom": null,
       "foot_anchor": null,
       "scale": 1,
-      "status": "processed",
-      "review_note": "Fair-specific plate with fixed illustration and lettering, retaining empty runtime fields. Code owner will align and verify live fields.",
+      "status": "integrated",
+      "review_note": "Post-fix visual acceptance at 1672x941 using the dedicated result plate (naturalWidth=1672; correct fair ID), synthetic sales fixture for layout only. The bar/legend gap is clear after shared chart sizing change; all dynamic fields, ranking rows and product cards stay within their plate. No page errors; the dedicated PNG decoded at naturalWidth=1672. This does NOT validate live sales or mission values. Screenshot: .shots/event_result_afterfix_spring_gourmet_1672x941.png.",
       "checksum": "e8a8597bb7b91d8459f1096a266584869d40686138ebb9fe0850ae6e113282a9"
     },
     {
@@ -1097,8 +1097,170 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "processed",
-      "review_note": "Use with the standard left_text slot only in {v: left_text, box: [942,139,1170,171], fs: 19, cls: white c}; remove the PNG-specific left_days slot. Upcoming/active combinations verified at 1672x941 with an in-memory override. Keep paired with the slot change. .shots/summer_detail_countdown_preview_review.jpg.",
+      "review_note": "Unused source candidate retained as processed. Runtime uses prototype/assets/events/detail/summer_burger_fair.png with the single dynamic countdown slot; upcoming/active text and prices were accepted in .shots/event_detail_runtime_summer_burger_fair_1672x941.png. No further runtime integration of this candidate is needed.",
       "checksum": "9bce4a222a5864c15a5d0169cc033109db6a0d21a509a394e4a3bd099f1e1f31"
+    },
+    {
+      "asset_id": "event_screen_katsumeshi_detail_date_redraw_candidate",
+      "category": "event_screen_plate",
+      "ingredient_or_equipment_id": null,
+      "variant": "katsumeshi_detail_date_header_redraw_candidate",
+      "path": "prototype/assets/events/detail/katsumeshi_fes_date_redraw_candidate.png",
+      "source": "ChatGPT ImageGen localized edit composited onto existing project plate",
+      "license": "Project mockup artwork and AI-assisted localized edit; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "processed",
+      "review_note": "Unselected date-header redraw candidate. Only the date-field crop was composited into the official reflow image prototype/assets/events/detail/katsumeshi_fes.png; this standalone candidate retains the old full-screen layout and is not used by runtime. The official image is accepted with four dynamic values at 1672x941; screenshot .shots/event_detail_runtime_katsumeshi_fes_1672x941.png. Keep this alternative processed.",
+      "checksum": "94ebf7ba78a2d46d9d7a09c231097f47e897b47ff045ac897682114925948b1d"
+    },
+    {
+      "asset_id": "event_screen_spring_gourmet_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "spring_gourmet_detail_sidebar_removed_wide_left_column",
+      "path": "prototype/assets/events/detail/spring_gourmet.png",
+      "source": "assets/mockups/events/14_event_gourmet_fair.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1199x1312; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_spring_gourmet_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "1918698f2d5cec27790b8994f6c96c72797ae27ecda53d835a10e396828b96d8"
+    },
+    {
+      "asset_id": "event_screen_river_marche_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "river_marche_detail_sidebar_removed_wide_left_column",
+      "path": "prototype/assets/events/detail/river_marche.png",
+      "source": "assets/mockups/events/22_event_riverside_marche.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1199x1312; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_river_marche_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "4bc943485278541697d5cea6fe2e9b466ae430ac3d56121ccf83c4de07dd9580"
+    },
+    {
+      "asset_id": "event_screen_river_festival_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "river_festival_detail_sidebar_removed_wide_left_column",
+      "path": "prototype/assets/events/detail/river_festival.png",
+      "source": "assets/mockups/events/23_event_riverside_festival.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1199x1312; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_river_festival_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "70eb4c52b56b0dc19e85e6985b340e707f163a2d0d394c4e5ec42343ab4a462d"
+    },
+    {
+      "asset_id": "event_screen_fig_fair_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "fig_fair_detail_sidebar_removed_individual_reflow",
+      "path": "prototype/assets/events/detail/fig_fair.png",
+      "source": "assets/mockups/events/15_event_fig_harvest.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1199x1312; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_fig_fair_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "fdcacfef35edf03b4f86e45352ec6f818bdc2394d2b9e367e8de93df54bc6951"
+    },
+    {
+      "asset_id": "event_screen_autumn_fair_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "autumn_fair_detail_sidebar_removed_individual_reflow",
+      "path": "prototype/assets/events/detail/autumn_fair.png",
+      "source": "assets/mockups/events/16_event_rice_fair.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Updated only the baked event-point progress track to an unclaimed gray track with five empty nodes; retained fixed reward labels, icons, the fixed 2,000pt unlock requirement, and all other artwork. Runtime detail reviewed at 1672x941: .shots/event_detail_reward_unclaimed_autumn_fair_1672x941.png. Dedicated art natural size 1199x1312; displayed current 0 pt without duplicate checkmarks; no page errors or detail-asset HTTP failures.",
+      "checksum": "D7E64430F1EFF4B395941A3F09ADCC5BA03C5F1AF684391CBBDDA6951D4023FD"
+    },
+    {
+      "asset_id": "event_screen_egg_tomato_fair_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "egg_tomato_fair_detail_sidebar_removed_individual_reflow",
+      "path": "prototype/assets/events/detail/egg_tomato_fair.png",
+      "source": "assets/mockups/events/17_event_egg_tomato_fair.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1199x1312; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_egg_tomato_fair_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "03ab0eca18ccc10a7f5affb4b8315824abb7c1b1f1761c1c077332c24578503e"
+    },
+    {
+      "asset_id": "event_screen_meat_offal_fes_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "meat_offal_fes_detail_sidebar_removed_individual_reflow",
+      "path": "prototype/assets/events/detail/meat_offal_fes.png",
+      "source": "assets/mockups/events/18_event_meat_offal_festival.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Runtime detail confirmed at 1672x941 using initial simulation values for placement only. Natural image size 1199x1312; no pageerror or detail-image HTTP failure; assembled product art retained and no left navigation duplication or visible overlap. Screenshot: .shots/event_detail_runtime_meat_offal_fes_1672x941.png; contact: .shots/event_detail_runtime_11_contact.jpg.",
+      "checksum": "7317ed28f42c8dccbe20e8354b9dc5e06431e31f411ec97ff3401c0a6a7a1f8b"
+    },
+    {
+      "asset_id": "event_screen_strawberry_fair_left_reflow",
+      "category": "event_screen_plate_candidate",
+      "ingredient_or_equipment_id": null,
+      "variant": "strawberry_fair_detail_sidebar_removed_individual_reflow",
+      "path": "prototype/assets/events/detail/strawberry_fair.png",
+      "source": "assets/mockups/events/19_event_strawberry_fig_sweets.png; clean variable-field plate used as pixel source",
+      "license": "Project mockup artwork; follows source licensing",
+      "width": 1199,
+      "height": 1312,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Removed only the baked GET! stamps from the first two event-point reward icons; retained the reward art, threshold labels and all other fixed artwork. Runtime detail reviewed at 1672x941: .shots/event_detail_reward_unclaimed_strawberry_fair_1672x941.png. Dedicated art natural size 1199x1312; displayed current 0 pt with no duplicate GET stamps; no page errors or detail-asset HTTP failures.",
+      "checksum": "A9BA99812B341791862AD6C65EDB8D9AE39B0D47F84057B0686977CBF1BFC5D0"
     }
   ]
 }

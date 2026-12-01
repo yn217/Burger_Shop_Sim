@@ -15,7 +15,7 @@
       "anchor_top": null,
       "anchor_bottom": null,
       "foot_anchor": null,
-      "scale": 1.0,
+      "scale": 1,
       "status": "integrated",
       "review_note": "UI04の食材カテゴリタブへ統合。Playwrightで1672x941の実画面を確認し、全6点が128x128でロード、バンズ/パティ/野菜/トッピング/ソース/その他のタブ切替が動作。文字やタブ背景と競合せず識別でき、ページ/consoleエラーなし。確認画像: .shots/ui04_category_icons_1672x941.png",
       "checksum": "b520c0a67038a47006bc432f269b9dd1d62016d05464a502975e8e9941c1d7ad"
@@ -33,7 +33,7 @@
       "anchor_top": null,
       "anchor_bottom": null,
       "foot_anchor": null,
-      "scale": 1.0,
+      "scale": 1,
       "status": "integrated",
       "review_note": "UI04の食材カテゴリタブへ統合。Playwrightで1672x941の実画面を確認し、全6点が128x128でロード、バンズ/パティ/野菜/トッピング/ソース/その他のタブ切替が動作。文字やタブ背景と競合せず識別でき、ページ/consoleエラーなし。確認画像: .shots/ui04_category_icons_1672x941.png",
       "checksum": "4f490c0d6f3291f0082fff923bcb9224efbe7a0bbca6fead9780e4d651b4544b"
@@ -51,7 +51,7 @@
       "anchor_top": null,
       "anchor_bottom": null,
       "foot_anchor": null,
-      "scale": 1.0,
+      "scale": 1,
       "status": "integrated",
       "review_note": "UI04の食材カテゴリタブへ統合。Playwrightで1672x941の実画面を確認し、全6点が128x128でロード、バンズ/パティ/野菜/トッピング/ソース/その他のタブ切替が動作。文字やタブ背景と競合せず識別でき、ページ/consoleエラーなし。確認画像: .shots/ui04_category_icons_1672x941.png",
       "checksum": "9d949c086c94a6690ba6c9c2e9a0f5f12441c9d32aaab3219e3e4d285eca7a09"
@@ -69,7 +69,7 @@
       "anchor_top": null,
       "anchor_bottom": null,
       "foot_anchor": null,
-      "scale": 1.0,
+      "scale": 1,
       "status": "integrated",
       "review_note": "UI04の食材カテゴリタブへ統合。Playwrightで1672x941の実画面を確認し、全6点が128x128でロード、バンズ/パティ/野菜/トッピング/ソース/その他のタブ切替が動作。文字やタブ背景と競合せず識別でき、ページ/consoleエラーなし。確認画像: .shots/ui04_category_icons_1672x941.png",
       "checksum": "36eb60b5e334cdf8fc0f733e25d36fb7b0fe7c0fc22384819c892cc086fd97d4"
@@ -87,7 +87,7 @@
       "anchor_top": null,
       "anchor_bottom": null,
       "foot_anchor": null,
-      "scale": 1.0,
+      "scale": 1,
       "status": "integrated",
       "review_note": "UI04の食材カテゴリタブへ統合。Playwrightで1672x941の実画面を確認し、全6点が128x128でロード、バンズ/パティ/野菜/トッピング/ソース/その他のタブ切替が動作。文字やタブ背景と競合せず識別でき、ページ/consoleエラーなし。確認画像: .shots/ui04_category_icons_1672x941.png",
       "checksum": "ac30f5ed0721b1216a0092a8c87f63082deafc9202d043136ff20f32e8ecff9a"
@@ -105,10 +105,28 @@
       "anchor_top": null,
       "anchor_bottom": null,
       "foot_anchor": null,
-      "scale": 1.0,
+      "scale": 1,
       "status": "integrated",
       "review_note": "UI04の食材カテゴリタブへ統合。Playwrightで1672x941の実画面を確認し、全6点が128x128でロード、バンズ/パティ/野菜/トッピング/ソース/その他のタブ切替が動作。文字やタブ背景と競合せず識別でき、ページ/consoleエラーなし。確認画像: .shots/ui04_category_icons_1672x941.png",
       "checksum": "ce3bdf5bb265109f42c4ff4bae8056556481d9ed45dddc820b1f486537659bf8"
+    },
+    {
+      "asset_id": "koharu_rikka_staff_portrait",
+      "category": "staff_portrait",
+      "ingredient_or_equipment_id": null,
+      "variant": "koharu_rikka_staff",
+      "path": "prototype/assets/character/koharu_rikka_staff_portrait.png",
+      "source": "ComfyUI, Anima Base v1.0, Koharu character LoRA 0.8, Anima style LoRA 1.2; background removed with ComfyUI BiRefNet",
+      "license": "Locally generated original artwork; no external image source",
+      "width": 640,
+      "height": 704,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "rejected",
+      "review_note": "Withdrawn from runtime after a later user instruction because this portrait depicts the ComfyUI 小春六花 character. Current prototype/js/staff.js has no PORTRAIT mapping. The prior UI10 screenshot is historical evidence only; retain the PNG for provenance and do not use it in-game. No replacement portrait is requested.",
+      "checksum": "2d3e63f68460946a0ece974c4f5029d9f9e0e4afd70fa04bf60cc5582c3937f0"
     }
   ]
 }

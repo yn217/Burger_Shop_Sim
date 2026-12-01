@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#1e342c"/><stop offset=".45" stop-color="#385344"/><stop offset="1" stop-color="#1c3028"/>
+    </linearGradient>
+    <clipPath id="wall"><path d="M0 0 64 32 64 125 0 93Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#wall)">
+    <path d="M0 0 64 32 64 125 0 93Z" fill="url(#green)"/>
+    <path d="M5 6 59 33 59 82 5 55Z" fill="#31493a" stroke="#875d31" stroke-width="2"/>
+    <path d="M9 11 55 34 55 76 9 53Z" fill="#263b30" stroke="#b48a50" stroke-width="1.2"/>
+    <path d="M12 14 52 34 52 72 12 52Z" fill="#304a3a" opacity=".9"/>
+    <path d="M16 17 16 53 M24 21 24 57 M32 25 32 61 M40 29 40 65 M48 33 48 69" stroke="#49634d" stroke-width="1" opacity=".55"/>
+    <path d="M0 77 64 109 64 125 0 93Z" fill="#253a30"/>
+    <path d="M0 77 64 109" fill="none" stroke="#d0a363" stroke-width="2"/>
+    <path d="M0 87 64 119 M0 93 64 125" fill="none" stroke="#5d7057" stroke-width="1"/>
+    <path d="M10 82 10 98 M21 87 21 103 M32 93 32 109 M43 98 43 114 M54 104 54 120" fill="none" stroke="#738064" stroke-width=".8" opacity=".8"/>
+    <path d="M3 4 3 78 M61 33 61 108" fill="none" stroke="#c79a55" stroke-width="1.5"/>
+  </g>
+  <path d="M0 0 64 32 64 125 0 93Z" fill="none" stroke="#3b2418" stroke-width="2"/>
+  <path d="M0 0 64 32" fill="none" stroke="#d1a465" stroke-width="3"/>
+  <path d="M0 3 64 35" fill="none" stroke="#714522" stroke-width="2"/>
+</svg>

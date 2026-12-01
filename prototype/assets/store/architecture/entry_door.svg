@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="320" viewBox="0 0 256 320">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#422619"/><stop offset=".18" stop-color="#8a5632"/><stop offset=".5" stop-color="#57331f"/><stop offset=".82" stop-color="#98633b"/><stop offset="1" stop-color="#3f2519"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6d7d4"/><stop offset=".45" stop-color="#527d7b"/><stop offset="1" stop-color="#263f43"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4d991"/><stop offset=".5" stop-color="#a87938"/><stop offset="1" stop-color="#63451f"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="303" rx="103" ry="10" fill="#281a12" opacity=".18"/>
+  <path d="M25 80 231 80 231 301 25 301Z" fill="url(#frame)" stroke="#382116" stroke-width="6"/>
+  <path d="M39 98 125 98 125 286 39 286Z" fill="url(#glass)" stroke="#d2aa6c" stroke-width="4"/>
+  <path d="M131 98 217 98 217 286 131 286Z" fill="url(#glass)" stroke="#d2aa6c" stroke-width="4"/>
+  <path d="M47 108 117 108 117 277 47 277Z" fill="#9fc4be" opacity=".18"/>
+  <path d="M139 108 209 108 209 277 139 277Z" fill="#9fc4be" opacity=".14"/>
+  <path d="M79 100v184 M177 100v184" stroke="#d8b77b" stroke-width="2" opacity=".75"/>
+  <path d="M122 176v50 M134 176v50" stroke="url(#brass)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="122" cy="202" r="3" fill="#f6de9c"/><circle cx="134" cy="202" r="3" fill="#f6de9c"/>
+  <path d="M14 76 242 76 252 125 4 125Z" fill="#3f281d" stroke="#2c1d15" stroke-width="4"/>
+  <path d="M10 80 44 80 48 120 4 120Z" fill="#35583d"/>
+  <path d="M44 80 78 80 80 121 48 120Z" fill="#f4e7c9"/>
+  <path d="M78 80 112 80 112 122 80 121Z" fill="#35583d"/>
+  <path d="M112 80 146 80 144 122 112 122Z" fill="#f4e7c9"/>
+  <path d="M146 80 180 80 176 121 144 122Z" fill="#35583d"/>
+  <path d="M180 80 214 80 208 120 176 121Z" fill="#f4e7c9"/>
+  <path d="M214 80 246 80 252 120 208 120Z" fill="#35583d"/>
+  <path d="M4 120 252 120 242 131 14 131Z" fill="url(#brass)"/>
+  <path d="M24 70 232 70" stroke="#d3a668" stroke-width="4"/>
+</svg>
+

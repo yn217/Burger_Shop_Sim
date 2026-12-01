@@ -1352,6 +1352,277 @@
         "menu/product cards",
         "event product cards"
       ]
+    },
+    {
+      "asset_id": "product_local_fig_beef_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_fig_beef_v1",
+      "recipe_template_id": null,
+      "variant": "regional_product_recipe_v1",
+      "path": "prototype/assets/products/local_fig_beef_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Completed Shikata fig and wagyu burger: toasted durum bun, griddled wagyu patty, visible fig slices and fig jam. Recipe ingredients checked; 512x512 transparent art normalized for 56px card and detail display. Official master runtime accepted in UI03: both product-list card and detail loaded prototype/assets/products/local_fig_beef_v1.png at naturalWidth 512; recipe name and price match. Screen .shots/regional_product_ui03_master_local_fig_beef_v1_1672x941.png (1672x941); no clipping/overlap, pageerror, or target image HTTP errors. This was captured without a fixture or response injection.",
+      "checksum": "7cac46ddf2bc0e5da66a770e643971aece0f3b1b29089f91d81dee7418e3c543",
+      "display_contexts": [
+        "menu/product cards",
+        "product detail panels"
+      ]
+    },
+    {
+      "asset_id": "product_local_pasta_burger_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_pasta_burger_v1",
+      "recipe_template_id": null,
+      "variant": "regional_product_recipe_v1",
+      "path": "prototype/assets/products/local_pasta_burger_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Completed Kakogawa pasta burger: toasted durum buns enclosing demi-glace coated pasta; no meat or extra toppings. Recipe ingredients checked; 512x512 transparent art normalized for 56px card and detail display. Official master runtime accepted in UI03: both product-list card and detail loaded prototype/assets/products/local_pasta_burger_v1.png at naturalWidth 512; recipe name and price match. Screen .shots/regional_product_ui03_master_local_pasta_burger_v1_1672x941.png (1672x941); no clipping/overlap, pageerror, or target image HTTP errors. This was captured without a fixture or response injection.",
+      "checksum": "1b94401d835eb12128241b386cdbfd5b6e7f65fd99651b10aa2eecc0f0a46ca3",
+      "display_contexts": [
+        "menu/product cards",
+        "product detail panels"
+      ]
+    },
+    {
+      "asset_id": "product_local_nori_fries_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_nori_fries_v1",
+      "recipe_template_id": "side_fries",
+      "variant": "regional_product_recipe_v1",
+      "path": "prototype/assets/products/local_nori_fries_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "100g thin-cut fries with visible aonori seasoning in the same low red lattice basket and red-white liner style as the existing fries art. 512x512 transparent; visible subject width normalized to about 350px for 56px card and detail display. Official master runtime accepted in UI03: both product-list card and detail loaded prototype/assets/products/local_nori_fries_v1.png at naturalWidth 512; recipe name and price match. Screen .shots/regional_product_ui03_master_local_nori_fries_v1_1672x941.png (1672x941); no clipping/overlap, pageerror, or target image HTTP errors. This was captured without a fixture or response injection.",
+      "checksum": "018182aa63673f55782277bcfabe30db7b123e03d2eaf971b68d94f1cea9384a",
+      "display_contexts": [
+        "menu/product cards",
+        "product detail panels"
+      ]
+    },
+    {
+      "asset_id": "product_local_fig_salad_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_fig_salad_v1",
+      "recipe_template_id": "side_salad",
+      "variant": "regional_product_recipe_v1",
+      "path": "prototype/assets/products/local_fig_salad_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Shikata fig salad: arugula base, fig slices and oval Kakogawa tomato in a clear shallow bowl, matching recipe. 512x512 transparent art normalized for 56px card and detail display. Official master runtime accepted in UI03: both product-list card and detail loaded prototype/assets/products/local_fig_salad_v1.png at naturalWidth 512; recipe name and price match. Screen .shots/regional_product_ui03_master_local_fig_salad_v1_1672x941.png (1672x941); no clipping/overlap, pageerror, or target image HTTP errors. This was captured without a fixture or response injection.",
+      "checksum": "09d37856d43b992957eedfede3dc54fc671f9551847f52419eb22c401594821f",
+      "display_contexts": [
+        "menu/product cards",
+        "product detail panels"
+      ]
+    },
+    {
+      "asset_id": "product_local_pasta_side_v1",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_id": "local_pasta_side_v1",
+      "recipe_template_id": "side_local_pasta",
+      "variant": "regional_product_recipe_v1",
+      "path": "prototype/assets/products/local_pasta_side_v1.png",
+      "source": "ChatGPT ImageGen with 512px UI framing",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        472
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "100g demi-glace coated durum pasta in the recipe-defined shallow kraft takeout tray (container_id pasta_tray), with no unlisted garnish. 512x512 transparent; visible subject width normalized to about 350px for 56px card and detail display. Official master runtime accepted in UI03: both product-list card and detail loaded prototype/assets/products/local_pasta_side_v1.png at naturalWidth 512; recipe name and price match. Screen .shots/regional_product_ui03_master_local_pasta_side_v1_1672x941.png (1672x941); no clipping/overlap, pageerror, or target image HTTP errors. This was captured without a fixture or response injection.",
+      "checksum": "343b71500d832fd6da345241bd369f3d821181c163c997eb0b7c168a925793dc",
+      "display_contexts": [
+        "menu/product cards",
+        "product detail panels"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry_300ml",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "variant": "strawberry_clear_dome_whipped_300ml",
+      "path": "prototype/assets/products/shake_strawberry_300ml.png",
+      "source": "ChatGPT ImageGen, size variant of shake_strawberry.png",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 1254,
+      "height": 1254,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "rejected",
+      "review_note": "Rejected after rendering in the actual UI05 197x271px hero cell: excess transparent padding made the 300ml cup noticeably too small relative to the existing 420ml medium art. Replaced for further review by product_drink_shake_strawberry_300ml_v2. Retained for provenance only.",
+      "checksum": "c489271f7a06893fac06fed908098ed780dbb4a2fc7ea7a9125c020edd309e28",
+      "display_contexts": [
+        "product development preview"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry_560ml",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "variant": "strawberry_clear_dome_whipped_560ml",
+      "path": "prototype/assets/products/shake_strawberry_560ml.png",
+      "source": "ChatGPT ImageGen, size variant of shake_strawberry.png",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 1254,
+      "height": 1254,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "rejected",
+      "review_note": "Rejected after rendering in the actual UI05 197x271px hero cell: silhouette was too close in scale to the existing 420ml medium. Replaced for further review by product_drink_shake_strawberry_560ml_v2. Retained for provenance only.",
+      "checksum": "fea81ecbf9e898ad99461baad8ba05178a675702936e6b9d79667c21281149c5",
+      "display_contexts": [
+        "product development preview"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry_300ml_v2",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "variant": "strawberry_clear_dome_whipped_300ml_v2",
+      "path": "prototype/assets/products/shake_strawberry_300ml_v2.png",
+      "source": "ChatGPT ImageGen, size variant of shake_strawberry.png",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 1254,
+      "height": 1254,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "rejected",
+      "review_note": "Rejected after side-by-side capture in the real UI05 hero frame: the visible cup is nearly the same size as the 420ml medium, so capacity is not apparent. Replaced for review by product_drink_shake_strawberry_300ml_v3. Retained for provenance.",
+      "checksum": "24b9d2c050b773e2d14e7f8312c5721a158f1289f144474cccea6061dde2a225",
+      "display_contexts": [
+        "product development preview"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry_560ml_v2",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "variant": "strawberry_clear_dome_whipped_560ml_v2",
+      "path": "prototype/assets/products/shake_strawberry_560ml_v2.png",
+      "source": "ChatGPT ImageGen, size variant of shake_strawberry.png",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 1254,
+      "height": 1254,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in ordinary UI05 runtime after permanent size mapping. M/S/L size controls were operated through the visible UI at 1672x941; the 560ml L image matched its label and its wider cup was visibly larger than M, with full art in the 197x271 cell. Image naturalWidth=1254; screenshot .shots/ui05_shake_l_560ml_normal_1672x941.png. M comparison .shots/ui05_shake_m_420ml_normal_1672x941.png (naturalWidth=512); S .shots/ui05_shake_s_300ml_normal_1672x941.png (naturalWidth=1254). No clipping, overlap, pageerror, or target-image HTTP failure. The browser logged only an unrelated default /favicon.ico 404.",
+      "checksum": "ee8a91c0fabe1f0b2824c2da7feec274b0e5897a8b293236fe40318063510c61",
+      "display_contexts": [
+        "product development preview"
+      ]
+    },
+    {
+      "asset_id": "product_drink_shake_strawberry_300ml_v3",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_shake",
+      "variant": "strawberry_clear_cup_whipped_cream_300ml_v3",
+      "path": "prototype/assets/products/shake_strawberry_300ml_v3.png",
+      "source": "ChatGPT ImageGen, size variant of shake_strawberry.png",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 1254,
+      "height": 1254,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": null,
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in ordinary UI05 runtime after permanent size mapping. M/S/L size controls were operated through the visible UI at 1672x941; the 300ml S image matched its label and was visibly smaller than M, with full art in the 197x271 cell. Image naturalWidth=1254; screenshot .shots/ui05_shake_s_300ml_normal_1672x941.png. M comparison .shots/ui05_shake_m_420ml_normal_1672x941.png (naturalWidth=512); L .shots/ui05_shake_l_560ml_normal_1672x941.png (naturalWidth=1254). No clipping, overlap, pageerror, or target-image HTTP failure. The browser logged only an unrelated default /favicon.ico 404.",
+      "checksum": "c049e0bc5eb93c4606041ebc94edcb0bc9d2feacf047130b4caf012a301e9a80",
+      "display_contexts": [
+        "product development preview"
+      ]
+    },
+    {
+      "asset_id": "product_drink_milk_plain_200ml",
+      "category": "served_product",
+      "ingredient_or_equipment_id": null,
+      "recipe_template_id": "drink_milk",
+      "variant": "plain_cold_200ml_clear_glass",
+      "path": "prototype/assets/products/milk_plain_200ml.png",
+      "source": "ChatGPT ImageGen; generated as a plain milk drink in a clear serving glass",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 512,
+      "anchor_top": null,
+      "anchor_bottom": null,
+      "foot_anchor": [
+        256,
+        487
+      ],
+      "scale": 1,
+      "status": "processed",
+      "review_note": "Prepared for UI05 drink_milk canonical plain 200ml state: milk only, no chocolate/sugar, clear drinking glass with straw (not a laboratory beaker). Transparent PNG, centered on a 512x512 canvas. Needs ordinary UI05 runtime mapping and acceptance before integration.",
+      "checksum": "33491a11dbf68bca22d826ae86bd5c16940a1054d4e2ef2df86a17c71a1878a5",
+      "display_contexts": [
+        "product development preview",
+        "menu/product cards"
+      ]
     }
   ]
 }
