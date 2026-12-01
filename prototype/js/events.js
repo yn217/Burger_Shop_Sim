@@ -324,6 +324,18 @@
         (v.dots ? v.dots.map(function (on, i) { return '<s class="' + (on ? "on" : "") + '" style="left:' + ((v.pos ? v.pos[i] : i / (v.dots.length - 1)) * 100) + '%"></s>'; }).join("") : "") + "</div>";
       else h += '<div class="sl ' + (sl.cls || "") + '" style="' + st + '">' + esc(String(v)) + "</div>";
     });
+    // cumulative Pt rewards (pt_track): the PNG keeps the track / cards unmarked; reached steps are drawn here (PNG pixels, no remap)
+    var pk = png && spec.ptMarks, track = def.pt_track;
+    if (pk && track && ctx.a) {
+      var pt = S.eventPt(ctx.a, def) || 0, mk = track.marks;
+      if (pk.kind === "track") {
+        var L = pk.line, nx = pk.nodes, fx = L[0];
+        mk.forEach(function (m, i) { var prevPt = i ? mk[i - 1].pt : 0, x0 = i ? nx[i - 1] : L[0]; if (pt >= m.pt) fx = nx[i]; else if (pt > prevPt) fx = Math.max(fx, x0 + (nx[i] - x0) * (pt - prevPt) / (m.pt - prevPt)); });
+        if (pt >= mk[mk.length - 1].pt) fx = L[2];
+        if (fx > L[0]) h += '<div class="sl-pttrack" style="left:' + L[0] + "px;top:" + L[1] + "px;width:" + Math.round(fx - L[0]) + "px;height:" + (L[3] - L[1]) + 'px"></div>';
+        mk.forEach(function (m, i) { if (pt >= m.pt) h += '<div class="sl-ptnode" style="left:' + (nx[i] - pk.r) + "px;top:" + (pk.cy - pk.r) + "px;width:" + pk.r * 2 + "px;height:" + pk.r * 2 + 'px">✔</div>'; });
+      } else mk.forEach(function (m, i) { var c = pk.cards[i]; if (c && pt >= m.pt) h += '<div class="sl-ptget" style="left:' + (c[2] - 56) + "px;top:" + (c[1] + 6) + 'px">GET!</div>'; });
+    }
     hits.forEach(function (t) {
       var b = t.box;
       h += '<button class="sl-hit" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + (b[2] - b[0]) + "px;height:" + (b[3] - b[1]) + 'px" ' + (t.go ? 'data-evd="go" data-go-to="' + t.go + '"' : 'data-evd="' + t.evd + '"') + ' aria-label="' + (t.go || t.evd) + '"></button>';

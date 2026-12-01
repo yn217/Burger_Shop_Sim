@@ -5,6 +5,7 @@
 window.EVT_SLOTS = {
   "strawberry_fair": {
     "pngMap": {"y": [54, 1310], "a": 95, "r": 1199},
+    "ptMarks": {"kind": "badge", "cards": [[710, 990, 800, 1065], [818, 990, 915, 1065], [930, 990, 1030, 1065], [1065, 990, 1170, 1065]]},
     "src": "events/19_event_strawberry_fig_sweets",
     "slots": [
       { "v": "year", "box": [318, 8, 380, 42], "fill": "flat", "color": [88, 59, 37], "cls": "top c", "fs": 21 },
@@ -49,6 +50,7 @@ window.EVT_SLOTS = {
   },
   "autumn_fair": {
     "pngMap": {"y": [70, 860], "a": 180, "r": 1199},
+    "ptMarks": {"kind": "track", "line": [646, 985, 1159, 999], "nodes": [710, 814, 907, 1007, 1129], "cy": 991, "r": 20},
     "src": "events/16_event_rice_fair",
     "slots": [
       { "v": "date", "box": [232, 9, 406, 52], "fill": "flat", "cls": "top c", "fs": 17 },

@@ -299,6 +299,9 @@
 .evd-slots .sl.white { color: #fff6e6; text-shadow: 0 2px 0 rgba(80, 10, 30, .6); }
 .evd-slots .sl.red { color: #c4261e; }
 .evd-slots .sl.chk { color: #3caa2c; justify-content: center; text-shadow: 0 2px 0 #fff; }
+.evd-slots .sl-pttrack { position: absolute; border-radius: 8px; background: linear-gradient(180deg, #8fd65a, #4aa52e); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); pointer-events: none; }
+.evd-slots .sl-ptnode { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #a6e36d, #3f9d27); border: 3px solid #fff; box-shadow: 0 2px 3px rgba(0,0,0,.35); color: #fff; font-size: 22px; font-weight: 900; pointer-events: none; }
+.evd-slots .sl-ptget { position: absolute; padding: 3px 10px; border-radius: 12px; background: linear-gradient(180deg, #ff6b5a, #d6281c); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.35); color: #fff; font-size: 17px; font-weight: 900; transform: rotate(8deg); pointer-events: none; letter-spacing: .02em; }
 .evd-slots .sl.bar::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 26px; transform: translateY(-50%); border-radius: 14px; background: #d4d4d4; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .25); }
 .evd-slots .sl.bar i { position: absolute; left: 4px; top: 50%; height: 26px; transform: translateY(-50%); max-width: calc(100% - 8px); border-radius: 14px; background: linear-gradient(180deg, #7fd060, #3e9a2c); box-shadow: 0 0 0 2px #2c6e1e inset; }
 .evd-slots .sl.bar b { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 24px; color: #2a1a10; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
