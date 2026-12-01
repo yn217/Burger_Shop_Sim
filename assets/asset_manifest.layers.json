@@ -1643,8 +1643,8 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Rotated the front_up pose 180 degrees to test the user-requested upside-down orientation beneath the raised front edge of the upper bun. Verified in the actual five-patty UI04 stack at 1672x941; evidence .shots/ui04_bun_width_and_patty_flip_1672x941.png.",
-      "checksum": "4a665a96b54347f4c2287bcc49e0e726fb9ea750a7ee2dce0afbaf5feddcc68f"
+      "review_note": "Kept the original unrotated front_up pose after the user found a 180-degree rotation visually awkward. Verified in the actual five-patty UI04 stack at 1672x941; pose sequence remains front_down, front_down, side, front_up, front_up. Evidence: .shots/ui04_bun_width_and_patty_natural_pose_1672x941.png.",
+      "checksum": "809b637be6523ffc918dcafdebe9f49c39c092541d7771a9b1377a42e6966a28"
     }
   ]
 }
