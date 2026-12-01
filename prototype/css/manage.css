@@ -163,7 +163,11 @@
 .tut-dots { display: flex; gap: 6px; margin-bottom: 8px; }
 .tut-dots i { width: 26px; height: 8px; border-radius: 4px; background: #e2d4b8; }
 .tut-dots i.ok { background: #6aa84f; } .tut-dots i.on { background: #e2563c; }
-.tut-acts { display: flex; justify-content: flex-end; gap: 10px; }
+.tut-acts { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.tut-acts .tut-quit { margin-right: auto; height: auto; padding: 4px 2px; border: 0; background: none; color: #8a6a4a; font: 800 13.5px var(--font); text-decoration: underline; cursor: pointer; }
+.tut-wait { margin: 0 0 8px; font-size: 15.5px; font-weight: 900; color: #a8231a; }
+.tut-hd b, .tut-hd span, .tut-acts button { white-space: nowrap; }
+.tut-hd span { font-size: 20px; }
 .tut-acts button { height: 42px; padding: 0 22px; font-size: 17px; border-radius: 21px; }
 .ng-name { display: block; width: 100%; margin-top: 14px; height: 48px; padding: 0 14px; border: 2px solid #c79a6a; border-radius: 10px; font: 800 22px var(--font); color: #3b2414; background: #fffdf7; box-sizing: border-box; }
 

@@ -7,13 +7,13 @@
   var esc = App.esc;
   var STEPS = [
     { go: "recipe", t: "定番バーガーの開発", d: "バーガー開発画面です。食材を足したり外したりすると、評価と原価がすぐ変わります。初期メニューの定番バーガーを見てみましょう。", manual: true },
-    { go: "recipe", t: "試食", d: "右上の「試食して評価」を押すと評価ランクが出ます。演出中は時間が止まり、クリックでスキップできます。", done: function (v) { return v === "tasting"; } },
+    { go: "recipe", t: "試食", d: "右上の「試食して評価」を押すと評価ランクが出ます。演出中は時間が止まり、クリックでスキップできます。", wait: "「試食して評価」を押すと次へ進みます", done: function (v) { return v === "tasting"; } },
     { go: "menu", t: "価格の設定", d: "メニュー・価格画面では販売価格を¥10単位で変えられます。原価と粗利を見ながら決めます。", manual: true },
     { go: "product", t: "サイドの追加", d: "サイド・ドリンク開発です。ポテトやシェイクの組み合わせを試して評価を確かめます。", manual: true },
     { go: "set", t: "セットの登録", d: "セット開発でバーガー＋サイド＋ドリンクを組みます。初期メニューには定番セットがあり、単品よりセットの方が利益を出しやすくなっています。", manual: true },
     { go: "inventory", t: "仕入れ", d: "在庫と期限を確認し、足りない食材を発注します。通常発注は翌日入荷、足りないときは割高な緊急発注もできます。", manual: true },
-    { go: "dashboard", t: "初営業", d: "店舗画面の「営業開始」で10:00に開店します。ここから時間が進み、お客さんが来店します。速度は×1〜×4で変えられます。", done: function (v, S) { return S.state.phase !== "PLANNING"; } },
-    { go: null, t: "日報", d: "閉店すると日報が出ます。売上・利益・人気商品・離脱理由を見て、翌日の価格や仕入れを直しましょう。", done: function (v) { return v === "report"; } }
+    { go: "dashboard", t: "初営業", d: "店舗画面の「営業開始」で10:00に開店します。ここから時間が進み、お客さんが来店します。速度は×1〜×4で変えられます。", wait: "「営業開始」を押すと次へ進みます", done: function (v, S) { return S.state.phase !== "PLANNING"; } },
+    { go: null, t: "日報", d: "閉店すると日報が出ます。売上・利益・人気商品・離脱理由を見て、翌日の価格や仕入れを直しましょう。", wait: "閉店して日報が出たら完了です", done: function (v) { return v === "report"; } }
   ];
   var folded = false, card = null, shownStep = -1;
 
@@ -40,9 +40,9 @@
         var b = e.target.closest("[data-tut]"); if (!b) return;
         var a = b.dataset.tut;
         if (a === "go") App.show(STEPS[step()].go);
-        else if (a === "next") advance();
+        else if (a === "next" || a === "skip") advance();
         else if (a === "fold") { folded = !folded; render(); }
-        else if (a === "end") App.confirm("チュートリアルを終える", "案内を終了します。ゲームの内容や初期資産は変わりません。", "終了する", function () { finish("チュートリアルを終了しました"); });
+        else if (a === "end") App.confirm("チュートリアルをやめる", "残りの案内をすべて閉じます（あとから再開はできません）。ゲームの内容や初期資産は変わりません。", "やめる", function () { finish("チュートリアルを終了しました"); });
       });
     }
     var s = STEPS[k], here = !s.go || App.state.view === s.go;
@@ -50,11 +50,16 @@
     if (shownStep === k && card.dataset.folded === String(folded) && card.dataset.here === String(here)) return;
     shownStep = k; card.dataset.folded = String(folded); card.dataset.here = String(here);
     card.innerHTML = folded
-      ? '<button class="tut-pill" data-tut="fold">📘 チュートリアル ' + (k + 1) + "/" + STEPS.length + "：" + esc(s.t) + "</button>"
-      : '<div class="tut-hd"><b>📘 チュートリアル ' + (k + 1) + "/" + STEPS.length + "</b><span>" + esc(s.t) + '</span><button class="tut-x" data-tut="fold" aria-label="たたむ">－</button></div>' +
-        '<p class="tut-d">' + esc(s.d) + "</p>" +
+      ? '<button class="tut-pill" data-tut="fold">📘 チュートリアル 手順' + (k + 1) + "（全" + STEPS.length + "）：" + esc(s.t) + "</button>"
+      : '<div class="tut-hd"><b>📘 チュートリアル 手順' + (k + 1) + "（全" + STEPS.length + "）</b><span>" + esc(s.t) + '</span><button class="tut-x" data-tut="fold" aria-label="たたむ">－</button></div>' +
+        '<p class="tut-d">' + esc(s.d) + "</p>" + (here && s.wait ? '<p class="tut-wait">▶ ' + esc(s.wait) + "</p>" : "") +
         '<div class="tut-dots">' + STEPS.map(function (_, i) { return "<i" + (i < k ? ' class="ok"' : i === k ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" +
-        '<div class="tut-acts"><button class="btn-cream" data-tut="end">終了する</button>' + (!here ? '<button class="btn-red" data-tut="go">この画面へ</button>' : s.manual ? '<button class="btn-red" data-tut="next">次へ</button>' : "") + "</div>";
+        // the step's own action (or 次へ) is the way forward; quitting the whole tutorial is a small link on the left so it
+        // isn't read as "close this card" (user 2026-12-02)
+        '<div class="tut-acts"><button class="tut-quit" data-tut="end">チュートリアルをやめる</button>' +
+        (!here ? '<button class="btn-red" data-tut="go">この画面へ</button>'
+          : s.manual ? '<button class="btn-red" data-tut="next">次へ ▶</button>'
+          : '<button class="btn-cream" data-tut="skip">この手順を飛ばす</button>') + "</div>";
   }
   App.tutorialSteps = STEPS;
   App.afterShow.push(function (v) { check(v); });
