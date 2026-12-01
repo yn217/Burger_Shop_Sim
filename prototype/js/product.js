@@ -289,6 +289,8 @@
     // portion (≤0.8× S, ≤1.4× M, above L). Same recipe as a master drink except the volume → that drink's picture in its
     // own vessel, drawn smaller / larger with an S/M/L badge; anything else stays on the 準備中 card.
     var ds = drinkSize(cur.T, cur.rec);
+    // plain milk (no master recipe): Codex's milk_plain_200ml.png for milk only, 200ml as drawn, other volumes scaled
+    if (cur.T.id === "drink_milk" && cur.rec.parts.length === 1) return cur.rec.parts[0].quantity === 200 ? "assets/products/milk_plain_200ml.png" : { src: "assets/products/milk_plain_200ml.png", scale: { S: 0.82, M: 1, L: 1.14 }[ds], badge: ds };
     if (ds) {
       var b = POOL.filter(function (r) { return r.template_id === cur.T.id && r.parts[0].ingredient_id === cur.rec.parts[0].ingredient_id && sig([Object.assign({}, cur.rec.parts[0], { quantity: r.parts[0].quantity })].concat(cur.rec.parts.slice(1))) === sig(r.parts); })[0];
       var bsrc = b && (ART[b.id] ? "assets/products/" + ART[b.id] : M.productArt && M.productArt[b.id]);

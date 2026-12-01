@@ -1,5 +1,5 @@
 /* UI09 仕入れ・在庫管理 — 08_inventory.png (plate + HTML).
-   Store selector (2026-12-01): once a second store is open, a dropdown in the header's empty strip switches the cards,
+   Store selector (2026-12-01, 08_inventory_store_switch.png): a dropdown in the header's empty strip switches the cards,
    recommended order and 発注 to that store's own stock (sim.orderBranch, next-morning delivery). 自動発注の設定 turns the
    branch's after-close restock on or off. With only the main store the screen is the mockup as before. */
 (function () {
@@ -76,7 +76,7 @@
     h += tx(522, 214, 90, 32, "並び替え：", "w", "font-size:18px");
     h += '<select class="abs inv-sel" ' + box(614, 215, 172, 30) + ' aria-label="並び替え"><option>カテゴリ順</option><option>在庫が少ない順</option><option>鮮度順</option></select>';
     h += '<button class="abs inv-local" ' + box(796, 214, 104, 32) + ' data-invlocal="1" title="加古川のご当地食材だけを表示">ご当地</button>';
-    h += '<select class="abs inv-sel hidden" ' + box(1000, 87, 172, 34) + ' id="inv-store" aria-label="店舗"></select>';
+    h += '<select class="abs inv-sel hidden" ' + box(1003, 90, 164, 27) + ' id="inv-store" aria-label="店舗"></select>';
     h += tx(900, 214, 216, 32, '<span id="inv-count">全' + M.ingredients.ingredients.length + '種類中 44種類を表示</span>', "r w", "font-size:16px");
     h += '<div id="inv-cards"></div><div id="inv-list" class="abs hidden" ' + box(252, 256, 880, 586) + "></div>";
     h += tx(1214, 150, 120, 30, "倉庫の状況", "w", "font-size:21px;font-weight:900");
@@ -145,7 +145,7 @@
     var sel = App.$("#inv-store"), sim = App.game && App.game.sim; if (!sel || !sim) return;
     var live = sim.state.chain.branches.filter(function (b) { return !(b.closed_from <= sim.state.day); });
     if (INV.store !== "main" && !live.some(function (b) { return b.id === INV.store; })) { INV.store = "main"; INV.order = recommendedList(); }
-    sel.classList.toggle("hidden", !live.length);
+    sel.classList.remove("hidden"); // always shown, as in 08_inventory_store_switch.png (only 本店の在庫 until a 2号店 opens)
     sel.innerHTML = '<option value="main">本店の在庫</option>' + live.map(function (b) { return '<option value="' + b.id + '"' + (b.id === INV.store ? " selected" : "") + ">" + storeName(b) + "の在庫</option>"; }).join("");
   }
   function renderCats() {

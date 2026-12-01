@@ -28,7 +28,7 @@
     mayo: { file: "mayo_layer.png", h: 66, top: 29, bottom: 36 }
   };
   // every sprite in Codex's ledger uses its own height / anchors (a delivered variant must not borrow the base layer's)
-  Object.keys(M.layerAnchors || {}).forEach(function (id) { var a = M.layerAnchors[id], keep = LAYER_ART[id]; LAYER_ART[id] = { file: a.file, h: a.h, top: a.top, bottom: a.bottom, alts: a.alts }; if (keep && keep.drips) LAYER_ART[id].drips = keep.drips; });
+  Object.keys(M.layerAnchors || {}).forEach(function (id) { var a = M.layerAnchors[id], keep = LAYER_ART[id]; LAYER_ART[id] = { file: a.file, h: a.h, top: a.top, bottom: a.bottom, alts: a.alts, poses: a.poses }; if (keep && keep.drips) LAYER_ART[id].drips = keep.drips; });
   // regional stack sprites: placeholder recolours of the base sprite with the same anchors (tools/make_layer_variants.py)
   var LAYER_VARIANT = { local_durum_top: "bun_plain_top", local_durum_bottom: "bun_plain_bottom", shikata_rice_top: "bun_plain_top", shikata_rice_bottom: "bun_plain_bottom", local_blackrice_top: "bun_plain_top", local_blackrice_bottom: "bun_plain_bottom", local_miso_beef: "beef_patty", local_beef_hormone: "beef_patty", local_wagyu_steak: "beef_patty", local_leaf_arugula: "lettuce", local_leaf_mizuna: "lettuce", local_nori: "cheddar", local_miso: "demi", local_neginira: "demi", shikata_fig: "tomato", local_strawberry: "tomato", shikata_fig_jam: "ketchup", local_strawberry_jam: "ketchup",
     bun_brioche_top: "bun_plain_top", bun_brioche_bottom: "bun_plain_bottom", bun_rice_top: "bun_plain_top", bun_rice_bottom: "bun_plain_bottom", chicken_patty: "beef_cutlet", pork_patty: "beef_patty", wagyu: "beef_patty", chicken_cutlet: "beef_cutlet", egg: "cheddar", mozzarella: "cheddar",
@@ -354,6 +354,27 @@
   }
   /* a portion that repeats (1.5人前 lettuce = two sheets) should not show the same picture twice: the n-th copy uses the
      layer's alternate sprites (manifest variant "layer_alt") in turn; without one it is drawn mirrored */
+  /* filling pose by height in the whole stack (Codex 21:21, user spec): buns excluded; ranks counted from the bottom over
+     every filling sheet (a repeated portion counts each sheet). 1 sheet side; otherwise t = rank/(n−1): t ≤ .25 front_down,
+     t ≥ .75 front_up, else side — 5 sheets give down, down, side, up, up; 4 give down, side, side, up. A layer without the
+     pose sprite keeps its normal (side) look; alt sprites for repeats stay a separate thing. */
+  function poseOf(rank, n) { if (n <= 1) return "side"; var t = rank / (n - 1); return t <= 0.25 ? "front_down" : t >= 0.75 ? "front_up" : "side"; }
+  function applyPoses(list) { // list is top→bottom, items {art, ing}
+    var fill = list.filter(function (x) { return !/^bun_(top|bottom)$/.test(x.ing.category); }), n = fill.length;
+    fill.forEach(function (x, k) {
+      var pose = poseOf(n - 1 - k, n), base = LAYER_ART[x.ing.id];
+      x.pose = pose;
+      if (pose !== "side" && base && base.poses && base.poses[pose]) x.art = Object.assign({}, base.poses[pose], { dir: null, alts: null, poses: null, drips: base.drips });
+    });
+    return list;
+  }
+  /* paint order: bottom bun, then the top bun, then the fillings bottom-up, so the fillings show in front of the lid's
+     rim (Codex 21:02, user screenshot: the top bun hid the lettuce). Returns indexes into the top→bottom list. */
+  function paintOrder(list) {
+    var idx = []; for (var j = list.length - 1; j >= 0; j--) idx.push(j);
+    if (list.length > 2 && list[0].ing.category === "bun_top" && list[list.length - 1].ing.category === "bun_bottom") idx = [list.length - 1, 0].concat(idx.slice(1, -1));
+    return idx;
+  }
   function repeatLook(art, n) {
     if (!n || !art) return { art: art, flip: false };
     var alts = art.alts || [];
@@ -374,6 +395,7 @@
         for (var n = 0; n < count; n++) { var lk = repeatLook(LAYER_ART[id] || null, first + n); expanded.push({ id: id, art: lk.art, flip: lk.flip, ing: ing }); }
         occurrenceById[id] = first + count;
       });
+      applyPoses(expanded);
       // fillings sit pressed into each other (contact overlap); the buns keep their full height. No sprite: about 5 px/mm (buns), 3 px/mm (fillings)
       function step(x, i) {
         var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(10, x.ing.thickness_mm * (/^bun_/.test(x.ing.category) ? 5 : 3));
@@ -395,8 +417,8 @@
         currentAnchor += step(x, i) * scale;
       });
       var yOffset = STAGE_FIT.bottom - currentAnchor, xOffset = (640 - canvasW) / 2;
-      // Paint from the bottom bun upward so each upper ingredient covers only its contact seam.
-      for (var j = expanded.length - 1; j >= 0; j--) {
+      // Paint the bottom bun, the top bun, then the fillings upward (paintOrder) so each filling shows over the lid's rim.
+      paintOrder(expanded).forEach(function (j) {
         var layer = expanded[j], node;
         if (layer.art) {
           node = el("img", "stk"); node.src = (layer.art.dir || "assets/ingredients/") + layer.art.file; node.alt = eng.ingredient(layer.id).name_ja;
@@ -421,7 +443,7 @@
           node.title = layer.ing.name_ja;
           stack.appendChild(node);
         }
-      }
+      });
       // data_and_persistence_contract.md §2: missing art is shown as an explicit placeholder
       var ph = {}; expanded.forEach(function (x) { if (!x.art || x.art.dir) ph[x.id] = eng.ingredient(x.id).name_ja; });
       var phn = Object.keys(ph).map(function (k) { return ph[k]; });
@@ -528,6 +550,7 @@
       for (var n = 0; n < c; n++) { var lk = repeatLook(art, first + n); ex.push({ art: lk.art, flip: lk.flip, ing: ing }); }
       occurrenceById[p.ingredient_id] = first + c;
     }
+    applyPoses(ex);
     function step(x, i) {
       var h = Math.max(1, x.art.bottom - x.art.top), stepPx = i === 0 || i === ex.length - 1 ? h : h * STAGE_FIT.squash;
       if (i + 1 < ex.length && ex[i + 1].ing.id === x.ing.id && h <= 16) {
@@ -538,15 +561,15 @@
     var anchor = 0, minTop = 1e9;
     ex.forEach(function (x, i) { x.top = anchor - x.art.top + (i === 0 && x.ing.category === "bun_top" && ex.length > 1 ? STAGE_FIT.lidDrop : 0); minTop = Math.min(minTop, x.top); anchor += step(x, i); });
     var g = "", bottom = 0;
-    for (var j = ex.length - 1; j >= 0; j--) {
+    paintOrder(ex).forEach(function (j) {
       var x = ex[j], src = (x.art.dir || "assets/ingredients/") + x.art.file;
       g += '<image href="' + src + '" x="0" y="' + (x.top - minTop).toFixed(1) + '" width="512" height="' + x.art.h + '"' + (x.flip ? ' transform="matrix(-1 0 0 1 512 0)"' : "") + "/>";
       bottom = Math.max(bottom, x.top - minTop + x.art.h);
       if (x.art.drips) g += '<image href="assets/ingredients/' + x.art.drips.file + '" x="0" y="' + (x.top - minTop + x.art.top - x.art.drips.top).toFixed(1) + '" width="512" height="' + x.art.drips.h + '"/>';
-    }
+    });
     var ph = ex.some(function (x) { return x.art.dir; });
     return '<svg class="stack-svg" viewBox="40 0 432 ' + Math.ceil(bottom) + '" preserveAspectRatio="xMidYMid meet"' + (ph ? ' data-ph="1"' : "") + ">" + g + "</svg>";
   }
   App.stackSvg = function (recipeId) { var r = App.game.sim.getRecipe(recipeId); return r && r.category === "burger" ? stackSvg(r.parts) : null; };
-  App.recipe = { state: R, recipe: recipe, engine: eng, render: render, saveRecipe: saveRecipe, register: register, load: load };
+  App.recipe = { state: R, recipe: recipe, engine: eng, render: render, saveRecipe: saveRecipe, register: register, load: load, poseOf: poseOf };
 })();
