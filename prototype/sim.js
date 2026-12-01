@@ -674,21 +674,13 @@
     /* ---------- inventory ---------- */
     function addLot(id, qty, day) { S.lots.push({ id: "lot_" + S.next.lot++, ingredient_id: id, qty: qty, reserved: 0, expiry_day: day + eng.ingredient(id).expiry_days }); }
     /* storage (store_operations_and_economy.md: fridge / freezer "容量300人前換算" per unit, "納品は保管容量不足分を受領拒否して
-       返金", ambient unlimited in M2). Read as 300 portions of EACH chilled / frozen ingredient per unit: a whole-fridge 300 is
-       below one day of the designed demand (the classic burger alone needs ~4 chilled portions × 120 orders) and turned
-       strategy A's stockouts from 5 to 80 a day. Counted in standard portions over the main store's unexpired lots. */
+       返金", ambient unlimited in M2). The whole fridge / freezer holds 300 portions per unit, all chilled / frozen ingredients
+       together (user 2026-12-02: 庫内合計で厳しく). Counted in standard portions over the main store's unexpired lots. */
     function storageOf(id) { var s = eng.ingredient(id).storage; return s === "chilled" ? "fridge" : s === "frozen" ? "freezer" : null; }
     function storageCap(eq) { var e = C.equipment.filter(function (q) { return q.id === eq; })[0]; return (S.equipment[eq] || 0) * ((e && e.storage_capacity_portions) || 0); }
-    function heldPortions(id) { return S.lots.reduce(function (s, l) { return l.ingredient_id === id && l.expiry_day > S.day ? s + l.qty : s; }, 0) / eng.ingredient(id).portion_quantity; }
-    function storageInfo() { // per class: the per-ingredient cap and the fullest ingredient
-      return ["fridge", "freezer"].map(function (eq) {
-        var top = null, held = {};
-        S.lots.forEach(function (l) { if (storageOf(l.ingredient_id) === eq && l.expiry_day > S.day) held[l.ingredient_id] = 1; });
-        Object.keys(held).sort().forEach(function (id) { var n = heldPortions(id); if (!top || n > top.n) top = { id: id, n: n }; });
-        return { id: eq, cap: storageCap(eq), top: top ? top.id : null, used: top ? Math.round(top.n) : 0 };
-      });
-    }
-    function storageRoom(id) { var eq = storageOf(id); return eq ? Math.max(0, Math.floor(storageCap(eq) - heldPortions(id))) : Infinity; }
+    function storageUsed(eq) { return S.lots.reduce(function (s, l) { return storageOf(l.ingredient_id) === eq && l.expiry_day > S.day ? s + l.qty / eng.ingredient(l.ingredient_id).portion_quantity : s; }, 0); }
+    function storageInfo() { return ["fridge", "freezer"].map(function (eq) { return { id: eq, used: Math.round(storageUsed(eq)), cap: storageCap(eq) }; }); }
+    function storageRoom(id) { var eq = storageOf(id); return eq ? Math.max(0, Math.floor(storageCap(eq) - storageUsed(eq))) : Infinity; }
     function receive(p) { // a main-store delivery: what does not fit is refused and refunded
       var ing = eng.ingredient(p.ingredient_id), eq = storageOf(p.ingredient_id), qty = p.qty;
       if (eq) {
@@ -730,8 +722,16 @@
       function addRecipe(rid, n) { getRecipe(rid).parts.forEach(function (p) { need[p.ingredient_id] = Math.max(need[p.ingredient_id] || 0, p.quantity * n); }); }
       // classic 40, fries 40, cola 40 servings; other initial ingredients 10 servings each (shared items take the max)
       master.ingredients.ingredients.forEach(function (ing) { if (!ing.unlock_id) need[ing.id] = ing.portion_quantity * 10; });
+      var extra = Object.keys(need).filter(function (k) { return need[k] === eng.ingredient(k).portion_quantity * 10; });
       ["classic_v1", "fries_v1", "cola_v1"].forEach(function (rid) { addRecipe(rid, 40); });
-      Object.keys(need).sort().forEach(function (k) { addLot(k, need[k], S.day); });
+      // the start fits the fridge / freezer (300 portions each, all items together): the 10-serving extras are trimmed evenly,
+      // the 40 servings for the opening menu stay (initial chilled stock was 374 / 300)
+      ["fridge", "freezer"].forEach(function (eq) {
+        var ids = Object.keys(need).filter(function (k) { return storageOf(k) === eq; }), ex = ids.filter(function (k) { return extra.indexOf(k) >= 0 && need[k] === eng.ingredient(k).portion_quantity * 10; });
+        var sum = ids.reduce(function (s, k) { return s + need[k] / eng.ingredient(k).portion_quantity; }, 0), over = sum - storageCap(eq);
+        if (over > 0 && ex.length) { var cut = Math.min(10, Math.ceil(over / ex.length)); ex.forEach(function (k) { need[k] = eng.ingredient(k).portion_quantity * (10 - cut); }); }
+      });
+      Object.keys(need).sort().forEach(function (k) { if (need[k] > 0) addLot(k, need[k], S.day); });
     }
     seedInitialStock();
 

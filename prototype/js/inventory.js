@@ -151,21 +151,23 @@
       h += tx(1172, 216, 270, 30, "支店の倉庫は上限なし（試作）", "", "font-size:15px");
       rows = [["保管上限", "なし"], ["常温", Math.round(by.ambient)], ["冷蔵", Math.round(by.chilled)], ["冷凍", Math.round(by.frozen)]];
     } else {
-      // capacity is per ingredient (sim.js storageInfo): the gauge shows the fullest chilled / frozen ingredient
-      var info = sim.storageInfo(), f = info[0], z = info[1], hi = f.used / (f.cap || 1) >= z.used / (z.cap || 1) ? f : z, pct = hi.cap ? Math.round(hi.used / hi.cap * 100) : 0;
-      var nm = hi.top ? sim.engine.ingredient(hi.top).name_ja : "—";
-      h += tx(1170, 192, 290, 30, '最も多い食材 <b style="font-size:19px;margin-left:8px">' + esc(nm) + " " + hi.used + " / " + hi.cap + "</b>", "", "font-size:15px");
+      // fridge + freezer totals (sim.js storageInfo); ambient is unlimited
+      var info = sim.storageInfo(), f = info[0], z = info[1], used = f.used + z.used, cap = f.cap + z.cap, pct = cap ? Math.round(used / cap * 100) : 0;
+      h += tx(1170, 192, 290, 30, '使用容量 <b style="font-size:23px;margin-left:12px">' + used.toLocaleString("ja-JP") + " / " + cap.toLocaleString("ja-JP") + "</b>", "", "font-size:17px");
       h += bar(1172, 225, 218, 16, Math.min(100, pct), "y") + tx(1394, 216, 50, 30, pct + "%", "r", "font-size:19px" + (pct > 100 ? ";color:#c4301f" : ""));
-      rows = [["保管上限", "食材ごと"], ["常温", "無制限"], ["冷蔵", "各" + f.cap], ["冷凍", "各" + z.cap]];
+      rows = [["保管上限", cap.toLocaleString("ja-JP")], ["常温", "無制限"], ["冷蔵", f.used + "/" + f.cap], ["冷凍", z.used + "/" + z.cap]];
     }
     rows.forEach(function (r, i) { h += tx(1504, 156 + i * 23, 70, 22, r[0], "", "font-size:15px") + tx(1574, 156 + i * 23, 72, 22, String(r[1]), "r", "font-size:15px"); });
     el.innerHTML = h;
   }
   // portions of this order that won't fit the fridge / freezer on delivery (main store only)
-  function overflowNote(sim) {
+  function overflowNote(sim) { // (deliveries are received in list order; this sums per fridge / freezer)
+    var info = {}; sim.storageInfo().forEach(function (x) { info[x.id] = x; });
+    var add = { fridge: 0, freezer: 0 };
+    INV.order.forEach(function (o) { var eq = o[4] && o[1] > 0 && sim.storageOf(o[4]); if (eq) add[eq] += o[1]; });
     var lines = [];
-    INV.order.forEach(function (o) { if (!o[4] || !(o[1] > 0)) return; var room = sim.storageRoom(o[4]); if (o[1] > room) lines.push(o[0] + "：空き " + room + "食（" + (o[1] - room) + "食は納品時に受け取れず返金）"); });
-    return lines.length ? "\n\n⚠ 保管容量（食材ごと）\n" + lines.join("\n") : "";
+    [["fridge", "冷蔵庫"], ["freezer", "冷凍庫"]].forEach(function (k) { var x = info[k[0]], room = Math.max(0, x.cap - x.used), over = add[k[0]] - room; if (add[k[0]] && over > 0) lines.push(k[1] + "の空き " + room + "食（" + over + "食は納品時に受け取れず返金。冷蔵庫・冷凍庫は設備画面で増設できます）"); });
+    return lines.length ? "\n\n⚠ " + lines.join("\n⚠ ") : "";
   }
   function storeName(b) { var i = App.game.sim.state.chain.branches.indexOf(b); return (i + 2) + "号店"; }
   function renderStore() {

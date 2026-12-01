@@ -680,6 +680,7 @@ const restock = (s) => {
 }
 
 strategy("A 定番単品・スタッフ2人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
+strategy("A+ 定番単品・スタッフ2人・冷蔵庫1台増設", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.buyEquipment("fridge"); }, restock);
 strategy("A' 定番単品・スタッフ1人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.setStaffCount(1); }, restock);
 strategy("B 定番セット中心（初期メニュー）", () => {}, restock);
 { const keep = master.events.fairs; master.events.fairs = [];
@@ -699,7 +700,7 @@ strategy("C ダブル・かつめし中心", (s) => { s.addToMenu("double_cheese
   const f0 = E.storageInfo()[1], room = E.storageRoom("beef_patty"), buy = E.placePurchase("beef_patty", room + 50, false);
   E.runDay(); E.nextDay();
   const f1 = E.storageInfo()[1], ref = (E.state.refused || []).filter((x) => x.ingredient_id === "beef_patty");
-  check("the freezer holds at most its capacity per ingredient; the rest is refused and refunded", buy.ok && E.storageRoom("beef_patty") === 0 && ref.length === 1 && ref[0].portions >= 50 && ref[0].refund > 0 && E.state.ledger.some((x) => x.type === "purchase_refund"), JSON.stringify({ f0, f1, ref }));
+  check("the freezer holds at most its capacity (all frozen items together); the rest is refused and refunded", buy.ok && E.storageRoom("beef_patty") === 0 && ref.length === 1 && ref[0].portions >= 50 && ref[0].refund > 0 && E.state.ledger.some((x) => x.type === "purchase_refund"), JSON.stringify({ f0, f1, ref }));
   const B = Sim.createSim(master, { seed: 22 });
   for (let d = 1; d <= 7; d++) B.state.reports.push({ day: -d, profit: 1, completed: 0, products: {} });
   B.state.reputation = 70; B.openStore("station_01"); B.state.reports = B.state.reports.filter((x) => x.day > 0);
