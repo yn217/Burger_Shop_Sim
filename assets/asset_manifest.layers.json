@@ -263,8 +263,8 @@
       "foot_anchor": null,
       "scale": 1,
       "status": "integrated",
-      "review_note": "Displayed in the live UI04 initial burger stack. Verified at 1672x941 in .shots/recipe_acceptance_1672x941.png: visible burger width ~510px, close to the ~510px mockup width; all initial layers and the separate demi drips overlay meet in the correct order with no stage clipping.",
-      "checksum": "1ecb7eaf244842ab071378675fc2f0b554c6d8c3137068b2e4ffdd7d8d62250f"
+      "review_note": "Normalized horizontal visible width to match the plain upper bun while retaining the 512x106 transparent canvas and existing anchor. Verified together with the five-patty UI04 stack at 1672x941; evidence .shots/ui04_bun_width_and_patty_flip_1672x941.png.",
+      "checksum": "c539eb429cc125106e0e575e6a612ad51e7640e689af7a4280750a12e5bc85a5"
     },
     {
       "asset_id": "food_pickle_layer",
@@ -1643,8 +1643,8 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Accepted in the actual UI04 five-patty stack at 1672x941. Pose progression bottom-to-top: front_down, front_down, side, front_up, front_up; all sprites decoded at naturalWidth=512 and naturalHeight=89. The patty stack is readable with no stage clipping or overlap against the upper/lower buns; pageerror, console error and target image HTTP error counts are zero. Evidence: .shots/ui04_beef_patty_five_pose_transition_1672x941.png.",
-      "checksum": "809b637be6523ffc918dcafdebe9f49c39c092541d7771a9b1377a42e6966a28"
+      "review_note": "Rotated the front_up pose 180 degrees to test the user-requested upside-down orientation beneath the raised front edge of the upper bun. Verified in the actual five-patty UI04 stack at 1672x941; evidence .shots/ui04_bun_width_and_patty_flip_1672x941.png.",
+      "checksum": "4a665a96b54347f4c2287bcc49e0e726fb9ea750a7ee2dce0afbaf5feddcc68f"
     }
   ]
 }
