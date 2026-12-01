@@ -1585,6 +1585,66 @@
       "status": "integrated",
       "review_note": "Accepted in actual UI04 duplicate operation. Base and alt cheese slices are visibly separate after thin-layer spacing adjustment, both peeking above the patty without stage clipping. Evidence: .shots/ui04_cheddar_patty_duplicates_1672x941.png; natural width 512; no page or asset HTTP errors.",
       "checksum": "0cbcc916d5ba724ef982ed5362a3aff22aa8a0d43466efc8e0e6588d387625a0"
+    },
+    {
+      "asset_id": "food_beef_patty_layer_front_down",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_patty",
+      "variant": "layer_pose",
+      "pose": "front_down",
+      "path": "prototype/assets/ingredients/beef_patty_layer_front_down.png",
+      "source": "OpenAI ImageGen; camera-pose variant derived from the existing grilled beef patty layer sprite",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 89,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        65
+      ],
+      "foot_anchor": null,
+      "tile_origin": null,
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in the actual UI04 five-patty stack at 1672x941. Pose progression bottom-to-top: front_down, front_down, side, front_up, front_up; all sprites decoded at naturalWidth=512 and naturalHeight=89. The patty stack is readable with no stage clipping or overlap against the upper/lower buns; pageerror, console error and target image HTTP error counts are zero. Evidence: .shots/ui04_beef_patty_five_pose_transition_1672x941.png.",
+      "checksum": "ba249f7fb9b4c85f509e4493b8fe6393172993966a52c0007fca12ff27efd331"
+    },
+    {
+      "asset_id": "food_beef_patty_layer_front_up",
+      "category": "ingredient",
+      "ingredient_or_equipment_id": "beef_patty",
+      "variant": "layer_pose",
+      "pose": "front_up",
+      "path": "prototype/assets/ingredients/beef_patty_layer_front_up.png",
+      "source": "OpenAI ImageGen; camera-pose variant derived from the existing grilled beef patty layer sprite",
+      "license": "AI-generated; verify applicable service terms before commercial release",
+      "width": 512,
+      "height": 89,
+      "anchor_top": [
+        256,
+        24
+      ],
+      "anchor_bottom": [
+        256,
+        65
+      ],
+      "foot_anchor": null,
+      "tile_origin": null,
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1,
+      "status": "integrated",
+      "review_note": "Accepted in the actual UI04 five-patty stack at 1672x941. Pose progression bottom-to-top: front_down, front_down, side, front_up, front_up; all sprites decoded at naturalWidth=512 and naturalHeight=89. The patty stack is readable with no stage clipping or overlap against the upper/lower buns; pageerror, console error and target image HTTP error counts are zero. Evidence: .shots/ui04_beef_patty_five_pose_transition_1672x941.png.",
+      "checksum": "809b637be6523ffc918dcafdebe9f49c39c092541d7771a9b1377a42e6966a28"
     }
   ]
 }
