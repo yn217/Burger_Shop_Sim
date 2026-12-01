@@ -1616,8 +1616,8 @@
         487
       ],
       "scale": 1,
-      "status": "processed",
-      "review_note": "Prepared for UI05 drink_milk canonical plain 200ml state: milk only, no chocolate/sugar, clear drinking glass with straw (not a laboratory beaker). Transparent PNG, centered on a 512x512 canvas. Needs ordinary UI05 runtime mapping and acceptance before integration.",
+      "status": "integrated",
+      "review_note": "Accepted in ordinary UI05 runtime for the canonical milk-only 200ml state. The title is ミルク, recipe shows 牛乳200ml with chocolate/sugar unselected, and the dedicated clear-glass image is displayed at naturalWidth=512/naturalHeight=512 within the 398x271 hero frame on a 1672x941 screen. No pageerror, console error or target HTTP error. Evidence: .shots/ui05_milk_plain_runtime_1672x941.png.",
       "checksum": "33491a11dbf68bca22d826ae86bd5c16940a1054d4e2ef2df86a17c71a1878a5",
       "display_contexts": [
         "product development preview",
