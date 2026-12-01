@@ -190,3 +190,30 @@
 /* explicit placeholder marker (data_and_persistence_contract.md §2) */
 .ph-tag { position: absolute; right: 8px; top: 8px; z-index: 5; padding: 1px 8px; border-radius: 6px; background: rgba(60, 40, 20, .78); color: #ffe7a8; font-size: 13px; font-weight: 900; font-style: normal; letter-spacing: 0; line-height: 20px; white-space: nowrap; pointer-events: auto; }
 .ph-tag.static { position: static; margin-left: 12px; }
+/* UI05 format editor (13 templates) inside #pd-recipe */
+.pd-recipe { overflow-y: auto; padding: 10px 14px; }
+.pd-recipe .pd-rhd { font-size: 22px; margin-bottom: 4px; }
+.pd-recipe .pd-rhd small { font-size: 12.5px; }
+.pd-erow { display: flex; gap: 6px; align-items: flex-start; padding: 4px 0; border-bottom: 1px dashed #e8d4ae; }
+.pd-erow > b { flex: 0 0 92px; font-size: 14px; letter-spacing: -.5px; line-height: 1.15; padding-top: 5px; color: #6a2a12; }
+.pd-erow > b small { display: block; font-size: 11px; color: #9a7a52; font-weight: 800; }
+.pd-chips { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.pd-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px; border-radius: 14px; border: 2px solid #e3bd70; background: #fffdf6; color: #5a3a1a; font: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+.pd-chip.on { background: #fde3b6; border-color: #d0582a; color: #8a2414; padding-right: 3px; }
+.pd-chip.on > button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; }
+.pd-chip.lock { opacity: .55; cursor: not-allowed; }
+.pd-chip.dis { opacity: .45; }
+.pd-step { display: inline-flex; align-items: center; gap: 2px; }
+.pd-step button { width: 22px; height: 22px; border-radius: 50%; border: 0; background: #d0582a; color: #fff; font-size: 14px; font-weight: 900; line-height: 22px; padding: 0; cursor: pointer; }
+.pd-step em { font-style: normal; min-width: 46px; text-align: center; font-size: 13.5px; color: #3b2414; }
+.pd-chips > .pd-step { margin-left: 4px; }
+.pd-rg { font-size: 11.5px; color: #9a7a52; }
+.pd-eqrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 7px 0 2px; font-size: 13px; }
+.pd-eqrow b { font-size: 14px; margin-right: 4px; color: #6a2a12; }
+.pd-eqrow i { font-style: normal; padding: 2px 8px; border-radius: 10px; background: #e6f3dc; color: #2f6a1e; }
+.pd-eqrow i.ng { background: #fde0d8; color: #b0261a; }
+.pd-recipe ul.pd-warn { margin: 4px 0 0; }
+.pd-recipe ul.pd-warn li { border: 0; padding: 2px 0; font-size: 13.5px; color: #b0261a; display: block; }
+.pd-recipe p.pd-ok { margin: 6px 0 0; font-size: 14px; color: #2f6a1e; }
+.pd-sep { width: 1px; height: 22px; background: #e3bd70; margin: 0 3px; }
+.pd-recipe .pd-rhd small { font-size: 11.5px; }

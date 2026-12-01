@@ -618,6 +618,67 @@ const restock = (s) => {
   check("no pt reward after the fair", P.state.events.log.slice(before).every((e) => e.kind !== "pt_reward"));
 }
 
+// UI05 editing formats (side_menu_templates.md §2/§4): 13 templates; per template a valid product saves + registers,
+// and missing required slot / quantity limit / locked / wrong method / missing equipment are refused
+{
+  const T0 = Sim.createSim(master, { seed: 5 });
+  const tps = T0.SIDE_TEMPLATES;
+  check("13 editing formats: side 5, drink 5, dessert 3", tps.length === 13 && ["side", "drink", "dessert"].map((c) => tps.filter((x) => x.category === c).length).join() === "5,5,3");
+  const ing = (id) => master.ingredients.ingredients.find((x) => x.id === id);
+  const valid = (T) => {
+    const base = T.base && master.recipes.recipes.find((r) => r.id === T.base);
+    const parts = base ? base.parts.map((p) => ({ ingredient_id: p.ingredient_id, quantity: p.quantity, method_id: p.method_id })) : [{ ingredient_id: T.main.ids[0], quantity: T.main.start || T.main.min, method_id: T.main.methods[0] }];
+    // change it: main quantity one step up (or down at the top), plus one optional slot ingredient not used yet
+    parts[0].quantity = parts[0].quantity + T.main.step <= T.main.max ? parts[0].quantity + T.main.step : parts[0].quantity - T.main.step;
+    const used = parts.map((p) => p.ingredient_id);
+    const sl = T.slots.find((s) => !s.required && s.ids.some((id) => used.indexOf(id) < 0 && !ing(id).unlock_id && ing(id).allowed_methods[0] !== "griddle") && parts.filter((p) => s.ids.indexOf(p.ingredient_id) >= 0).length < s.max);
+    if (sl) { const id = sl.ids.find((x) => used.indexOf(x) < 0 && !ing(x).unlock_id && ing(x).allowed_methods[0] !== "griddle"); const rg = T0.slotRange(sl, id); parts.push({ ingredient_id: id, quantity: rg.min, method_id: ing(id).allowed_methods[0] }); }
+    return { category: T.category, style: base ? base.style : "drink", packaging_cost_yen: base ? base.packaging_cost_yen : 10, template_id: T.id, price_yen: 300, parts };
+  };
+  let n = 0, okAll = true, detail = [];
+  tps.forEach((T) => {
+    const X = Sim.createSim(master, { seed: 5 }); X.state.cash = 1e8;
+    ["soup_warmer", "blender", "oven"].forEach((e) => { X.state.equipment[e] = X.state.equipment[e] || 1; });
+    const r = Object.assign({ id: "tpl_" + (++n) + "_v1", recipe_id: "tpl_" + n, version: 1, name_ja: T.ja }, valid(T));
+    const probs = X.checkTemplate(r), res = X.registerRecipe(r), sv = X.save("1"), L = Sim.createSim(master, { seed: 1 }); L.load(sv);
+    const good = probs.length === 0 && res.ok && X.state.menu.some((m) => m.id === r.id) && !!L.getRecipe(r.id) && L.state.menu.some((m) => m.id === r.id);
+    if (!good) { okAll = false; detail.push(T.id + ":" + JSON.stringify(probs) + JSON.stringify(res)); }
+  });
+  check("every format: a changed product passes the check, registers and survives save/load", okAll, detail.join(" "));
+  const R = (tid, parts) => ({ id: "x_v1", recipe_id: "x", version: 1, name_ja: "x", template_id: tid, category: "drink", style: "drink", packaging_cost_yen: 10, price_yen: 300, parts: parts.map((p) => ({ ingredient_id: p[0], quantity: p[1], method_id: p[2] })) });
+  const codes = (r) => T0.checkTemplate(r).map((x) => x.code);
+  const shakeNoIce = R("drink_shake", [["milk", 200, "blend"], ["strawberry", 30, "raw"]]);
+  check("required slot: a shake without vanilla ice is refused", codes(shakeNoIce).indexOf("required") >= 0 && T0.registerRecipe(shakeNoIce).reason === "template");
+  check("required slot: a pie without strawberry is refused", codes(R("dessert_pie", [["pie_shell", 1, "bake"]])).indexOf("required") >= 0);
+  check("quantity: main over the limit (potato 550g) is refused", codes(R("side_fries", [["potato", 550, "fry"]])).indexOf("quantity") >= 0 && T0.registerRecipe(R("side_fries", [["potato", 550, "fry"]])).reason === "template");
+  check("quantity: main under the limit (nuggets 0) and slot over 2 portions (ketchup 30g) are refused", codes(R("side_nuggets", [["nugget", 0, "fry"]])).indexOf("quantity") >= 0 && codes(R("side_fries", [["potato", 100, "fry"], ["ketchup", 30, "ready"]])).indexOf("quantity") >= 0);
+  check("quantity: piece units refuse fractions (nuggets 2.5, cheddar 1.5)", codes(R("side_nuggets", [["nugget", 2.5, "fry"]])).indexOf("quantity") >= 0 && codes(R("side_fries", [["potato", 100, "fry"], ["cheddar", 1.5, "ready"]])).indexOf("quantity") >= 0 && codes(R("side_nuggets", [["nugget", 3, "fry"]])).length === 0);
+  check("quantity: coffee milk is 0–100ml", codes(R("drink_coffee", [["coffee", 200, "pour"], ["milk", 100, "pour"]])).length === 0 && codes(R("drink_coffee", [["coffee", 200, "pour"], ["milk", 110, "pour"]])).indexOf("quantity") >= 0);
+  check("count: a third sauce kind is refused", codes(R("side_fries", [["potato", 100, "fry"], ["ketchup", 10, "ready"], ["mayo", 10, "ready"], ["bbq", 10, "ready"]])).indexOf("count") >= 0);
+  check("ingredient: a burger patty is not allowed in a soda", codes(R("drink_soda", [["cola", 250, "pour"], ["beef_patty", 1, "griddle"]])).indexOf("ingredient") >= 0);
+  check("method: shake milk must be blended (pour is refused), salad lettuce may be raw or mixed", codes(R("drink_shake", [["milk", 200, "pour"], ["vanilla_ice", 80, "ready"]])).indexOf("method") >= 0 && codes(R("side_salad", [["lettuce", 45, "mix"]])).length === 0);
+  check("duplicate: the same ingredient twice must be merged", codes(R("side_salad", [["lettuce", 45, "raw"], ["lettuce", 15, "raw"]])).indexOf("duplicate") >= 0);
+  const locked = R("side_fries", [["potato", 100, "fry"], ["nori_salt", 2, "ready"]]);
+  check("locked: nori salt before research R1 is flagged and not registered", codes(locked).indexOf("locked") >= 0 && T0.registerRecipe(locked).reason === "locked");
+  const soup = Object.assign(R("side_soup", [["corn_soup", 200, "steam"], ["onion", 15, "raw"]]), { id: "soup_x_v1", category: "side" });
+  const eq = T0.registerRecipe(soup);
+  check("equipment: a soup without the soup warmer is refused with the missing unit", codes(soup).length === 0 && eq.reason === "equipment" && eq.missing.indexOf("soup_warmer") >= 0);
+  check("equipment: a meat topping adds its own heating unit (egg salad needs the grill)", (() => { const Z = Sim.createSim(master, { seed: 5 }); delete Z.state.equipment.grill; const r = Z.registerRecipe(Object.assign(R("side_salad", [["lettuce", 45, "raw"], ["egg", 1, "griddle"]]), { id: "egg_salad_v1", category: "side" })); return r.reason === "equipment" && r.missing.indexOf("grill") >= 0; })());
+  check("pack formats: the Kakogawa pack adds its local ingredients and slots", T0.templateById("side_fries").slots.find((s) => s.id === "seasoning").ids.indexOf("local_nori_powder") >= 0 && T0.templateById("dessert_donut").slots.some((s) => s.id === "chestnut"));
+  check("every master and pack side/drink/dessert recipe fits its format", master.recipes.recipes.filter((r) => r.template_id && T0.templateById(r.template_id)).every((r) => T0.checkTemplate(r).filter((x) => x.code !== "locked").length === 0));
+}
+// set version lock (side_menu_templates.md §3): a component revision leaves the set on the old version; 最新版に更新 makes a new set version at the same price
+{
+  const U = Sim.createSim(master, { seed: 5 });
+  const rev = Object.assign({}, U.getRecipe("fries_v1"), { id: "fries_v2", version: 2, parts: [{ ingredient_id: "potato", quantity: 150, method_id: "fry" }, { ingredient_id: "salt", quantity: 1, method_id: "ready" }] });
+  U.registerRecipe(rev, "fries_v1");
+  const info = U.setUpgradeInfo("classic_set_v1");
+  check("a revised component leaves the set on its old version (listed as outdated)", U.getSet("classic_set_v1").components.some((c) => c.recipe_version_id === "fries_v1") && U.outdatedSets().indexOf("classic_set_v1") >= 0 && info.changed.length === 1 && info.cost_after > info.cost_before);
+  const up = U.upgradeSet("classic_set_v1"), nv = U.getSet(up.id), m = U.state.menu.find((x) => x.id === up.id);
+  check("upgrade makes set v2 with the latest components at the same price; v1 leaves the menu", up.ok && up.id === "classic_set_v2" && nv.components.some((c) => c.recipe_version_id === "fries_v2") && m && m.price === 700 && m.active && !U.state.menu.some((x) => x.id === "classic_set_v1") && U.outdatedSets().length === 0);
+  check("upgrading an up-to-date set is refused", U.upgradeSet("classic_set_v2").reason === "latest");
+}
+
 strategy("A 定番単品・スタッフ2人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
 strategy("A' 定番単品・スタッフ1人", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); s.setStaffCount(1); }, restock);
 strategy("B 定番セット中心（初期メニュー）", () => {}, restock);

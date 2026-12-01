@@ -81,6 +81,42 @@
   }
   var METHOD_EQUIP = { toast: "toaster", griddle: "grill", fry: "fryer", pour: "drink_machine", blend: "blender", steam: "soup_warmer", bake: "oven" };
   var PRODUCT_LEVEL = { pour: 1, blend: 1, steam: 1, bake: 1 };
+  /* UI05 editing formats (side_menu_templates.md §2): 13 templates — side 5, drink 5, dessert 3. main = the one required
+     base ingredient (one of ids, quantity min–max in its unit, method from methods). Each slot takes 0–max kinds from
+     ids; qmin/qmax per kind default to 0.5–2 portions (whole pieces for piece units); required slots need one kind.
+     Slot ingredients use their own first allowed method (meat/egg toppings therefore add their own heating step and
+     equipment). Gap filled: the shake gets a sugar slot (0–20g) because the UI05 mockup has a 甘さ control and §1 says
+     sweetness changes the sugar slot. base = the master recipe the editor starts from. */
+  var SAUCES = ["ketchup", "mayo", "bbq", "demi", "hot_sauce", "chocolate"], SEASON = ["salt", "nori_salt", "sugar"], FRUIT = ["strawberry", "pineapple"];
+  var SIDE_TEMPLATES = [
+    { id: "side_fries", ja: "フライドポテト", noun: "ポテト", category: "side", base: "fries_v1", main: { ids: ["potato"], min: 50, max: 500, step: 50, methods: ["fry"] },
+      slots: [{ id: "seasoning", ja: "シーズニング", ids: SEASON, max: 2 }, { id: "sauce", ja: "ソース", ids: SAUCES, max: 2 }, { id: "topping", ja: "トッピング", ids: ["beef_cutlet", "cheddar"], max: 2 }] },
+    { id: "side_nuggets", ja: "ナゲット", noun: "ナゲット", category: "side", base: "nuggets_v1", main: { ids: ["nugget"], min: 1, max: 20, step: 1, methods: ["fry"] },
+      slots: [{ id: "sauce", ja: "ソース", ids: SAUCES, max: 2 }, { id: "seasoning", ja: "シーズニング", ids: SEASON, max: 2 }] },
+    { id: "side_rings", ja: "オニオンリング", noun: "オニオンリング", category: "side", base: "onion_rings_v1", main: { ids: ["onion_ring"], min: 1, max: 20, step: 1, methods: ["fry"] },
+      slots: [{ id: "sauce", ja: "ソース", ids: SAUCES, max: 2 }, { id: "seasoning", ja: "シーズニング", ids: SEASON, max: 2 }] },
+    { id: "side_salad", ja: "サラダ", noun: "サラダ", category: "side", base: "salad_v1", main: { ids: ["lettuce", "cabbage"], min: 10, max: 150, step: 5, methods: ["raw", "mix"] },
+      slots: [{ id: "vegetable", ja: "野菜", ids: ["lettuce", "tomato", "onion", "cabbage", "avocado"], max: 4 }, { id: "protein", ja: "たんぱく質", ids: ["beef_cutlet", "chicken_cutlet", "egg"], max: 2 }, { id: "sauce", ja: "ドレッシング", ids: ["mayo", "tartar"], max: 2 }] },
+    { id: "side_soup", ja: "スープ", noun: "コーンスープ", category: "side", base: "corn_soup_v1", main: { ids: ["corn_soup"], min: 100, max: 500, step: 50, methods: ["steam"] },
+      slots: [{ id: "vegetable", ja: "野菜", ids: ["onion", "cabbage"], max: 2 }, { id: "seasoning", ja: "シーズニング", ids: ["salt"], max: 1 }] },
+    { id: "drink_soda", ja: "ソーダ", noun: "ソーダ", category: "drink", base: "cola_v1", main: { ids: ["cola", "melon_soda"], min: 100, max: 600, step: 50, methods: ["pour"] },
+      slots: [{ id: "sugar", ja: "砂糖", ids: ["sugar"], max: 1 }, { id: "fruit", ja: "フルーツ", ids: ["pineapple", "strawberry"], max: 1 }] },
+    { id: "drink_juice", ja: "ジュース", noun: "オレンジジュース", category: "drink", base: "orange_v1", main: { ids: ["orange_juice"], min: 100, max: 600, step: 50, methods: ["pour"] },
+      slots: [{ id: "fruit", ja: "フルーツ", ids: ["pineapple", "strawberry"], max: 2 }, { id: "sugar", ja: "砂糖", ids: ["sugar"], max: 1 }] },
+    { id: "drink_coffee", ja: "コーヒー", noun: "コーヒー", category: "drink", base: "coffee_v1", main: { ids: ["coffee"], min: 100, max: 500, step: 50, methods: ["pour"] },
+      slots: [{ id: "milk", ja: "ミルク", ids: ["milk"], max: 1, qmin: 10, qmax: 100, step: 10 }, { id: "sugar", ja: "砂糖", ids: ["sugar"], max: 1, qmin: 1, qmax: 20, step: 1 }] },
+    { id: "drink_milk", ja: "ミルク", noun: "ミルク", category: "drink", base: null, main: { ids: ["milk"], min: 100, max: 500, step: 50, methods: ["pour"], start: 200 },
+      slots: [{ id: "chocolate", ja: "チョコ", ids: ["chocolate"], max: 1, qmin: 5, qmax: 30, step: 5 }, { id: "sugar", ja: "砂糖", ids: ["sugar"], max: 1, qmin: 1, qmax: 20, step: 1 }] },
+    { id: "drink_shake", ja: "シェイク", noun: "シェイク", category: "drink", base: "shake_v1", main: { ids: ["milk"], min: 100, max: 400, step: 50, methods: ["blend"] },
+      slots: [{ id: "ice", ja: "アイス", ids: ["vanilla_ice"], max: 1, required: true, qmin: 40, qmax: 160, step: 20 }, { id: "fruit", ja: "フルーツ", ids: FRUIT, max: 2 },
+        { id: "chocolate", ja: "チョコ", ids: ["chocolate"], max: 1 }, { id: "cream", ja: "ホイップ", ids: ["whipped_cream"], max: 1 }, { id: "sugar", ja: "砂糖", ids: ["sugar"], max: 1, qmin: 1, qmax: 20, step: 1 }] },
+    { id: "dessert_sundae", ja: "サンデー", noun: "サンデー", category: "dessert", base: "sundae_v1", main: { ids: ["vanilla_ice"], min: 40, max: 400, step: 20, methods: ["ready"] },
+      slots: [{ id: "fruit", ja: "フルーツ", ids: FRUIT, max: 2 }, { id: "chocolate", ja: "チョコ", ids: ["chocolate"], max: 1 }, { id: "cream", ja: "ホイップ", ids: ["whipped_cream"], max: 1 }] },
+    { id: "dessert_donut", ja: "ドーナツ", noun: "ドーナツ", category: "dessert", base: "donut_sweet_v1", main: { ids: ["donut"], min: 1, max: 6, step: 1, methods: ["ready"] },
+      slots: [{ id: "chocolate", ja: "チョコ", ids: ["chocolate"], max: 1 }, { id: "cream", ja: "ホイップ", ids: ["whipped_cream"], max: 1 }, { id: "strawberry", ja: "いちご", ids: ["strawberry"], max: 1 }] },
+    { id: "dessert_pie", ja: "パイ", noun: "パイ", category: "dessert", base: "strawberry_pie_v1", main: { ids: ["pie_shell"], min: 1, max: 4, step: 1, methods: ["bake"] },
+      slots: [{ id: "filling", ja: "いちご", ids: ["strawberry"], max: 1, required: true, qmin: 10, qmax: 100, step: 10 }, { id: "sugar", ja: "砂糖", ids: ["sugar"], max: 1, qmin: 1, qmax: 20, step: 1 }] }
+  ];
   var WEEKEND = { station: .8, coast: .5, east: 1.25, noguchi: 1.25, befu: 1.25, west: 1.25, onoe: 1.25 };
   var DAYPART = [[36000, 43200], [43200, 50400], [50400, 61200], [61200, 72000], [72000, 79200]];
 
@@ -239,7 +275,75 @@
       S.menu.push({ id: id, price: price || r.price_yen, active: true, sold: 0 });
       return { ok: true };
     }
+    /* UI05 template check (side_menu_templates.md §1–§2). Returns a list of problems, empty when the recipe fits its
+       template: main (missing / not allowed / wrong method), quantity (outside the range), count (too many kinds in a
+       slot), ingredient (not allowed in this template), method (not an allowed method for that ingredient), required
+       (a required slot is empty), duplicate (the same ingredient twice — kinds must be merged), locked (not researched). */
+    function ingOf(id) { try { return eng.ingredient(id); } catch (e) { return null; } }
+    /* enabled packs widen the formats (template_extensions): allow_add puts ingredients into a slot ("main" = the main
+       ingredient), add_slots adds optional slots. Packs' new_templates (local pasta etc.) are separate formats, not here. */
+    var TEMPLATES = SIDE_TEMPLATES.map(function (T) {
+      var c = JSON.parse(JSON.stringify(T));
+      (master.extensions || []).forEach(function (x) {
+        (x.template_extensions || []).forEach(function (te) {
+          if (te.template_id !== c.id) return;
+          Object.keys(te.allow_add || {}).forEach(function (k) {
+            var tgt = k === "main" ? c.main : c.slots.filter(function (s) { return s.id === k; })[0];
+            if (tgt) te.allow_add[k].forEach(function (id) { if (tgt.ids.indexOf(id) < 0) tgt.ids.push(id); });
+          });
+          (te.add_slots || []).forEach(function (sl) {
+            var have = c.slots.filter(function (s) { return s.id === sl.id; })[0];
+            if (have) sl.allowed_ingredient_ids.forEach(function (id) { if (have.ids.indexOf(id) < 0) have.ids.push(id); });
+            else c.slots.push({ id: sl.id, ja: { fruit: "フルーツ", sauce: "ソース", chestnut: "くり" }[sl.id] || sl.id, ids: sl.allowed_ingredient_ids.slice(), max: sl.max_count, pack: x.id });
+          });
+        });
+      });
+      return c;
+    });
+    function templateById(id) { return TEMPLATES.filter(function (x) { return x.id === id; })[0] || null; }
+    function slotRange(sl, ingId) {
+      var g = ingOf(ingId) || { unit: "g", portion_quantity: 1 }, piece = g.unit === "piece", pq = g.portion_quantity;
+      var lo = sl.qmin != null ? sl.qmin : piece ? Math.max(1, Math.ceil(pq * 0.5)) : pq * 0.5, hi = sl.qmax != null ? sl.qmax : piece ? Math.max(1, Math.floor(pq * 2)) : pq * 2;
+      return { min: lo, max: hi, step: sl.step || (piece ? 1 : lo) };
+    }
+    function checkTemplate(recipe) {
+      var T = templateById(recipe.template_id), out = [];
+      if (!T) return [{ code: "template", ja: "編集形式がありません" }];
+      var name = function (id) { var g = ingOf(id); return g ? g.name_ja : id; };
+      var parts = recipe.parts || [], seen = {};
+      parts.forEach(function (p) { if (seen[p.ingredient_id]) out.push({ code: "duplicate", ja: name(p.ingredient_id) + "が重複しています（数量をまとめてください）", ingredient_id: p.ingredient_id }); seen[p.ingredient_id] = true; });
+      var m = parts[0];
+      if (!m || T.main.ids.indexOf(m.ingredient_id) < 0) out.push({ code: "main", ja: "主材（" + T.main.ids.map(name).join("／") + "）が必要です" });
+      else {
+        if (!(m.quantity >= T.main.min && m.quantity <= T.main.max)) out.push({ code: "quantity", ja: name(m.ingredient_id) + "は" + T.main.min + "〜" + T.main.max + "の範囲です", ingredient_id: m.ingredient_id });
+        if (T.main.methods.indexOf(m.method_id) < 0) out.push({ code: "method", ja: name(m.ingredient_id) + "の調理方法が違います（" + T.main.methods.join("/") + "）", ingredient_id: m.ingredient_id });
+      }
+      var used = {};
+      parts.slice(m && T.main.ids.indexOf(m.ingredient_id) >= 0 ? 1 : 0).forEach(function (p) {
+        var g = ingOf(p.ingredient_id);
+        var sl = T.slots.filter(function (s) { return s.ids.indexOf(p.ingredient_id) >= 0 && (used[s.id] || 0) < s.max; })[0];
+        if (!sl) {
+          var full = T.slots.filter(function (s) { return s.ids.indexOf(p.ingredient_id) >= 0; })[0];
+          out.push(full ? { code: "count", ja: full.ja + "は" + full.max + "種までです", slot: full.id } : { code: "ingredient", ja: name(p.ingredient_id) + "はこの形式では使えません", ingredient_id: p.ingredient_id });
+          return;
+        }
+        used[sl.id] = (used[sl.id] || 0) + 1;
+        var rg = slotRange(sl, p.ingredient_id);
+        if (!(p.quantity >= rg.min && p.quantity <= rg.max)) out.push({ code: "quantity", ja: name(p.ingredient_id) + "は" + rg.min + "〜" + rg.max + "の範囲です", ingredient_id: p.ingredient_id });
+        if (!g || g.allowed_methods.indexOf(p.method_id) < 0) out.push({ code: "method", ja: name(p.ingredient_id) + "の調理方法が違います", ingredient_id: p.ingredient_id });
+      });
+      T.slots.forEach(function (s) { if (s.required && !used[s.id]) out.push({ code: "required", ja: s.ja + "（" + s.ids.map(name).join("／") + "）は必須です", slot: s.id }); });
+      // piece units take whole numbers only (PRD-04: 個単位の不正小数拒否)
+      parts.forEach(function (p) { var g = ingOf(p.ingredient_id); if (g && g.unit === "piece" && Math.round(p.quantity) !== p.quantity) out.push({ code: "quantity", ja: name(p.ingredient_id) + "は個数（整数）で指定します", ingredient_id: p.ingredient_id }); });
+      parts.forEach(function (p) { if (ingOf(p.ingredient_id) && !isUnlocked(p.ingredient_id)) out.push({ code: "locked", ja: name(p.ingredient_id) + "は未解放です", ingredient_id: p.ingredient_id }); });
+      return out;
+    }
     function registerRecipe(recipe, replaces) {
+      // a recipe made in a UI05 editing format must fit it; locked ingredients and missing equipment are reported by addToMenu
+      if (recipe.template_id && templateById(recipe.template_id)) {
+        var bad = checkTemplate(recipe).filter(function (x) { return x.code !== "locked"; });
+        if (bad.length) return { ok: false, reason: "template", problems: bad };
+      }
       S.extraRecipes[recipe.id] = recipe; delete evalCache[recipe.id];
       var r = addToMenu(recipe.id, recipe.price_yen);
       if (r.ok && replaces && replaces !== recipe.id) r.stoppedSets = retireItem(replaces, recipe.id).stoppedSets; // 改版: old version leaves the menu, history stays; sets keep their component version and stop
@@ -269,6 +373,33 @@
       S.extraSets[set.id] = set; sets[set.id] = set;
       return addToMenu(set.id, set.price_yen);
     }
+    /* sets are version-locked (side_menu_templates.md §3): a set keeps the component versions it was built with.
+       setUpgradeInfo shows what the latest versions would change (price stays, cost / equipment differ); upgradeSet makes
+       a new set version with them, puts it on the menu at the old price and retires the old version. */
+    function latestOf(id) { var seen = {}; while (S.retired[id] && S.retired[id].by && !seen[id]) { seen[id] = true; id = S.retired[id].by; } return id; }
+    function setUpgradeInfo(setId) {
+      var st = sets[setId]; if (!st) return null;
+      var comps = st.components.map(function (c) { return { recipe_version_id: latestOf(c.recipe_version_id), count: c.count }; });
+      var changed = [];
+      comps.forEach(function (c, i) { var was = st.components[i].recipe_version_id; if (c.recipe_version_id !== was) changed.push({ from: was, to: c.recipe_version_id }); });
+      var cost = function (cs) { return cs.reduce(function (s, c) { return s + eng.cost(getRecipe(c.recipe_version_id)) * c.count; }, 0) + (st.packaging_cost_delta_yen || 0); };
+      var eq = function (cs) { var a = []; cs.forEach(function (c) { requiredEquipment(c.recipe_version_id).forEach(function (e) { if (a.indexOf(e) < 0) a.push(e); }); }); return a; };
+      var m = S.menu.filter(function (x) { return x.id === setId; })[0], newEq = eq(comps);
+      return { id: setId, changed: changed, components: comps, price: m ? m.price : st.price_yen, cost_before: cost(st.components), cost_after: cost(comps),
+        equipment_added: newEq.filter(function (e) { return eq(st.components).indexOf(e) < 0; }), missing: newEq.filter(function (e) { return !S.equipment[e]; }) };
+    }
+    function upgradeSet(setId) {
+      var info = setUpgradeInfo(setId); if (!info) return { ok: false, reason: "unknown" };
+      if (!info.changed.length) return { ok: false, reason: "latest" };
+      var st = sets[setId], v = (st.version || 1) + 1, rid = st.recipe_id || setId.replace(/_v\d+$/, "");
+      while (sets[rid + "_v" + v]) v++;
+      var nv = Object.assign({}, st, { id: rid + "_v" + v, recipe_id: rid, version: v, price_yen: info.price, components: info.components });
+      var r = registerSet(nv);
+      if (!r.ok) { delete S.extraSets[nv.id]; delete sets[nv.id]; return r; }
+      retireItem(setId, nv.id);
+      return { ok: true, id: nv.id };
+    }
+    function outdatedSets() { return S.menu.filter(function (m) { return sets[m.id] && setUpgradeInfo(m.id).changed.length; }).map(function (m) { return m.id; }); }
     // appeal of an unregistered set (set builder preview); does not change state
     function previewSetAppeal(set, seg) {
       var had = sets[set.id]; sets[set.id] = set;
@@ -1550,9 +1681,9 @@
     return {
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
-      addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
+      addToMenu: addToMenu, registerRecipe: registerRecipe, SIDE_TEMPLATES: TEMPLATES, templateById: templateById, checkTemplate: checkTemplate, slotRange: slotRange, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
       setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, branchMenu: function (id) { var b = branchById(id); return b ? branchMenu(b) : []; }, setBranchMenu: setBranchMenu, branchCanSell: branchCanSell, setBranchAuto: setBranchAuto, orderBranch: orderBranch, branchStock: function (id, ingId) { var b = branchById(id); return b ? bAvail(b, ingId) : 0; }, branchIncoming: function (id, ingId) { var b = branchById(id); return b ? bIncoming(b, ingId) : 0; }, branchById: branchById, branchAppeal: branchAppeal, branchRecommended: branchRecommended, branchMakeable: function (id, menuId) { var b = branchById(id), nd = needsOf(menuId); if (!b) return 0; var n = Object.keys(nd).reduce(function (m, k) { return Math.min(m, Math.floor(bAvail(b, k) / nd[k])); }, Infinity); return n === Infinity ? 0 : n; }, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, layoutW: layoutW, nextExpansion: nextExpansion, canExpand: canExpand, expandStore: expandStore, rentAdd: rentAdd, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
-      getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
+      getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setUpgradeInfo: setUpgradeInfo, upgradeSet: upgradeSet, outdatedSets: outdatedSets, latestOf: latestOf, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, eventPt: eventPt, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };
   }

@@ -221,6 +221,7 @@
       '<div class="mg-kv"><span>粗利（率）</span><b class="' + (gp < 0 ? "neg" : "") + '">¥' + yen(gp) + (SD.price ? "（" + Math.round(gp / SD.price * 100) + "%）" : "") + "</b></div>" +
       '<div class="mg-kv"><span>セット魅力（一般）</span><b>' + (appeal == null ? "—" : Math.round(appeal)) + "</b></div>" +
       '<div class="mg-kv"><span>販売店舗</span><b>' + esc(G.storeName()) + "</b></div>" +
+      upgradeBlock() +
       '<p class="mg-note" style="position:static;margin:14px 6px">注文時は全構成品をまとめて引当て、欠品時に一部だけ消費しません。単品とセットは同じ在庫を使います。</p>' +
       '<div class="mg-acts"><button class="btn-cream" data-sa="clear">クリア</button><button class="btn-red" data-sa="register"' + (SD.main && comps.length >= 2 ? "" : " disabled") + ">メニューに登録</button></div></div>";
     $("#view-set").innerHTML = h;
@@ -229,12 +230,30 @@
   function previewAppeal(tmp) {
     return sim().previewSetAppeal(tmp, "general");
   }
+  /* §3 version lock: sets keep the component versions they were built with; this lists sets whose components have a
+     newer version and makes a new set version after showing the price / cost / equipment difference */
+  function upgradeBlock() {
+    var S = sim(), ids = S.outdatedSets(); if (!ids.length) return "";
+    return '<div class="mg-sub" style="margin-top:10px">旧版の構成品を使うセット</div>' + ids.map(function (id) {
+      return '<div class="mg-kv"><span>' + esc(nameOf(id)) + '</span><button class="btn-cream" style="height:30px;font-size:14px;padding:0 10px" data-sa="up" data-id="' + id + '">最新版に更新</button></div>';
+    }).join("");
+  }
+  function upgradeSetUI(id) {
+    var S = sim(), u = S.setUpgradeInfo(id); if (!u) return;
+    var lines = u.changed.map(function (c) { return nameOf(c.from) + "（v" + ((S.getRecipe(c.from) || {}).version || 1) + "）→ " + nameOf(c.to) + "（v" + ((S.getRecipe(c.to) || {}).version || 1) + "）"; });
+    lines.push("価格：¥" + yen(u.price) + "（変更なし）", "原価：¥" + yen(u.cost_before) + " → ¥" + yen(u.cost_after), "必要設備：" + (u.equipment_added.length ? "追加 " + u.equipment_added.map(function (e) { return App.JA_EQ[e] || e; }).join("・") : "変更なし") + (u.missing.length ? "（未設置：" + u.missing.map(function (e) { return App.JA_EQ[e] || e; }).join("・") + "）" : ""));
+    App.confirm("セットを最新版に更新", nameOf(id) + "\n" + lines.join("\n") + "\n新しいセット版を作り、旧版はメニューから外します。", "更新する", function () {
+      var r = S.upgradeSet(id);
+      if (!r.ok) return App.modal("更新できません", r.reason === "equipment" ? "必要な設備がありません：" + r.missing.map(function (e) { return App.JA_EQ[e] || e; }).join("・") : r.reason === "latest" ? "すでに最新版です" : "更新できません（" + r.reason + "）");
+      App.toast(nameOf(r.id) + "を最新版に更新しました"); G.notify(); buildSet();
+    });
+  }
   function registerSet() {
     var S = sim(), comps = setDraft(), name = ($("#set-name").value || "").trim() || "オリジナルセット";
     var n = Object.keys(S.state.extraSets).length + 1; while (S.getSet("pset_" + n + "_v1")) n++;
     var cost = comps.reduce(function (s, c) { return s + S.itemCost(c.recipe_version_id) * c.count; }, 0);
     var set = { id: "pset_" + n + "_v1", recipe_id: "pset_" + n, version: 1, name_ja: name, category: "set", price_yen: SD.price, packaging_cost_delta_yen: 0, components: comps };
-    App.confirm("セットをメニューに登録", "対象店舗：" + G.storeName() + "\n" + name + "　¥" + yen(SD.price) + "（原価 ¥" + yen(cost) + "）" + (SD.price < cost ? "\n⚠ 原価割れです" : ""), "登録する", function () {
+    App.confirm("セットをメニューに登録", "対象店舗：" + G.storeName() + "\n" + name + "　¥" + yen(SD.price) + "（原価 ¥" + yen(cost) + "）" + (SD.price < cost ? "\n⚠ 原価割れです" : "") + (SD.price > comps.reduce(function (s, c) { return s + S.getRecipe(c.recipe_version_id).price_yen * c.count; }, 0) ? "\n⚠ 単品合計より割高です" : ""), "登録する", function () {
       var r = S.registerSet(set);
       if (!r.ok) { App.modal("登録できません", r.reason === "equipment" ? "必要な設備がありません：" + r.missing.map(function (e) { return App.JA_EQ[e] || e; }).join("・") : r.reason === "main" ? "メインのバーガーが必要です" : "追加商品が最低1つ必要です"); return; }
       App.toast(name + "を登録しました"); SD = { main: null, sides: [], drink: null, price: null, name: "" }; G.notify(); buildSet();
@@ -339,11 +358,12 @@
         SD.price = null; buildSet(); return;
       }
       var a = e.target.closest("[data-sa]"); if (!a || a.disabled) return;
+      if (a.dataset.sa === "up") return upgradeSetUI(a.dataset.id);
       if (a.dataset.sa === "clear") { SD = { main: null, sides: [], drink: null, price: null, name: "" }; buildSet(); }
       else registerSet();
     });
     $("#view-set").addEventListener("change", function (e) {
-      if (e.target.id === "set-price") { SD.price = Math.max(10, Math.round((Number(e.target.value.replace(/[^\d]/g, "")) || 0) / 10) * 10); SD.name = $("#set-name").value; buildSet(); }
+      if (e.target.id === "set-price") { SD.price = Math.min(99990, Math.max(10, Math.round((Number(e.target.value.replace(/[^\d]/g, "")) || 0) / 10) * 10)); SD.name = $("#set-name").value; buildSet(); }
       if (e.target.id === "set-name") SD.name = e.target.value;
     });
     $("#view-analysis").addEventListener("click", function (e) {
