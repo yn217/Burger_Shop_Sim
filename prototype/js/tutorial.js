@@ -50,8 +50,8 @@
     if (shownStep === k && card.dataset.folded === String(folded) && card.dataset.here === String(here)) return;
     shownStep = k; card.dataset.folded = String(folded); card.dataset.here = String(here);
     card.innerHTML = folded
-      ? '<button class="tut-pill" data-tut="fold">📘 チュートリアル 手順' + (k + 1) + "（全" + STEPS.length + "）：" + esc(s.t) + "</button>"
-      : '<div class="tut-hd"><b>📘 チュートリアル 手順' + (k + 1) + "（全" + STEPS.length + "）</b><span>" + esc(s.t) + '</span><button class="tut-x" data-tut="fold" aria-label="たたむ">－</button></div>' +
+      ? '<button class="tut-pill" data-tut="fold">📘 チュートリアル ' + (k + 1) + "/" + STEPS.length + "：" + esc(s.t) + "</button>"
+      : '<div class="tut-hd"><b>📘 チュートリアル ' + (k + 1) + "/" + STEPS.length + "</b><span>" + esc(s.t) + '</span><button class="tut-x" data-tut="fold" aria-label="たたむ">－</button></div>' +
         '<p class="tut-d">' + esc(s.d) + "</p>" + (here && s.wait ? '<p class="tut-wait">▶ ' + esc(s.wait) + "</p>" : "") +
         '<div class="tut-dots">' + STEPS.map(function (_, i) { return "<i" + (i < k ? ' class="ok"' : i === k ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" +
         // the step's own action (or 次へ) is the way forward; quitting the whole tutorial is a small link on the left so it
