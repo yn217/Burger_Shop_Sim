@@ -86,6 +86,7 @@
     h += '<button class="btn-red btn-end abs" id="db-main" ' + box(1274, 852, 382, 68) + ' data-db="main"></button>';
     $("#view-dashboard").innerHTML = h;
     $("#view-dashboard").addEventListener("click", function (e) {
+      var pr = e.target.closest("[data-product]"); if (pr && App.openProduct) return App.openProduct(pr.dataset.product);
       var b = e.target.closest("[data-db]"); if (!b) return;
       var G = App.game, S = G.sim.state;
       if (b.dataset.db === "main") {
@@ -141,7 +142,7 @@
       var sold = planning ? 0 : report ? (last.products[m.id] || 0) : (S.dayStats.products[m.id] || 0);
       var stock = sim.canMake(m.id) ? "" : '<span style="color:#c4301f;font-size:13px;margin-left:6px">品切れ</span>';
       h += '<div class="abs db-thumb" ' + box(16, y + 4, 84, HTS[i] - 8) + ">" + thumb(sim, m.id) + "</div>";
-      h += '<button class="tx abs col" ' + box(104, y + 4, 150, HTS[i] - 8).replace('"', '"font-size:' + (two ? 18 : 22) + 'px;font-weight:900;line-height:1.1;white-space:normal;text-align:left;') + ' data-go="recipe">' + esc(name) + '<span style="font-size:20px;font-weight:800;margin-top:2px">' + fmtYen(m.price) + stock + "</span></button>";
+      h += '<button class="tx abs col" ' + box(104, y + 4, 150, HTS[i] - 8).replace('"', '"font-size:' + (two ? 18 : 22) + 'px;font-weight:900;line-height:1.1;white-space:normal;text-align:left;') + ' data-product="' + esc(m.id) + '" title="この商品の詳細（価格・レシピ）">' + esc(name) + '<span style="font-size:20px;font-weight:800;margin-top:2px">' + fmtYen(m.price) + stock + "</span></button>";
       h += tx(250, y + HTS[i] - 38, 70, 30, '<span class="cnt">' + sold + "<small>" + (sim.itemCategory(m.id) === "set" ? "セット" : "個") + "</small></span>", "r");
     });
     for (var i = S.menu.length; i < 6; i++) h += '<div class="abs db-thumb empty" ' + box(16, TOPS[i] + 2, 306, HTS[i] - 4) + '><span style="font-size:16px;color:#9a7a55">（空き枠）</span></div>';

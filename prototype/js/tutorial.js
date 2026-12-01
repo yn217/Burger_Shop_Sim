@@ -8,20 +8,28 @@
   var STEPS = [
     { go: "recipe", t: "定番バーガーの開発", d: "バーガー開発画面です。食材を足したり外したりすると、評価と原価がすぐ変わります。初期メニューの定番バーガーを見てみましょう。", manual: true },
     { go: "recipe", t: "試食", d: "右上の「試食して評価」を押すと評価ランクが出ます。演出中は時間が止まり、クリックでスキップできます。", wait: "赤枠の「試食して評価」を押すと次へ進みます", target: '[data-action="taste"]', done: function (v) { return v === "tasting"; } },
-    { go: "menu", t: "価格の設定", d: "メニュー・価格画面では販売価格を¥10単位で変えられます。原価と粗利を見ながら決めます。", manual: true },
+    { go: "menu", t: "価格の設定", d: "メニュー・価格画面では販売価格を変えられます。原価と粗利を見ながら決めます。どれか1品の価格を「−」「＋」か入力で変えてみましょう。", wait: "赤枠の「＋」などで価格を1回変えると次へ進みます", target: "[data-mp]", done: function (v, S) { return priceChanged(S); } },
     { go: "product", t: "サイドの追加", d: "サイド・ドリンク開発です。ポテトやシェイクの組み合わせを試して評価を確かめます。", manual: true },
     { go: "set", t: "セットの登録", d: "セット開発でバーガー＋サイド＋ドリンクを組みます。初期メニューには定番セットがあり、単品よりセットの方が利益を出しやすくなっています。", manual: true },
-    { go: "inventory", t: "仕入れ", d: "在庫と期限を確認し、足りない食材を発注します。通常発注は翌日入荷、足りないときは割高な緊急発注もできます。", manual: true },
+    { go: "inventory", t: "仕入れ", d: "在庫と期限を確認し、足りない食材を発注します。食材カードを押すと発注リストに入ります。通常発注は翌日入荷、足りないときは割高な緊急発注もできます。", wait: "赤枠の「この内容で発注する」で発注すると次へ進みます", target: '[data-inv="order"]', done: function (v, S) { return S.state.purchases.length > purchases0; } },
     { go: "dashboard", t: "初営業", d: "店舗画面の「営業開始」で10:00に開店します。ここから時間が進み、お客さんが来店します。速度は×1〜×4で変えられます。", wait: "赤枠の「営業開始」を押すと次へ進みます", target: "#db-main", done: function (v, S) { return S.state.phase !== "PLANNING"; } },
     { go: null, t: "日報", d: "閉店すると日報が出ます。売上・利益・人気商品・離脱理由を見て、翌日の価格や仕入れを直しましょう。", wait: "閉店して日報が出たら完了です", done: function (v) { return v === "report"; } }
   ];
   var folded = false, card = null, shownStep = -1;
+  /* price / order steps are done by doing them once (Codex UX review 2026-12-02: 次へ let a player reach the first day
+     without ever changing a price or ordering). Baselines are taken when the step starts. */
+  var prices0 = null, purchases0 = 0, baseStep = -1;
+  function baseline(k, S) { if (baseStep === k) return; baseStep = k; prices0 = S.state.menu.map(function (m) { return m.id + ":" + m.price; }).join(","); purchases0 = S.state.purchases.length; }
+  function priceChanged(S) { return prices0 != null && S.state.menu.map(function (m) { return m.id + ":" + m.price; }).join(",") !== prices0; }
+  // the card sits away from the controls it talks about: on 開発 over the read-only 客層 panel, not the stack / save row
+  var CARD_AT = { recipe: { left: "1132px", top: "548px" } };
 
   function sim() { return App.game && App.game.sim; }
   function step() { var S = sim(); return S && S.state.tutorial ? S.state.tutorial.step : null; }
   function finish(msg) { sim().setTutorial(null); render(); if (msg) App.toast(msg); }
   function check(view) {
     var S = sim(), k = step(); if (k == null) return render();
+    baseline(k, S);
     if (STEPS[k] && !STEPS[k].manual && STEPS[k].done(view || App.state.view, S)) advance();
     else render();
   }
@@ -58,6 +66,7 @@
     }
     var s = STEPS[k], here = !s.go || App.state.view === s.go;
     card.classList.remove("hidden"); card.classList.toggle("folded", folded);
+    var at = !folded && CARD_AT[App.state.view]; card.style.left = at ? at.left : ""; card.style.top = at ? at.top : "";
     if (shownStep === k && card.dataset.folded === String(folded) && card.dataset.here === String(here)) return;
     shownStep = k; card.dataset.folded = String(folded); card.dataset.here = String(here);
     card.innerHTML = folded

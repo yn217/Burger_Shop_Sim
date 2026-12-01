@@ -46,6 +46,8 @@
 
   /* ---------- UI03 商品一覧 ---------- */
   var P = { cat: "all", sel: null };
+  // open UI03 on one product (store screen menu rows, Codex UX review 2026-12-02: the row opened 開発 without the product)
+  App.openProduct = function (id) { P.cat = "all"; P.sel = id; App.show("products"); };
   function buildProducts() {
     var S = sim(), h = head("products", "商品一覧");
     var cats = [["all", "すべて"], ["burger", "バーガー"], ["side", "サイド"], ["drink", "ドリンク"], ["dessert", "デザート"], ["set", "セット"], ["draft", "仮保存"]];

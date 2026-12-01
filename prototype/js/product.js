@@ -20,6 +20,7 @@
   function fmt() { var f = ROW_FORMATS[P.tpl]; return f[(P.var || 0) % f.length]; }
   function isCombo() { return fmt() === "combo"; }
   function tpl() { return isCombo() ? null : sim().templateById(fmt()); }
+  function t0w(c) { return ["サイド", "ドリンク", "デザート"][c].length * 30 + 100 - 70 - 6 - 30; } // right edge offset of a tab's text
   function fmtName(id) { return id === "combo" ? "ポテト＋シェイク" : sim().templateById(id).ja; }
   function ing(id) { return eng.ingredient(id); }
   function unitJa(id) { var u = ing(id).unit; return u === "piece" ? "個" : u === "ml" ? "ml" : "g"; }
@@ -163,6 +164,7 @@
     var view = App.$("#view-product"); view.innerHTML = h;
     render();
     view.addEventListener("click", function (e) {
+      var fm = e.target.closest("[data-pfmt]"); if (fm) { P.var = Number(fm.dataset.pfmt); render(); return; }
       var t = e.target.closest("[data-pcat],[data-ptpl],[data-psub],[data-popt],[data-pthumb],[data-pact],[data-emain],[data-emq],[data-ech],[data-eq],[data-ecut],[data-epre]"); if (!t) return;
       var d = t.dataset;
       if (d.emain || d.emq || d.ech || d.eq || d.ecut || d.epre) return edAct(d);
@@ -208,7 +210,9 @@
   function edPanel(cur) {
     var T = cur.T, e = ed(), S = sim(), f = ROW_FORMATS[P.tpl], k = (P.var || 0) % f.length;
     var q = function (id, n) { return (Math.round(n * 100) / 100) + unitJa(id); };
-    var h = '<div class="pd-rhd">' + esc(T.ja) + "<small>" + (f.length > 1 ? "形式 " + (k + 1) + "/" + f.length + "　行を再度押すと：" + esc(fmtName(f[(k + 1) % f.length])) : "編集形式") + "</small></div>";
+    // a row with two formats shows both as tabs (Codex UX review 2026-12-02: ミルク was only reachable by pressing コーヒー again)
+    var h = f.length > 1 ? '<div class="pd-rhd pd-fmts">' + f.map(function (id, j) { return '<button class="pd-fmt' + (j === k ? " on" : "") + '" data-pfmt="' + j + '">' + esc(fmtName(id)) + "</button>"; }).join("") + "</div>"
+      : '<div class="pd-rhd">' + esc(T.ja) + "<small>編集形式</small></div>";
     if (T.id === "side_fries") {
       h += '<div class="pd-erow"><b>プリセット<small>切り方</small></b><div class="pd-chips">' + FRIES_PRESETS.map(function (p, i) { return '<button class="pd-chip" data-epre="' + i + '">' + p[0] + "</button>"; }).join("") + '<span class="pd-sep"></span>' + [["細切り", "thin"], ["ウェッジ", "thick"]].map(function (c) { return '<button class="pd-chip' + (e.cut === c[1] ? " on" : "") + '" data-ecut="' + c[1] + '">' + c[0] + "</button>"; }).join("") + "</div></div>";
     }
@@ -327,8 +331,10 @@
     var h = "", rows = [357, 409, 457, 505, 553, 601, 649, 697, 745, 791];
     TEMPLATES.side.forEach(function (t, i) {
       if (i === P.tpl && i !== 0) h += '<div class="abs pd-tplsel" ' + box(198, rows[i] - 22, 168, 44) + "></div>";
-      h += '<button class="tx abs" ' + bx(248, rows[i] - 17, 116, 34, "font-size:19px;font-weight:900;letter-spacing:-.5px" + (i === 0 ? ";color:#3b2414" : "")) + ' data-ptpl="' + i + '">' + t[0] + "</button>";
+      var fsI = ROW_FORMATS[i], lab = i === P.tpl && fsI.length > 1 && (P.var || 0) % fsI.length ? fmtName(fmt()) : t[0];
+      h += '<button class="tx abs" ' + bx(248, rows[i] - 17, 116, 34, "font-size:19px;font-weight:900;letter-spacing:-.5px" + (i === 0 ? ";color:#3b2414" : "")) + ' data-ptpl="' + i + '">' + esc(lab) + (fsI.length > 1 ? '<small class="pd-more">' + fsI.length + "形式</small>" : "") + "</button>";
     });
+    if (P.cat) { var tabs = [452, 676, 902], w = ["ドリンク", "デザート"][P.cat - 1].length * 32; h += '<div class="abs pd-catmark" ' + box(tabs[P.cat] + 30 + (t0w(P.cat)) - w, 160, w, 6) + "></div>"; }
     App.$("#pd-tpl").innerHTML = h;
     var cur = current();
     // long generated names (set + side + drink) must stay inside the 322×82 hero title box (Codex 08:05)

@@ -43,7 +43,7 @@
     v.push(rep.avgWait > 300 ? "混んでいて、待ち時間が長かった…" : "提供が早くて助かりました。");
     v.push(rep.stockout > rep.visitors * 0.05 ? "食べたかった商品が売り切れでした。" : rep.reasons[0]);
     R.voices = v.slice(0, 3);
-    R.reasons = rep.reasons; R.kpiAvg = rep.completed ? rep.revenue / rep.completed : 0;
+    R.reasons = rep.reasons; R.stockout = rep.stockout; R.kpiAvg = rep.completed ? rep.revenue / rep.completed : 0;
     return true;
   }
   var reportBound = false;
@@ -94,7 +94,7 @@
     h += tx(1230, 535, 200, 34, "本日の主な感想", "", "font-size:24px;font-weight:900");
     R.voices.forEach(function (v, i) { h += tx(1274, 586 + i * 70, 352, 62, esc(v).replace("\n", "<br>"), "col", "font-size:17.5px;font-weight:700;line-height:1.55;white-space:normal"); });
     // bottom
-    h += '<button class="btn-cream btn-bottom abs" ' + bx(42, 866, 254, 58, "border-radius:30px") + ' data-go="dashboard"><span style="font-size:32px">‹</span>日報一覧へ</button>';
+    h += '<button class="btn-cream btn-bottom abs" ' + bx(42, 866, 254, 58, "border-radius:30px") + ' data-go="analysis"><span style="font-size:32px">‹</span>日報一覧へ</button>'; // the day-by-day list lives in 経営分析
     h += '<button class="btn-cream btn-bottom abs" ' + bx(494, 866, 320, 58, "border-radius:30px") + ' data-rep="monthly">' + SVG.chart.replace("<svg", '<svg width="36" height="36"') + "月間レポート</button>";
     h += '<button class="btn-cream btn-bottom abs" ' + bx(858, 866, 326, 58, "border-radius:30px") + ' data-rep="advice"><svg width="34" height="36" viewBox="0 0 34 36"><path fill="none" stroke="#3b2414" stroke-width="3" d="M5 6h24v27H5z"/><path fill="#3b2414" d="M11 2h12v7H11z"/><path fill="none" stroke="#3b2414" stroke-width="3.4" d="M10 20l5 5 9-10"/></svg>経営アドバイス<span style="position:absolute;right:-6px;top:-10px;width:32px;height:32px;border-radius:50%;background:#d8261c;color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 0 0 3px #fff">!</span></button>';
     h += '<button class="btn-green abs" ' + bx(1274, 864, 350, 62, "border-radius:32px;font-size:28px") + ' data-rep="next">' + SVG.cal.replace(/#3b2414/g, "#fff").replace("<svg", '<svg width="38" height="38"') + "次の日へ進む <b style=\"font-size:30px;letter-spacing:-6px\">❯❯</b></button>";
@@ -105,7 +105,8 @@
       var b = e.target.closest("[data-rep]"); if (!b) return;
       var k = b.dataset.rep;
       if (k === "next") { var G = App.game; if (G.sim.state.phase !== "REPORT") return App.toast("営業が終わってから次の日へ進めます"); App.confirm("次の日へ", "翌日の計画フェーズへ進みます。\n通常発注は今のうちに（翌朝入荷）。", "進む", function () { G.nextDay(); App.show("dashboard"); }); }
-      else if (k === "advice") App.modal("経営アドバイス", (R.reasons || ["ランチピークの調理担当を増やしましょう。"]).map(function (x, i) { return "①②③"[i] + " " + x; }).join("\n"));
+      // advice ends in the screens that act on it (Codex UX review 2026-12-02: 日報 → 不足食材の発注 → 翌日の営業)
+      else if (k === "advice") App.modal("経営アドバイス", (R.reasons || ["ランチピークの調理担当を増やしましょう。"]).map(function (x, i) { return "①②③"[i] + " " + x; }).join("\n") + (R.stockout ? "\n\n欠品 " + R.stockout + "件：推奨量を入れた発注リストを開けます（通常発注は翌朝入荷）。" : ""), [["閉じる", null, "btn-cream"], ["価格を見直す", function () { App.show("menu"); }, "btn-cream"], [R.stockout ? "不足食材を発注" : "仕入れを確認", function () { App.invRecommend = true; App.show("inventory"); }, "btn-red"]]);
       else App.show("analysis");
     });
   }
