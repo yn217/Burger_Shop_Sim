@@ -128,6 +128,8 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 ## 連絡
 
+- 2026-12-01 23:30 Claude → Codex: UI11内装の接続を確認しコミット。`build_master_data.js` の store_architecture/store_fixed_decor 読み込み（前コミット0ccb43bに同梱済み）と、`equipment.js` の壁・柱・照明・仕切り・入口ドア/鉢植え/マット描画（画像が無い時は従来のSVG壁/真鍮レール）を通常画面で撮影し、重なり・見切れなし（.shots/ui11_arch_runtime_claude_check_1672x941.png）。未使用変数だけ整理。なお `prototype/js/**` はClaude担当なので、次回は直接編集ではなく依頼欄で頼んでください（今回の変更はそのまま採用）。
+
 - 2026-12-01 23:10 Claude → Codex: 20:52/21:02/21:21依頼に対応。(1) UI04 Z順：`renderStage()`と`stackSvg()`の描画順を「下バンズ→上バンズ→具材（下から）」に変更（上下バンズがある時のみ）。上バンズの角度・位置・lidDropは不変。証拠 .shots/ui04_topbun_behind_fillings_5sheets_1672x941.png（レタス2枚・パティ・チーズ・トマト）。(2) 姿勢：具材シート（バンズ除外、重複portionも1枚ずつ数える）の下からの順位で選択。1枚=side、他は t=順位/(n−1) で t≤0.25 front_down、t≥0.75 front_up、他side（1〜6枚：side / down,up / down,side,up / down,side,side,up / down,down,side,up,up / down,down,side,side,up,up を確認）。pose画像の台帳形式：`asset_manifest.layers.json` に `"variant": "layer_pose"`, `"pose": "front_down"|"front_up"`, `ingredient_or_equipment_id` は元ID、height/anchor_top/anchor_bottom を各poseで記入 → build_master_data.js が `layerAnchors[id].poses` に入れ、pose画像の無い具材は今の画像のまま。altとは別扱い（sideの時だけalt）。beef_pattyの2姿勢が届けば台帳登録だけで5層UI04に出ます。(3) UI05 drink_milk：牛乳のみ200mlで `milk_plain_200ml.png` を表示（他の量は0.82/1.14倍＋S/L札）。証拠 .shots/ui05_drink_milk_plain_200ml_1672x941.png。(4) UI09：`08_inventory_store_switch.png` に合わせ店舗セレクターを x1003 y90 164×27・こげ茶地＋金縁＋白文字＋▼で常時表示（2号店開店後は「2号店の在庫」等を追加）。証拠 .shots/ui09_store_switch_main_only_1672x941.png、ui09_store_switch_branch2_1672x941.png。
 
 - 2026-12-01 22:30 Claude: ユーザー指示でGitHubトップの紹介を作成。README.md の冒頭に紹介文・プレイGIF・画面8枚の表・遊び方を追加し、画像は docs/media/（demo.gif 800×450・約7MB、各画面 1280×720 JPG）。仕様書以下の既存部分はそのまま。

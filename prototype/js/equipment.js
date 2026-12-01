@@ -34,10 +34,12 @@
     var why = S.canExpand();
     return '<div class="mg-acts"><button class="btn-red" data-eqact="expand"' + (why ? ' disabled title="' + esc(why) + '"' : "") + ">店舗を拡張（" + fmtYen(nx.cost_yen) + "）</button></div>";
   }
-  function storeArtMissing() { // tiles / equipment still drawn as shapes
-    var SA = M.storeArt || { tiles: {}, equipment: {} }, out = [];
+  function storeArtMissing() { // tiles / equipment / architecture still drawn as shapes
+    var SA = M.storeArt || { tiles: {}, equipment: {}, architecture: {}, decor: {} }, out = [];
     ["kitchen", "aisle", "dining"].forEach(function (z) { if (!SA.tiles[z]) out.push("床（" + z + "）"); });
     M.city.equipment.forEach(function (e) { if (!SA.equipment[e.id]) out.push((App.JA_EQ || {})[e.id] || e.id); });
+    ["wall_walnut_segment", "wall_forest_panel", "wall_corner_cap", "kitchen_dining_partition_segment"].forEach(function (id) { if (!SA.architecture || !SA.architecture[id]) out.push("内装（" + id + "）"); });
+    ["wall_sconce", "entry_door", "entry_planter", "entry_mat"].forEach(function (id) { if (!SA.decor || !SA.decor[id]) out.push("内装（" + id + "）"); });
     return out;
   }
   function layoutSvg() {
@@ -45,17 +47,37 @@
     function P(x, y) { return [ox + (x - y) * W / 2, oy + (x + y) * H / 2]; }
     function poly(pts, fill, extra) { return '<polygon points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="' + fill + '"' + (extra || "") + "/>"; }
     function txt(pt, t, col) { return '<text x="' + pt[0].toFixed(1) + '" y="' + (pt[1] + 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + col + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + esc(t) + "</text>"; }
-    var g = "", wallH = 70;
-    var up = function (q, h) { return [q[0], q[1] - h]; }, wb = 26;
-    g += poly([P(0, 0), P(GW, 0), up(P(GW, 0), wallH), up(P(0, 0), wallH)], "#3e5a3c", ' stroke="#2a3d28"');
-    g += poly([P(0, 0), P(GW, 0), up(P(GW, 0), wb), up(P(0, 0), wb)], "#7a4a26", ' stroke="#4e2c14"');
-    for (var lx = 1; lx < GW; lx += 2) { var lp = up(P(lx, 0), wallH - 14); g += '<circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="4" fill="#ffd98a"/><circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="11" fill="rgba(255,214,130,.25)"/>'; }
-    g += poly([P(0, 0), P(0, 8), up(P(0, 8), wallH), up(P(0, 0), wallH)], "#8a5530", ' stroke="#4e2c14"');
-    for (var sy = 0.25; sy < 8; sy += 0.25) { var s0 = P(0, sy), s1 = up(P(0, sy), wallH); g += '<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + s1[0].toFixed(1) + '" y2="' + s1[1].toFixed(1) + '" stroke="#6a3c1e" stroke-width="1"/>'; }
-    g += '<polyline points="' + [up(P(0, 8), wallH), up(P(0, 0), wallH), up(P(GW, 0), wallH)].map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#4e2c14" stroke-width="7" stroke-linejoin="round"/>';
+    var g = "", wallH = 70, SA = M.storeArt || { tiles: {}, equipment: {}, architecture: {}, decor: {} };
+    var arch = SA.architecture || {}, decor = SA.decor || {};
+    function anchoredImage(a, p, flip) {
+      if (!a) return "";
+      var sc = a.scale || W / 128, ox = a.ox || 0, oy = a.oy || 0, w = a.w * sc, h = a.h * sc;
+      if (flip) return '<g transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ') scale(-1,1)"><image href="' + a.path + '" x="' + (-ox * sc).toFixed(1) + '" y="' + (-oy * sc).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" pointer-events="none"/></g>';
+      return '<image href="' + a.path + '" x="' + (p[0] - ox * sc).toFixed(1) + '" y="' + (p[1] - oy * sc).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" pointer-events="none"/>';
+    }
+    var walnut = arch.wall_walnut_segment, forest = arch.wall_forest_panel;
+    if (walnut) {
+      for (var wx = 0; wx < GW; wx++) g += anchoredImage(walnut, P(wx, 0), false);
+      for (var wy = 0; wy < 8; wy++) g += anchoredImage(walnut, P(0, wy), true);
+      if (forest) [3, 8].forEach(function (x) { if (x < GW) g += anchoredImage(forest, P(x, 0), false); });
+      if (arch.wall_corner_cap) g += anchoredImage(arch.wall_corner_cap, P(0, 0), false);
+      var lamp = decor.wall_sconce;
+      if (lamp) [1, 6, 10].forEach(function (x) {
+        var p = P(x + 0.5, 0);
+        g += anchoredImage(lamp, [p[0], p[1] - 10], false);
+      });
+    } else {
+      var up = function (q, h) { return [q[0], q[1] - h]; }, wb = 26;
+      g += poly([P(0, 0), P(GW, 0), up(P(GW, 0), wallH), up(P(0, 0), wallH)], "#3e5a3c", ' stroke="#2a3d28"');
+      g += poly([P(0, 0), P(GW, 0), up(P(GW, 0), wb), up(P(0, 0), wb)], "#7a4a26", ' stroke="#4e2c14"');
+      for (var lx = 1; lx < GW; lx += 2) { var lp = up(P(lx, 0), wallH - 14); g += '<circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="4" fill="#ffd98a"/><circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="11" fill="rgba(255,214,130,.25)"/>'; }
+      g += poly([P(0, 0), P(0, 8), up(P(0, 8), wallH), up(P(0, 0), wallH)], "#8a5530", ' stroke="#4e2c14"');
+      for (var sy = 0.25; sy < 8; sy += 0.25) { var s0 = P(0, sy), s1 = up(P(0, sy), wallH); g += '<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + s1[0].toFixed(1) + '" y2="' + s1[1].toFixed(1) + '" stroke="#6a3c1e" stroke-width="1"/>'; }
+      g += '<polyline points="' + [up(P(0, 8), wallH), up(P(0, 0), wallH), up(P(GW, 0), wallH)].map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#4e2c14" stroke-width="7" stroke-linejoin="round"/>';
+    }
     // Codex art (assets/asset_manifest.store.json) is 128×64 per tile; this panel draws tiles at W×H, so art scales by W/128.
     // Tiles are placed by tile_origin = P(x, y); equipment by foot_anchor = front floor vertex P(x+w, y+d).
-    var SA = M.storeArt || { tiles: {}, equipment: {} }, k = W / 128;
+    var k = W / 128;
     function img(a, px, py) { return '<image href="' + a.path + '" x="' + (px - a.ox * k).toFixed(1) + '" y="' + (py - a.oy * k).toFixed(1) + '" width="' + (a.w * k).toFixed(1) + '" height="' + (a.h * k).toFixed(1) + '"/>'; }
     for (var y = 0; y < 8; y++) for (var x = 0; x < GW; x++) {
       var zk = y <= 2 ? "kitchen" : y === 3 ? "aisle" : "dining", ta = SA.tiles[zk];
@@ -63,6 +85,21 @@
       var zone = y <= 2 ? ((x + y) % 2 ? "#cfd3d6" : "#c2c7cb") : y === 3 ? "#e6dfd2" : ((x + y) % 2 ? "#d9a86c" : "#cf9c5f");
       g += poly([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)], zone, ' stroke="rgba(90,60,30,.25)" stroke-width="1"');
     }
+    var partition = arch.kitchen_dining_partition_segment;
+    if (partition) {
+      var anchors = [9.5];
+      for (var ax = 12; ax < GW; ax += 2.5) anchors.push(ax);
+      if (anchors[anchors.length - 1] < GW) anchors.push(GW);
+      anchors.forEach(function (x) { g += anchoredImage(partition, P(Math.min(x, GW), 4), false); });
+    } else {
+      var r0 = P(7, 4), r1 = P(GW, 4);
+      g += '<line x1="' + r0[0].toFixed(1) + '" y1="' + (r0[1] - 22).toFixed(1) + '" x2="' + r1[0].toFixed(1) + '" y2="' + (r1[1] - 22).toFixed(1) + '" stroke="#c99a3a" stroke-width="4" stroke-linecap="round" pointer-events="none"/>';
+      for (var rx = 7; rx <= GW; rx += 1) { var rp = P(rx, 4); g += '<line x1="' + rp[0].toFixed(1) + '" y1="' + rp[1].toFixed(1) + '" x2="' + rp[0].toFixed(1) + '" y2="' + (rp[1] - 22).toFixed(1) + '" stroke="#a87a2a" stroke-width="2.5" pointer-events="none"/>'; }
+    }
+    // Fixed entrance props are visual only. Keep them below tile hit targets and movable units.
+    if (decor.entry_door) g += anchoredImage(decor.entry_door, P(0, 4), false);
+    if (decor.entry_planter) g += anchoredImage(decor.entry_planter, P(0, 5.6), false);
+    if (decor.entry_mat) g += anchoredImage(decor.entry_mat, P(1, 4), false);
     // while a unit is picked: tint the tiles it can move to (its footprint's back corner on that tile, current turn)
     var S = sim(), pick = EQ.pick && S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0], planning = S.state.phase === "PLANNING";
     for (var ty = 0; ty < 8; ty++) for (var tx = 0; tx < GW; tx++) {
