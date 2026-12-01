@@ -687,5 +687,27 @@ strategy("B 定番セット中心（初期メニュー）", () => {}, restock);
   strategy("A 定番単品・スタッフ2人・フェア無し", (s) => { s.state.menu = s.state.menu.filter((m) => m.id === "classic_v1"); }, restock);
   master.events.fairs = keep; }
 strategy("C ダブル・かつめし中心", (s) => { s.addToMenu("double_cheese_v1"); s.addToMenu("katsumeshi_v1"); s.addToMenu("double_set_v1"); }, restock);
+// Codex review 2026-12-02: late emergency orders, zero rows, storage capacity, branch morning delivery
+{
+  const E = Sim.createSim(master, { seed: 21 });
+  E.startDay(); while (E.state.sec < 21 * 3600 + 40 * 60) E.step();
+  const p0 = E.available("beef_patty"), r = E.placePurchase("beef_patty", 5, true);
+  while (E.state.phase !== "REPORT") E.step();
+  check("an emergency order arriving after closing is delivered at close", r.ok && E.state.purchases.length === 0 && E.available("beef_patty") >= p0 + 5 * E.engine.ingredient("beef_patty").portion_quantity - 1e-9 - 0 * p0, "before=" + p0 + " after=" + E.available("beef_patty"));
+  E.nextDay();
+  check("a zero-quantity row is not ordered or charged", !E.placePurchase("beef_patty", 0, false).ok && E.state.purchases.length === 0);
+  const f0 = E.storageInfo()[1], room = E.storageRoom("beef_patty"), buy = E.placePurchase("beef_patty", room + 50, false);
+  E.runDay(); E.nextDay();
+  const f1 = E.storageInfo()[1], ref = (E.state.refused || []).filter((x) => x.ingredient_id === "beef_patty");
+  check("the freezer holds at most its capacity per ingredient; the rest is refused and refunded", buy.ok && E.storageRoom("beef_patty") === 0 && ref.length === 1 && ref[0].portions >= 50 && ref[0].refund > 0 && E.state.ledger.some((x) => x.type === "purchase_refund"), JSON.stringify({ f0, f1, ref }));
+  const B = Sim.createSim(master, { seed: 22 });
+  for (let d = 1; d <= 7; d++) B.state.reports.push({ day: -d, profit: 1, completed: 0, products: {} });
+  B.state.reputation = 70; B.openStore("station_01"); B.state.reports = B.state.reports.filter((x) => x.day > 0);
+  B.runDay(); B.nextDay();
+  const br = B.state.chain.branches[0], st0 = B.branchStock(br.id, "beef_patty");
+  br.auto = false; B.runDay(); const left = B.branchStock(br.id, "beef_patty"); B.orderBranch(br.id, "beef_patty", 10); B.nextDay();
+  check("a branch's next-morning delivery is in the morning stock", br.purchases.length === 0 && B.branchStock(br.id, "beef_patty") >= left + 10 * B.engine.ingredient("beef_patty").portion_quantity - 1e-9, "stock=" + B.branchStock(br.id, "beef_patty") + " before=" + st0);
+  check("バイパス周辺 has sites to open on", master.city.sites.filter((s) => s.district_id === "bypass").length === 3);
+}
 console.log(fail ? `\n${fail} FAILED` : "\nALL CHECKS PASS (strategy results are measurements, not pass/fail)");
 process.exit(fail ? 1 : 0);

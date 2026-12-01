@@ -184,3 +184,5 @@
 .inv-local.on { background: #3f7a3a; color: #fff; }
 .inv-row.local { position: relative; }
 .inv-row.local::after { content: "ご当地"; position: absolute; left: 10px; top: 10px; padding: 0 8px; border-radius: 6px; background: #3f7a3a; color: #fff; font-size: 14px; font-weight: 900; line-height: 22px; }
+.inv-olist { overflow-y: auto; overflow-x: hidden; }
+.inv-olist .inv-qty button + i + button { margin: 0 3px 0 3px; }

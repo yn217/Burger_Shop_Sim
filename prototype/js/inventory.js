@@ -72,17 +72,15 @@
     INV.cats.forEach(function (c, i) { h += '<button class="tx abs" ' + bx(82, CAT_Y[i] - 18, 146, 36, "font-size:" + (c[0].length > 6 ? 19 : 21) + "px;font-weight:900;letter-spacing:-.5px") + ' data-invcat="' + i + '">' + c[0] + "</button>"; });
     ["在庫一覧", "仕入れ発注", "仕入れ履歴", "価格動向"].forEach(function (t, i) { h += '<button class="tx abs" ' + bx([350, 560, 776, 996][i], 158, 128, 38, "font-size:22px;font-weight:900;" + (i ? "color:#fff1d4" : "")) + ' data-invtab="' + i + '">' + t + "</button>"; });
     h += tx(276, 214, 60, 32, "表示：", "w", "font-size:18px");
-    h += '<select class="abs inv-sel" ' + box(334, 215, 150, 30) + ' id="inv-filter" aria-label="表示"><option>在庫あり</option><option>すべて</option><option>残りわずか</option></select>';
+    h += '<select class="abs inv-sel" ' + box(334, 215, 150, 30) + ' id="inv-filter" aria-label="表示"><option value="all">すべて</option><option value="stock">在庫あり</option><option value="low">残りわずか</option></select>';
     h += tx(522, 214, 90, 32, "並び替え：", "w", "font-size:18px");
-    h += '<select class="abs inv-sel" ' + box(614, 215, 172, 30) + ' aria-label="並び替え"><option>カテゴリ順</option><option>在庫が少ない順</option><option>鮮度順</option></select>';
+    h += '<select class="abs inv-sel" ' + box(614, 215, 172, 30) + ' id="inv-sort" aria-label="並び替え"><option value="cat">カテゴリ順</option><option value="stock">在庫が少ない順</option><option value="fresh">鮮度順</option></select>';
     h += '<button class="abs inv-local" ' + box(796, 214, 104, 32) + ' data-invlocal="1" title="加古川のご当地食材だけを表示">ご当地</button>';
     h += '<select class="abs inv-sel hidden" ' + box(1003, 90, 164, 27) + ' id="inv-store" aria-label="店舗"></select>';
     h += tx(900, 214, 216, 32, '<span id="inv-count">全' + M.ingredients.ingredients.length + '種類中 44種類を表示</span>', "r w", "font-size:16px");
     h += '<div id="inv-cards"></div><div id="inv-list" class="abs hidden" ' + box(252, 256, 880, 586) + "></div>";
     h += tx(1214, 150, 120, 30, "倉庫の状況", "w", "font-size:21px;font-weight:900");
-    h += tx(1170, 192, 290, 30, '使用容量 <b style="font-size:23px;margin-left:12px">1,820 / 2,400</b>', "", "font-size:17px");
-    h += bar(1172, 225, 218, 16, 75, "y") + tx(1394, 216, 50, 30, "75%", "r", "font-size:19px");
-    [["保管上限", "2,400"], ["常温", "1,200"], ["冷蔵", "800"], ["冷凍", "400"]].forEach(function (r, i) { h += tx(1504, 156 + i * 23, 70, 22, r[0], "", "font-size:15px") + tx(1580, 156 + i * 23, 64, 22, r[1], "r", "font-size:16px"); });
+    h += '<div id="inv-storage"></div>'; // live: renderStorage()
     h += tx(1220, 274, 160, 32, "仕入れ先の選択", "w", "font-size:21px;font-weight:900");
     INV.suppliers.forEach(function (sp, i) {
       var y = 320 + i * 39.5;
@@ -96,7 +94,7 @@
     h += '<div id="inv-order"></div>';
     h += tx(1188, 730, 160, 40, "発注合計金額", "", "font-size:22px;font-weight:900");
     h += tx(1420, 726, 224, 44, '<span id="inv-total"></span>', "r", "font-size:31px;font-weight:900;color:#c4301f");
-    h += tx(1226, 778, 380, 28, "納品予定：　4月13日（土）　朝（翌日納品）", "", "font-size:18px;font-weight:900");
+    h += tx(1226, 778, 400, 28, '<span id="inv-due"></span>', "", "font-size:18px;font-weight:900");
     h += '<button class="btn-red abs" ' + bx(1190, 822, 438, 68, "border-radius:34px;font-size:31px") + ' data-inv="order">🛒 この内容で発注する</button>';
     h += tx(232, 850, 168, 28, "💡 仕入れのポイント", "", "font-size:18px;font-weight:900;color:#fff4dc");
     h += tx(218, 880, 486, 50, "食材は鮮度が下がると品質が落ち、商品の評価に影響します。<br>売上予測を見ながら、適切な量を仕入れましょう！", "col", "font-size:15.5px;line-height:1.5;font-weight:700");
@@ -106,8 +104,9 @@
     view.innerHTML = h;
     INV.order = recommendedList(); liveCards();
     renderStore(); renderCards(); renderOrder(); renderSuppliers(); renderCats();
-    App.$("#inv-store").addEventListener("change", function (e) { INV.store = e.target.value; INV.order = recommendedList(); liveCards(); renderCards(); renderOrder(); });
-    App.onShow.inventory = function () { renderStore(); liveCards(); if (!INV.order.length) INV.order = recommendedList(); renderCards(); renderOrder(); };
+    App.$("#inv-store").addEventListener("change", function (e) { INV.store = e.target.value; INV.order = recommendedList(); renderStorage(); liveCards(); renderCards(); renderOrder(); });
+    App.onShow.inventory = function () { if (App.invRecommend) { App.invRecommend = false; INV.store = "main"; INV.order = []; } renderStore(); renderStorage(); liveCards(); if (!INV.order.length) INV.order = recommendedList(); renderCards(); renderOrder(); };
+    ["inv-filter", "inv-sort"].forEach(function (id) { App.$("#" + id).addEventListener("change", function (e) { INV[id === "inv-filter" ? "filter" : "sort"] = e.target.value; renderCards(); App.$("#inv-list").scrollTop = 0; }); });
     view.addEventListener("click", function (e) {
       var t = e.target.closest("[data-invlocal],[data-invcat],[data-invtab],[data-supplier],[data-inv],[data-step],[data-del],[data-add]"); if (!t) return;
       var d = t.dataset;
@@ -124,13 +123,13 @@
         var sim = App.game.sim, open = App.game.isRunning(), b = br();
         if (b) return App.confirm("発注の確認（" + storeName(b) + "）", "仕入れ先：" + INV.suppliers[INV.supplier][0] + "\n合計：" + fmtYen(tot) + "\n納品：翌朝（" + storeName(b) + "）", "発注する", function () {
           var paid = 0, failed = [];
-          INV.order.forEach(function (o) { var r = o[4] ? sim.orderBranch(b.id, o[4], o[1]) : { ok: false, reason: "unknown" }; if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + ({ cash: "資金不足", locked: "未解放" }[r.reason] || r.reason) + "）"); });
+          INV.order.forEach(function (o) { if (!(o[1] > 0)) return; var r = o[4] ? sim.orderBranch(b.id, o[4], o[1]) : { ok: false, reason: "unknown" }; if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + ({ cash: "資金不足", locked: "未解放" }[r.reason] || r.reason) + "）"); });
           INV.order = []; renderOrder(); App.game.notify();
           App.toast(storeName(b) + "に発注しました（" + fmtYen(paid) + "）" + (failed.length ? "　未発注：" + failed.join("、") : ""));
         });
-        App.confirm(open ? "緊急発注の確認" : "発注の確認", "仕入れ先：" + INV.suppliers[INV.supplier][0] + "\n合計：" + fmtYen(open ? Math.round(tot * 1.25) : tot) + (open ? "（営業中の緊急発注：単価1.25倍・1時間後入荷・1日2回まで）" : "\n納品：翌朝"), "発注する", function () {
+        App.confirm(open ? "緊急発注の確認" : "発注の確認", "仕入れ先：" + INV.suppliers[INV.supplier][0] + "\n合計：" + fmtYen(open ? Math.round(tot * 1.25) : tot) + (open ? "（営業中の緊急発注：単価1.25倍・1時間後入荷（閉店に間に合わない分は閉店時）・1日2回まで）" : "\n納品：翌朝") + overflowNote(sim), "発注する", function () {
           var paid = 0, failed = [];
-          INV.order.forEach(function (o) { if (!o[4]) { failed.push(o[0]); return; } var r = sim.placePurchase(o[4], o[1], open); if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + { cash: "資金不足", locked: "未解放", emergency_limit: "緊急発注の上限", season: "季節外" }[r.reason] + "）"); });
+          INV.order.forEach(function (o) { if (!(o[1] > 0)) return; if (!o[4]) { failed.push(o[0]); return; } var r = sim.placePurchase(o[4], o[1], open); if (r.ok) paid += r.cost; else failed.push(o[0] + "（" + { cash: "資金不足", locked: "未解放", emergency_limit: "緊急発注の上限", season: "季節外" }[r.reason] + "）"); });
           INV.order = []; renderOrder(); App.game.notify();
           App.toast("発注しました（" + fmtYen(paid) + "）" + (failed.length ? "　未発注：" + failed.join("、") : ""));
         });
@@ -139,6 +138,34 @@
       else if (d.inv === "auto" && br()) { var bb = br(); App.confirm("自動発注の設定（" + storeName(bb) + "）", "閉店後に翌日の予想注文×1.1から在庫と入荷予定を引いた分を自動で発注します。\n現在：" + (bb.auto ? "オン" : "オフ"), bb.auto ? "オフにする" : "オンにする", function () { App.game.sim.setBranchAuto(bb.id, !bb.auto); App.toast(storeName(bb) + "の自動発注を" + (bb.auto ? "オン" : "オフ") + "にしました"); }); }
       else if (d.inv === "auto") App.modal("自動発注の設定", "在庫が「1.5日分」を下回ったら推奨量を発注リストに自動で追加します（試作）。");
     });
+  }
+  /* 倉庫の状況 (store_operations_and_economy.md): fridge / freezer 300 portions per unit, ambient unlimited in M2; deliveries
+     that don't fit are refused and refunded. Branch stock has no storage model (shown without a limit). */
+  function renderStorage() {
+    var el = App.$("#inv-storage"), sim = App.game && App.game.sim; if (!el || !sim) return;
+    var b = br(), h = "", rows;
+    if (b) {
+      var by = { chilled: 0, frozen: 0, ambient: 0 };
+      b.lots.forEach(function (l) { var ing = sim.engine.ingredient(l.ingredient_id); by[ing.storage] = (by[ing.storage] || 0) + l.qty / ing.portion_quantity; });
+      h += tx(1170, 192, 290, 30, '使用量 <b style="font-size:23px;margin-left:12px">' + Math.round(by.chilled + by.frozen + by.ambient).toLocaleString("ja-JP") + " 人前</b>", "", "font-size:17px");
+      h += tx(1172, 216, 270, 30, "支店の倉庫は上限なし（試作）", "", "font-size:15px");
+      rows = [["保管上限", "なし"], ["常温", Math.round(by.ambient)], ["冷蔵", Math.round(by.chilled)], ["冷凍", Math.round(by.frozen)]];
+    } else {
+      // capacity is per ingredient (sim.js storageInfo): the gauge shows the fullest chilled / frozen ingredient
+      var info = sim.storageInfo(), f = info[0], z = info[1], hi = f.used / (f.cap || 1) >= z.used / (z.cap || 1) ? f : z, pct = hi.cap ? Math.round(hi.used / hi.cap * 100) : 0;
+      var nm = hi.top ? sim.engine.ingredient(hi.top).name_ja : "—";
+      h += tx(1170, 192, 290, 30, '最も多い食材 <b style="font-size:19px;margin-left:8px">' + esc(nm) + " " + hi.used + " / " + hi.cap + "</b>", "", "font-size:15px");
+      h += bar(1172, 225, 218, 16, Math.min(100, pct), "y") + tx(1394, 216, 50, 30, pct + "%", "r", "font-size:19px" + (pct > 100 ? ";color:#c4301f" : ""));
+      rows = [["保管上限", "食材ごと"], ["常温", "無制限"], ["冷蔵", "各" + f.cap], ["冷凍", "各" + z.cap]];
+    }
+    rows.forEach(function (r, i) { h += tx(1504, 156 + i * 23, 70, 22, r[0], "", "font-size:15px") + tx(1574, 156 + i * 23, 72, 22, String(r[1]), "r", "font-size:15px"); });
+    el.innerHTML = h;
+  }
+  // portions of this order that won't fit the fridge / freezer on delivery (main store only)
+  function overflowNote(sim) {
+    var lines = [];
+    INV.order.forEach(function (o) { if (!o[4] || !(o[1] > 0)) return; var room = sim.storageRoom(o[4]); if (o[1] > room) lines.push(o[0] + "：空き " + room + "食（" + (o[1] - room) + "食は納品時に受け取れず返金）"); });
+    return lines.length ? "\n\n⚠ 保管容量（食材ごと）\n" + lines.join("\n") : "";
   }
   function storeName(b) { var i = App.game.sim.state.chain.branches.indexOf(b); return (i + 2) + "号店"; }
   function renderStore() {
@@ -157,7 +184,7 @@
   function renderCards() {
     var wrap = App.$("#inv-cards"), list = App.$("#inv-list");
     var lb = App.$("[data-invlocal]"); if (lb) lb.classList.toggle("on", !!INV.local);
-    if (INV.cat === 0 && !INV.local) {
+    if (INV.cat === 0 && !INV.local && (INV.filter || "all") === "all" && (INV.sort || "cat") === "cat") {
       list.classList.add("hidden");
       var h = "";
       INV.cards.forEach(function (c, i) {
@@ -174,7 +201,14 @@
     } else {
       wrap.innerHTML = "";
       var cats = INV.cats[INV.cat][1];
+      // 表示 / 並び替え work on live stock (Codex UX review 2026-12-02): stock in portions, days to the earliest expiry
+      var sim0 = App.game.sim, info = {};
+      M.ingredients.ingredients.forEach(function (i) { var lots = lotsOf(sim0, i.id); info[i.id] = { n: Math.floor(stockOf(sim0, i.id) / i.portion_quantity), d: lots.length ? Math.max(0, Math.min.apply(null, lots.map(function (l) { return l.expiry_day; })) - sim0.state.day) : 99 }; });
       var items = M.ingredients.ingredients.filter(function (i) { return (!cats || cats.indexOf(i.category) >= 0) && (!INV.local || i.origin_type); });
+      if (INV.filter === "stock") items = items.filter(function (i) { return info[i.id].n > 0; });
+      else if (INV.filter === "low") items = items.filter(function (i) { return info[i.id].n > 0 && (info[i.id].n < 15 || info[i.id].d <= 1); });
+      if (INV.sort === "stock") items = items.slice().sort(function (a, b) { return info[a.id].n - info[b.id].n; });
+      else if (INV.sort === "fresh") items = items.slice().sort(function (a, b) { return info[a.id].d - info[b.id].d; });
       list.classList.remove("hidden");
       list.innerHTML = items.map(function (ing) {
         var locked = App.locked(ing), sim = App.game.sim, off = !locked && !sim.inSeason(ing.id), sea = sim.seasonLabel(ing.id), sup = sim.supplierOf(ing.id);
@@ -183,7 +217,7 @@
         var fsp = sea && !off ? sim.fairSpecial(ing.id, sim.state.day) : null;
         if (ing.origin_type) prep = (sup ? sup.name_ja : "地域の仕入れ先") + (sea ? "・" + sea + "のみ" : "") + (fsp ? "（" + fsp.short_ja.replace(/\n/g, "") + "の特別入荷）" : "");
         var tip = ing.origin_type ? ' title="ご当地食材' + (sup ? "&#10;仕入れ先：" + esc(sup.name_ja) + "（架空・納期" + sup.lead_days + "日）" : "") + (sea ? "&#10;季節：" + sea + "（季節外は仕入れ不可。在庫は期限内なら使えます）" : "") + '"' : "";
-        return '<button class="inv-row' + (locked || off ? " locked" : "") + (ing.origin_type ? " local" : "") + '" data-add="' + esc(ing.name_ja) + '"' + tip + '>' + rowThumb(ing) + '<b class="inv-row-title' + titleClass + '"' + titleFit(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : off ? "季節外" : "＋ 発注") + "</em></button>";
+        return '<button class="inv-row' + (locked || off ? " locked" : "") + (ing.origin_type ? " local" : "") + '" data-add="' + esc(ing.name_ja) + '"' + tip + '>' + rowThumb(ing) + '<b class="inv-row-title' + titleClass + '"' + titleFit(ing.name_ja) + "</b><span>" + ing.portion_quantity + ({ piece: "個", g: "g", ml: "ml" }[ing.unit] || "") + "あたり " + fmtYen(ing.portion_cost_yen) + "・在庫 " + info[ing.id].n + "食" + (info[ing.id].n && info[ing.id].d < 99 ? "（残り" + info[ing.id].d + "日）" : "") + "</span><span>" + prep + "</span><em>" + (locked ? "🔒 研究" + ing.unlock_id : off ? "季節外" : "＋ 発注") + "</em></button>";
       }).join("") || '<p class="inv-empty">このカテゴリの食材はありません</p>';
       App.$("#inv-count").textContent = "全" + M.ingredients.ingredients.length + "種類中 " + items.length + "種類を表示";
     }
@@ -202,16 +236,19 @@
   }
   function total() { return INV.order.reduce(function (s, o) { return s + o[1] * o[3]; }, 0); }
   function renderOrder() {
-    var h = "";
-    INV.order.slice(0, 4).forEach(function (o, i) {
-      var y = 568 + i * 38.5;
-      h += tx(1206, y, 130, 28, esc(o[0]), "", "font-size:" + (o[0].length > 8 ? 13.5 : 15.5) + "px;letter-spacing:-.5px");
-      h += '<span class="abs inv-qty" ' + box(1340, y + 1, 118, 26) + '><button data-step="-1" data-i="' + i + '" aria-label="減らす">−</button><b>' + o[1] + "</b><i>" + o[2] + "</i></span>";
-      h += tx(1462, y, 62, 28, fmtYen(o[3]), "r", "font-size:16px") + tx(1528, y, 96, 28, fmtYen(o[1] * o[3]), "r", "font-size:16px");
-      h += '<button class="abs inv-del" ' + box(1628, y + 5, 20, 20) + ' data-del="' + i + '" aria-label="削除">×</button>';
+    // every line, scrollable inside the mockup's 4-row box (Codex UX review 2026-12-02: 5件目以降が「ほか○件」だけだった)
+    var h = '<div class="abs inv-olist" ' + box(1200, 562, 456, 158) + ">";
+    INV.order.forEach(function (o, i) {
+      var y = 6 + i * 38.5;
+      h += tx(6, y, 128, 28, esc(o[0]), "", "font-size:" + (o[0].length > 8 ? 13.5 : 15.5) + "px;letter-spacing:-.5px");
+      h += '<span class="abs inv-qty" ' + box(134, y + 1, 140, 26) + '><button data-step="-1" data-i="' + i + '" aria-label="減らす">−</button><b>' + o[1] + "</b><i>" + o[2] + '</i><button data-step="1" data-i="' + i + '" aria-label="増やす">＋</button></span>';
+      h += tx(276, y, 50, 28, fmtYen(o[3]), "r", "font-size:15px") + tx(328, y, 92, 28, fmtYen(o[1] * o[3]), "r", "font-size:16px");
+      h += '<button class="abs inv-del" ' + box(424, y + 5, 20, 20) + ' data-del="' + i + '" aria-label="削除">×</button>';
     });
-    if (INV.order.length > 4) h += tx(1206, 712, 300, 18, "ほか " + (INV.order.length - 4) + " 件", "", "font-size:13px");
+    h += "</div>";
     App.$("#inv-order").innerHTML = h;
+    var G = App.game, open = G && G.isRunning && G.isRunning(), due = App.$("#inv-due");
+    if (due && G && G.sim) due.textContent = br() ? "納品予定：" + G.shortDate(G.sim.state.day + 1) + "　朝（" + storeName(br()) + "・翌朝納品）" : open ? "納品予定：本日 約1時間後（緊急発注・単価1.25倍）" : "納品予定：" + G.shortDate(G.sim.state.day + 1) + "　朝（翌日納品）";
     App.$("#inv-total").textContent = fmtYen(total());
   }
   function renderSuppliers() { App.$all("[data-supplier]").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.supplier) === INV.supplier); }); }

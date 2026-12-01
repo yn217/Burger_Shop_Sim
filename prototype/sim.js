@@ -673,6 +673,36 @@
 
     /* ---------- inventory ---------- */
     function addLot(id, qty, day) { S.lots.push({ id: "lot_" + S.next.lot++, ingredient_id: id, qty: qty, reserved: 0, expiry_day: day + eng.ingredient(id).expiry_days }); }
+    /* storage (store_operations_and_economy.md: fridge / freezer "容量300人前換算" per unit, "納品は保管容量不足分を受領拒否して
+       返金", ambient unlimited in M2). Read as 300 portions of EACH chilled / frozen ingredient per unit: a whole-fridge 300 is
+       below one day of the designed demand (the classic burger alone needs ~4 chilled portions × 120 orders) and turned
+       strategy A's stockouts from 5 to 80 a day. Counted in standard portions over the main store's unexpired lots. */
+    function storageOf(id) { var s = eng.ingredient(id).storage; return s === "chilled" ? "fridge" : s === "frozen" ? "freezer" : null; }
+    function storageCap(eq) { var e = C.equipment.filter(function (q) { return q.id === eq; })[0]; return (S.equipment[eq] || 0) * ((e && e.storage_capacity_portions) || 0); }
+    function heldPortions(id) { return S.lots.reduce(function (s, l) { return l.ingredient_id === id && l.expiry_day > S.day ? s + l.qty : s; }, 0) / eng.ingredient(id).portion_quantity; }
+    function storageInfo() { // per class: the per-ingredient cap and the fullest ingredient
+      return ["fridge", "freezer"].map(function (eq) {
+        var top = null, held = {};
+        S.lots.forEach(function (l) { if (storageOf(l.ingredient_id) === eq && l.expiry_day > S.day) held[l.ingredient_id] = 1; });
+        Object.keys(held).sort().forEach(function (id) { var n = heldPortions(id); if (!top || n > top.n) top = { id: id, n: n }; });
+        return { id: eq, cap: storageCap(eq), top: top ? top.id : null, used: top ? Math.round(top.n) : 0 };
+      });
+    }
+    function storageRoom(id) { var eq = storageOf(id); return eq ? Math.max(0, Math.floor(storageCap(eq) - heldPortions(id))) : Infinity; }
+    function receive(p) { // a main-store delivery: what does not fit is refused and refunded
+      var ing = eng.ingredient(p.ingredient_id), eq = storageOf(p.ingredient_id), qty = p.qty;
+      if (eq) {
+        var portions = qty / ing.portion_quantity, room = storageRoom(p.ingredient_id);
+        if (portions > room) {
+          var refused = portions - room, refund = Math.round((p.cost != null ? p.cost / portions : ing.portion_cost_yen) * refused);
+          qty = room * ing.portion_quantity;
+          if (refund) post("purchase_refund", refund, 0, p.ingredient_id);
+          (S.refused = S.refused || []).push({ day: S.day, sec: S.sec, ingredient_id: p.ingredient_id, portions: refused, refund: refund });
+          if (S.refused.length > 30) S.refused.shift();
+        }
+      }
+      if (qty > 0) addLot(p.ingredient_id, qty, S.day);
+    }
     function available(id) { return S.lots.reduce(function (s, l) { return l.ingredient_id === id && l.expiry_day > S.day ? s + l.qty - l.reserved : s; }, 0); }
     function needsOf(menuId) { var need = {}; components(menuId).forEach(function (rid) { getRecipe(rid).parts.forEach(function (p) { need[p.ingredient_id] = (need[p.ingredient_id] || 0) + p.quantity; }); }); return need; }
     function canMake(menuId) { var need = needsOf(menuId); return Object.keys(need).every(function (k) { return available(k) >= need[k]; }); }
@@ -709,14 +739,14 @@
       var ing = eng.ingredient(id);
       if (!isUnlocked(ing.id)) return { ok: false, reason: "locked" };
       if (!inSeason(ing.id)) return { ok: false, reason: "season" };
-      portions = Math.max(1, Math.floor(portions));
+      portions = Math.floor(portions); if (!(portions >= 1)) return { ok: false, reason: "qty" };
       if (emergency && (S.phase === "PLANNING" || S.emergencyToday >= 2)) return { ok: false, reason: "emergency_limit" };
       var disc = S.events.active.reduce(function (d, a) { var e = (eventDef(a.id) || {}).effect || {}; return (e.discount_ingredients || []).indexOf(id) >= 0 ? Math.max(d, e.purchase_discount || 0) : d; }, 0); // fair effect: cheaper local ingredient
       var cost = Math.round(ing.portion_cost_yen * portions * (emergency ? 1.25 : 1) * (1 - disc) * (1 + priceRise(ing.id, S.day)));
       if (cost > S.cash) return { ok: false, reason: "cash" };
       post("purchase", -cost, 0, id);
       S.events.active.forEach(function (a) { a.bought = a.bought || {}; a.boughtTimes = a.boughtTimes || {}; a.bought[id] = (a.bought[id] || 0) + portions; a.boughtTimes[id] = (a.boughtTimes[id] || 0) + 1; });
-      S.purchases.push({ ingredient_id: id, qty: portions * ing.portion_quantity, arrive_day: emergency ? S.day : S.day + 1, arrive_sec: emergency ? S.sec + 3600 : 0 });
+      S.purchases.push({ ingredient_id: id, qty: portions * ing.portion_quantity, arrive_day: emergency ? S.day : S.day + 1, arrive_sec: emergency ? S.sec + 3600 : 0, cost: cost });
       if (emergency) S.emergencyToday++;
       return { ok: true, cost: cost };
     }
@@ -937,8 +967,9 @@
       cashShort(b, short);
     }
     /* close of day for one branch: receive, expire, sell from stock, book, restock. Returns the day's figures. */
+    function branchReceive(b) { b.purchases = b.purchases.filter(function (p) { if (p.arrive_day <= S.day) { b.lots.push({ n: ++b.lotSeq, ingredient_id: p.ingredient_id, qty: p.qty, expiry_day: S.day + eng.ingredient(p.ingredient_id).expiry_days }); return false; } return true; }); }
     function settleBranch(b, visitors) {
-      b.purchases = b.purchases.filter(function (p) { if (p.arrive_day <= S.day) { b.lots.push({ n: ++b.lotSeq, ingredient_id: p.ingredient_id, qty: p.qty, expiry_day: S.day + eng.ingredient(p.ingredient_id).expiry_days }); return false; } return true; });
+      branchReceive(b); // same-day opening stock (and anything not yet received)
       var waste = 0; b.lots = b.lots.filter(function (l) { if (l.expiry_day <= S.day) { var ing = eng.ingredient(l.ingredient_id); waste += ing.portion_cost_yen * l.qty / ing.portion_quantity; return false; } return true; });
       if (waste) post("branch_waste", 0, -waste, b.id);
       var orders = Math.min(branchCap(b), Math.round(visitors * CHAIN.buyRate)), want = branchSplit(b, orders), sold = {}, revenue = 0, cogs = 0, done = 0;
@@ -1395,7 +1426,7 @@
       if (S.phase === "PLANNING" || S.phase === "REPORT") return false;
       S.tick++; S.sec += TICK;
       // 1. scheduled events: emergency deliveries
-      S.purchases = S.purchases.filter(function (p) { if (p.arrive_day === S.day && p.arrive_sec && p.arrive_sec <= S.sec) { addLot(p.ingredient_id, p.qty, S.day); return false; } return true; });
+      S.purchases = S.purchases.filter(function (p) { if (p.arrive_day === S.day && p.arrive_sec && p.arrive_sec <= S.sec) { receive(p); return false; } return true; });
       // 2. arrivals (no new arrivals after last order)
       while (S.schedule.length && S.schedule[0] <= S.sec && S.sec <= store0.last_order_sec) { S.schedule.shift(); arrive(); }
       if (S.sec > store0.last_order_sec) { S.schedule = []; if (S.phase === "OPEN") S.phase = "LAST_ORDER"; }
@@ -1416,6 +1447,8 @@
       return true;
     }
     function closeDay() {
+      // emergency orders placed late (arrival after closing) are delivered at close: they were paid for (Codex review 2026-12-02)
+      S.purchases = S.purchases.filter(function (p) { if (p.arrive_sec && p.arrive_day <= S.day) { receive(p); return false; } return true; });
       S.orders.forEach(function (o) { if (["reserved", "cooking", "ready", "handing"].indexOf(o.status) >= 0) cancelOrder(o, "closing"); });
       S.customers.forEach(function (c) { if (c.state === "queue" || c.state === "ordering") c.state = "left"; });
       S.staff.forEach(function (st) { var hours = shiftHours(st); if (hours) owe("wages", st.wage * hours, st.id); });
@@ -1478,7 +1511,10 @@
       var expired = S.lots.filter(function (l) { return l.expiry_day <= S.day; });
       expired.forEach(function (l) { var ing = eng.ingredient(l.ingredient_id); post("expired", 0, -ing.portion_cost_yen * l.qty / ing.portion_quantity, l.ingredient_id); });
       S.lots = S.lots.filter(function (l) { return l.expiry_day > S.day; });
-      S.purchases = S.purchases.filter(function (p) { if (p.arrive_day <= S.day && !p.arrive_sec) { addLot(p.ingredient_id, p.qty, S.day); return false; } return true; });
+      // (an emergency order left over from an old save, arrive_sec on a past day, is delivered too)
+      S.purchases = S.purchases.filter(function (p) { if (p.arrive_day <= S.day && (!p.arrive_sec || p.arrive_day < S.day)) { receive(p); return false; } return true; });
+      // branches: "翌朝納品" is in the morning stock, so the planning screen shows it (Codex review 2026-12-02)
+      S.chain.branches.forEach(function (b) { if (b.purchases) branchReceive(b); });
       return true;
     }
     function runDay(maxTicks) { if (S.phase === "PLANNING") startDay(); var n = 0; while (S.phase !== "REPORT" && n < (maxTicks || 1e6)) { step(); n++; } return S.reports[S.reports.length - 1]; }
@@ -1680,7 +1716,7 @@
 
     return {
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
-      placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
+      placePurchase: placePurchase, recommendedOrder: recommendedOrder, storageInfo: storageInfo, storageOf: storageOf, storageRoom: storageRoom, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, SIDE_TEMPLATES: TEMPLATES, templateById: templateById, checkTemplate: checkTemplate, slotRange: slotRange, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
       setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, branchMenu: function (id) { var b = branchById(id); return b ? branchMenu(b) : []; }, setBranchMenu: setBranchMenu, branchCanSell: branchCanSell, setBranchAuto: setBranchAuto, orderBranch: orderBranch, branchStock: function (id, ingId) { var b = branchById(id); return b ? bAvail(b, ingId) : 0; }, branchIncoming: function (id, ingId) { var b = branchById(id); return b ? bIncoming(b, ingId) : 0; }, branchById: branchById, branchAppeal: branchAppeal, branchRecommended: branchRecommended, branchMakeable: function (id, menuId) { var b = branchById(id), nd = needsOf(menuId); if (!b) return 0; var n = Object.keys(nd).reduce(function (m, k) { return Math.min(m, Math.floor(bAvail(b, k) / nd[k])); }, Infinity); return n === Infinity ? 0 : n; }, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, layoutW: layoutW, nextExpansion: nextExpansion, canExpand: canExpand, expandStore: expandStore, rentAdd: rentAdd, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setUpgradeInfo: setUpgradeInfo, upgradeSet: upgradeSet, outdatedSets: outdatedSets, latestOf: latestOf, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,

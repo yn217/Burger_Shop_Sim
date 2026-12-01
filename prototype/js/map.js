@@ -5,9 +5,11 @@
   var C = window.BURGER_MASTER.city;
   var byId = {}; C.districts.forEach(function (d) { byId[d.id] = d; });
   // List rows as in the mockup (label + sub-label), linked to master district ids.
-  var LIST = [["station", "加古川駅前", "商業・通勤・学生"], ["east", "東加古川", "学生・若者・家族"], ["befu", "別府", "大型商業・ファミリー"], ["noguchi", "野口", "住宅・買い物客"], ["onoe", "尾上", "住宅・車利用客"], ["west", "加古川西", "地域住民・長期顧客"], ["shikata", "志方", "郊外・ドライブ"], ["kanno", "神野・両荘", "地域密着・農村"], ["coast", "臨海工業地域", "工場勤務・昼食需要"]];
+  var LIST = [["station", "加古川駅前", "商業・通勤・学生"], ["east", "東加古川", "学生・若者・家族"], ["befu", "別府", "大型商業・ファミリー"], ["noguchi", "野口", "住宅・買い物客"], ["onoe", "尾上", "住宅・車利用客"], ["west", "加古川西", "地域住民・長期顧客"], ["shikata", "志方", "郊外・ドライブ"], ["kanno", "神野・両荘", "地域密着・農村"], ["coast", "臨海工業地域", "工場勤務・昼食需要"], ["bypass", "バイパス周辺", "ドライバー・車利用"]];
+  // バイパス周辺 is a master district with 3 sites but was missing from the mockup's list (Codex review 2026-12-02): 10th row,
+  // rows a little tighter; its picture is cut from the background map (the curved road with the roadside lot, top right)
   // label positions follow the background geography: river west of the station, farmland north, port south-east
-  var PILLS = { shikata: [318, 152, 90, 28], kanno: [640, 150, 132, 30], noguchi: [1012, 196, 90, 29], west: [300, 446, 109, 29], station: [872, 290, 143, 32], east: [1046, 452, 118, 31], befu: [744, 566, 90, 30], onoe: [866, 772, 85, 28], coast: [1040, 664, 158, 30] };
+  var PILLS = { shikata: [318, 152, 90, 28], kanno: [640, 150, 132, 30], noguchi: [1012, 196, 90, 29], west: [300, 446, 109, 29], station: [872, 290, 143, 32], east: [1046, 452, 118, 31], befu: [744, 566, 90, 30], onoe: [866, 772, 85, 28], coast: [1040, 664, 158, 30], bypass: [1050, 246, 128, 29] };
   var ACCESS = { station: "加古川駅から徒歩2分", east: "東加古川駅から徒歩5分", befu: "別府駅から徒歩6分", noguchi: "県道沿い・住宅地", onoe: "国道2号沿い", west: "加古川大堰の西岸", shikata: "郊外・県道沿い", kanno: "農村部・幹線道路沿い", coast: "工業地帯の入口", bypass: "加古川バイパス出口付近" };
   var SEG_JA = { general: "一般客", commuter: "通勤客", student: "学生", family: "ファミリー", senior: "シニア", factory: "工場勤務", driver: "ドライバー", health: "健康志向", premium: "高級志向", big_eater: "大食い", trend: "流行好き", spicy: "辛党" };
   var TYPE_JA = { standard: "標準店", small: "小型店", roadside: "ロードサイド", large: "大型店" };
@@ -80,10 +82,10 @@
     if (!App.game || !App.game.sim) return;
     var lh = "";
     LIST.forEach(function (r, i) {
-      var c = [227, 296, 364, 432, 501, 570, 639, 708, 776][i];
+      var c = 214 + i * 61.5;
       // each row is a cream card with the district's picture, as in 04_city_map.png (pictures cut from the mockup)
-      lh += '<div class="abs map-row" ' + box(14, c - 31, 252, 62) + "></div>";
-      if (r[0] === sel) lh += '<div class="abs map-selrow" ' + box(14, c - 31, 252, 62) + "></div>";
+      lh += '<div class="abs map-row" ' + box(14, c - 28, 252, 56) + "></div>";
+      if (r[0] === sel) lh += '<div class="abs map-selrow" ' + box(14, c - 28, 252, 56) + "></div>";
       lh += '<img class="abs map-thumb" ' + box(24, c - 22, 57, 44) + ' src="placeholder/map_district_' + r[0] + '.png" alt="" data-district="' + r[0] + '">';
       lh += '<button class="tx abs col" ' + bx(94, c - 28, 170, 56, "align-items:flex-start") + ' data-district="' + r[0] + '"><b style="font-size:21px;font-weight:900">' + r[1] + '</b><span style="font-size:15.5px;font-weight:800">' + r[2] + "</span></button>";
       if (r[0] === sel) lh += tx(236, c - 14, 20, 28, "›", "", "font-size:30px;font-weight:900");

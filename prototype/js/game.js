@@ -62,7 +62,8 @@
   var last = performance.now(), carry = 0;
   setInterval(function () {
     var now = performance.now(), dt = (now - last) / 1000; last = now;
-    if (!G.sim || !G.isRunning() || !G.speed || G.paused || !App.$("#modal").classList.contains("hidden")) { carry = 0; return; }
+    // the title screen stops the day too (Codex review 2026-12-02: タイトルへ while open kept the store running and autosaved)
+    if (!G.sim || !G.isRunning() || !G.speed || G.paused || App.state.view === "title" || !App.$("#modal").classList.contains("hidden")) { carry = 0; return; }
     carry += dt * 48 * G.speed;
     var n = Math.floor(carry); carry -= n;
     for (var k = 0; k < n; k++) { G.sim.step(); if (G.sim.state.phase === "REPORT") { onDayEnd(); return; } }
@@ -103,11 +104,18 @@
     }
   }
   G.hasSave = function () { var s = ls(); return !!(s && (s.getItem(KEY + "auto") || s.getItem(KEY + "1") || s.getItem(KEY + "2") || s.getItem(KEY + "3"))); };
+  /* 続きから: the newest save that really loads (checksum and all), backups included — a broken autosave no longer hides a
+     good manual slot or its own .bak (Codex review 2026-12-02) */
   G.continueGame = function () {
-    var s = ls(), best = null;
-    ["auto", "1", "2", "3"].forEach(function (k) { var r = readSlot(k); if (r && r.ok && (!best || r.doc.saved_at > best.doc.saved_at)) best = { k: k, doc: r.doc }; });
-    if (!best) { App.toast("セーブデータがありません。新規ゲームを始めます"); newGame(); App.show("dashboard"); return; }
-    loadSlot(best.k);
+    var found = [], any = false;
+    ["auto", "1", "2", "3"].forEach(function (k) { [k, k + ".bak"].forEach(function (key) {
+      var r = readSlot(key); if (!r) return; any = true; if (!r.ok) return;
+      try { Sim.createSim(M).load(r.doc); found.push({ k: key, at: r.doc.saved_at || "" }); } catch (e) {}
+    }); });
+    found.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+    if (found.length) return loadSlot(found[0].k);
+    if (any) return App.modal("ロードできません", "保存データはありますが、すべて破損しています（バックアップを含む）。", [["戻る", null, "btn-cream"], ["新しく始める", function () { newGame(); App.show("dashboard"); }, "btn-red"]]);
+    App.toast("セーブデータがありません。新規ゲームを始めます"); newGame(); App.show("dashboard");
   };
   function slotLine(k) {
     var r = readSlot(k); if (!r) return "空き";
