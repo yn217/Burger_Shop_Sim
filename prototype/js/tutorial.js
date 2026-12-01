@@ -7,12 +7,12 @@
   var esc = App.esc;
   var STEPS = [
     { go: "recipe", t: "定番バーガーの開発", d: "バーガー開発画面です。食材を足したり外したりすると、評価と原価がすぐ変わります。初期メニューの定番バーガーを見てみましょう。", manual: true },
-    { go: "recipe", t: "試食", d: "右上の「試食して評価」を押すと評価ランクが出ます。演出中は時間が止まり、クリックでスキップできます。", wait: "「試食して評価」を押すと次へ進みます", done: function (v) { return v === "tasting"; } },
+    { go: "recipe", t: "試食", d: "右上の「試食して評価」を押すと評価ランクが出ます。演出中は時間が止まり、クリックでスキップできます。", wait: "赤枠の「試食して評価」を押すと次へ進みます", target: '[data-action="taste"]', done: function (v) { return v === "tasting"; } },
     { go: "menu", t: "価格の設定", d: "メニュー・価格画面では販売価格を¥10単位で変えられます。原価と粗利を見ながら決めます。", manual: true },
     { go: "product", t: "サイドの追加", d: "サイド・ドリンク開発です。ポテトやシェイクの組み合わせを試して評価を確かめます。", manual: true },
     { go: "set", t: "セットの登録", d: "セット開発でバーガー＋サイド＋ドリンクを組みます。初期メニューには定番セットがあり、単品よりセットの方が利益を出しやすくなっています。", manual: true },
     { go: "inventory", t: "仕入れ", d: "在庫と期限を確認し、足りない食材を発注します。通常発注は翌日入荷、足りないときは割高な緊急発注もできます。", manual: true },
-    { go: "dashboard", t: "初営業", d: "店舗画面の「営業開始」で10:00に開店します。ここから時間が進み、お客さんが来店します。速度は×1〜×4で変えられます。", wait: "「営業開始」を押すと次へ進みます", done: function (v, S) { return S.state.phase !== "PLANNING"; } },
+    { go: "dashboard", t: "初営業", d: "店舗画面の「営業開始」で10:00に開店します。ここから時間が進み、お客さんが来店します。速度は×1〜×4で変えられます。", wait: "赤枠の「営業開始」を押すと次へ進みます", target: "#db-main", done: function (v, S) { return S.state.phase !== "PLANNING"; } },
     { go: null, t: "日報", d: "閉店すると日報が出ます。売上・利益・人気商品・離脱理由を見て、翌日の価格や仕入れを直しましょう。", wait: "閉店して日報が出たら完了です", done: function (v) { return v === "report"; } }
   ];
   var folded = false, card = null, shownStep = -1;
@@ -30,9 +30,20 @@
     if (k + 1 >= STEPS.length) return finish("チュートリアル完了！ここからは自由に経営しましょう");
     sim().setTutorial(k + 1); folded = false; render();
   }
+  /* red ring on the one control that moves the tutorial on: the page's own button on an action step (試食して評価 /
+     営業開始), else the card's 次へ / この画面へ (user 2026-12-02: show which button to press next) */
+  function mark(k) {
+    var s = k == null ? null : STEPS[k], here = s && (!s.go || App.state.view === s.go);
+    var want = !s || folded ? null : here && s.target ? document.querySelector(s.target) : card && card.querySelector('[data-tut="next"], [data-tut="go"]');
+    Array.prototype.forEach.call(document.querySelectorAll(".tut-target"), function (e) { if (e !== want) e.classList.remove("tut-target"); });
+    if (want && want.offsetParent) want.classList.add("tut-target");
+  }
   function render() {
     var k = step();
-    if (k == null) { if (card) card.classList.add("hidden"); shownStep = -1; return; }
+    if (k == null) { if (card) card.classList.add("hidden"); shownStep = -1; mark(null); return; }
+    try { paint(k); } finally { mark(k); }
+  }
+  function paint(k) {
     if (!card) {
       card = document.createElement("div"); card.id = "tutorial"; card.className = "tut";
       document.getElementById("toast").before(card);
