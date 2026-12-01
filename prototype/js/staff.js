@@ -19,7 +19,9 @@
     shift: ["早中中休早遅遅", "中中休早中中休", "早休中中中早中", "遅遅中早休中遅", "中早早休遅遅中", "休遅早中中休早", "中中遅遅早中休", "早早中中中早早"].map(function (r) { return r.split(""); })
   };
   App.staffData = ST;
-  var PORTRAIT = { "山内 かなで": "assets/character/koharu_rikka_staff_portrait.png" };
+  // portraits by staff name (Codex art). 山内 かなで keeps the mockup's own portrait: the koharu_rikka image was
+  // withdrawn on 2026-12-01 (user: it appears to be a ComfyUI 小春六花 generation, not a game character)
+  var PORTRAIT = {};
   var ROWS = [[287, 353], [360, 425], [430, 492], [498, 562], [568, 632], [636, 700], [703, 765], [770, 830]];
   var COLS = [1112, 1189, 1266, 1343, 1420, 1497, 1574], CW = 74;
   var SHIFT_STYLE = { 早: "#8fd06a", 中: "#f7c45a", 遅: "#c4a2ea", 通: "#f19a6a", 休: "#e0dcd2" };
