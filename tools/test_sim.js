@@ -442,6 +442,23 @@ const restock = (s) => {
   check("schema 1 save migrates to a valid layout", M1.layoutProblem(lay) === null && cnt("grill") === 3 && cnt("fryer") === 1 && cnt("blender") === 1 && M1.state.equipAdded === undefined, cnt("grill") + " grills");
   const P = Sim.createSim(master, { seed: 3 }); P.state.cash = 0;
   check("equipment needs cash", /資金/.test(P.canBuyEquipment("grill")) && !P.buyEquipment("grill"));
+  // store expansion (spec gap: 満杯時は拡張): widen in place, layout stays valid, more room, higher rent
+  const X = Sim.createSim(master, { seed: 3 }); X.state.cash = 100000000;
+  while (X.buyEquipment("grill")) {}
+  const full = /置き場所/.test(X.canBuyEquipment("grill")), e1 = X.nextExpansion(), cash1 = X.state.cash, r1 = X.expandStore();
+  check("expansion widens the store and keeps the layout valid", full && r1.ok && X.layoutW() === e1.w && X.layoutProblem(X.layoutItems()) === null && X.state.cash === cash1 - e1.cost_yen, JSON.stringify(r1));
+  check("a unit refused for room fits after expanding", X.canBuyEquipment("grill") === null && !!X.buyEquipment("grill"));
+  X.expandStore();
+  check("no expansion past the last step", /これ以上/.test(X.canExpand()) && !X.expandStore().ok && X.layoutW() === master.city.store_layout.expansions.slice(-1)[0].w);
+  const rentAdd = master.city.store_layout.expansions.reduce((s, e) => s + e.rent_add_yen_month, 0);
+  X.runDay();
+  const rentDay = X.state.ledger.filter((e) => e.type === "rent" && e.day === 1).reduce((s, e) => s - e.profit, 0);
+  check("expansion raises the daily rent by the stated monthly amount", rentDay === Math.round((master.city.sites.find((s) => s.id === master.city.initial_store.site_id).rent_yen_month + rentAdd) / master.city.economy.rent_days), "rent/day=" + rentDay);
+  check("expansion only while planning", /計画中/.test(X.canExpand()) || /これ以上/.test(X.canExpand()));
+  const Y = Sim.createSim(master, { seed: 3 }); Y.state.cash = 0;
+  check("expansion needs cash", /資金/.test(Y.canExpand()) && !Y.expandStore().ok);
+  const Y2 = Sim.createSim(master, { seed: 3 }); Y2.state.cash = 100000000; Y2.expandStore(); const sv = Y2.save("1"), L2 = Sim.createSim(master, { seed: 1 }); L2.load(sv);
+  check("store width survives save/load (older saves load as 12)", L2.layoutW() === Y2.layoutW() && Y2.layoutW() > 12 && Sim.createSim(master, { seed: 1 }).layoutW() === 12);
 }
 
 // save compatibility, shop name, tutorial flag (data_and_persistence_contract.md §3, SAVE-01)

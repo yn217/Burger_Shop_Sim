@@ -1103,7 +1103,7 @@
       S.schedule.sort(function (x, y) { return x - y; });
       S.dayStats.potential = potential; S.dayStats.visitors = visitors;
       S.sec = store0.open_sec; S.phase = "OPEN"; S.emergencyToday = 0;
-      owe("rent", site0.rent_yen_month / C.economy.rent_days, "rent");
+      owe("rent", (site0.rent_yen_month + rentAdd()) / C.economy.rent_days, "rent");
       owe("utilities", C.economy.base_utilities_yen, "base");
       syncRngOut();
       return true;
@@ -1319,7 +1319,7 @@
         noPurchase: st.noPurchase, waitLeft: st.waitLeft, stockout: st.stockout, cancelled: st.cancelled,
         avgWait: st.completed ? Math.round(st.waitTotal / st.completed) : 0, satisfaction: sat, reputation: S.reputation,
         revenue: revenue, cogs: Math.round(cogs), waste: -(sum("waste", "profit") + sum("expired", "profit")) || 0, rent: -sum("rent", "profit"), wages: -sum("wages", "profit"),
-        utilities: -sum("utilities", "profit"), ads: -sum("ads", "profit"), eventRewards: sum("event_reward", "profit"), fairs: S.events.active.map(function (a) { return a.id; }).concat(S.events.history.filter(function (h) { return h.endedDay === S.day; }).map(function (h) { return h.id; })), purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash"),
+        utilities: -sum("utilities", "profit"), ads: -sum("ads", "profit"), eventRewards: sum("event_reward", "profit"), fairs: S.events.active.map(function (a) { return a.id; }).concat(S.events.history.filter(function (h) { return h.endedDay === S.day; }).map(function (h) { return h.id; })), purchases: -sum("purchase", "cash"), equipment: -sum("equipment", "cash") - sum("store_expand", "cash"),
         cashDelta: ev.reduce(function (s, e) { return s + e.cash; }, 0), cashEnd: S.cash, products: st.products, segments: st.segments, heatJobs: st.heatJobs,
         branchRevenue: sum("branch_sales", "cash"), branchProfit: ["branch_sales", "branch_cogs", "branch_waste", "branch_wages", "branch_fixed"].reduce(function (s, t) { return s + sum(t, "profit"); }, 0),
         branchCompleted: S.chain.today && S.chain.today.day === S.day ? S.chain.today.stores.filter(function (x) { return x.owner === "player" && x.id !== "main"; }).reduce(function (t, x) { return t + x.completed; }, 0) : 0,
@@ -1367,7 +1367,7 @@
     function footprint(id, rot) { var f = LAY.footprints[id] || [1, 1]; return rot ? [f[1], f[0]] : [f[0], f[1]]; }
     function defaultLayout() { return LAY.initial.map(function (r, i) { return { uid: "e" + (i + 1), id: r[0], x: r[1], y: r[2], rot: 0 }; }); }
     function layoutProblem(items) {
-      var W = LAY.w, H = LAY.h, grid = [], k0 = LAY.kitchen_rows, dn = LAY.dining_rows, x, y, i;
+      var W = layoutW(), H = LAY.h, grid = [], k0 = LAY.kitchen_rows, dn = LAY.dining_rows, x, y, i;
       for (y = 0; y < H; y++) { grid.push([]); for (x = 0; x < W; x++) grid[y].push(null); }
       for (i = 0; i < items.length; i++) {
         var it = items[i], f = footprint(it.id, it.rot), seat = it.id === "seats", fixedPt = LAY.fixed.indexOf(it.id) >= 0;
@@ -1409,9 +1409,28 @@
       return null;
     }
     function layoutItems() { return S.layout; }
+    /* store expansion (spec gap, ours: §3「満杯時は拡張か上位店へ移転」): widen the main store in place, 2 columns per step
+       (C.store_layout.expansions), planning only, one-time cost (cash only, like equipment) and a higher monthly rent.
+       Entrance, register, pick-up and the zone rows do not move, so every layout stays valid. Moving the main store to a
+       larger site is not offered: site0 / district anchor the M2 arrival model (calib, mainShareFactor, rent, forecasts). */
+    function layoutW() { return S.layoutW || LAY.w; }
+    function nextExpansion() { return (LAY.expansions || [])[S.expandStep || 0] || null; }
+    function rentAdd() { return (LAY.expansions || []).slice(0, S.expandStep || 0).reduce(function (s, e) { return s + e.rent_add_yen_month; }, 0); }
+    function canExpand() {
+      var e = nextExpansion();
+      if (!e) return "これ以上は拡張できません";
+      if (S.phase !== "PLANNING") return "拡張は営業前（計画中）だけです";
+      if (e.cost_yen > S.cash) return "資金が足りません（" + e.cost_yen + "円）";
+      return null;
+    }
+    function expandStore() {
+      if (canExpand()) return { ok: false, reason: canExpand() };
+      var e = nextExpansion(); post("store_expand", -e.cost_yen, 0, "main");
+      S.expandStep = (S.expandStep || 0) + 1; S.layoutW = e.w; return { ok: true, w: e.w };
+    }
     function findSpot(id, items) {
       var rows = id === "seats" ? LAY.dining_rows : LAY.kitchen_rows;
-      for (var rot = 0; rot < 2; rot++) for (var y = rows[0]; y <= rows[1]; y++) for (var x = 0; x < LAY.w; x++) {
+      for (var rot = 0; rot < 2; rot++) for (var y = rows[0]; y <= rows[1]; y++) for (var x = 0; x < layoutW(); x++) {
         var cand = { uid: "_", id: id, x: x, y: y, rot: rot };
         if (!layoutProblem(items.concat([cand]))) return cand;
       }
@@ -1532,7 +1551,7 @@
       state: S, step: step, startDay: startDay, runDay: runDay, nextDay: nextDay, closeDay: closeDay,
       placePurchase: placePurchase, recommendedOrder: recommendedOrder, available: available, canMake: canMake, reserve: reserve, release: release,
       addToMenu: addToMenu, registerRecipe: registerRecipe, missingEquipment: missingEquipment, itemCost: itemCost, itemCategory: itemCategory, components: components, appealOf: appealOf,
-      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, branchMenu: function (id) { var b = branchById(id); return b ? branchMenu(b) : []; }, setBranchMenu: setBranchMenu, branchCanSell: branchCanSell, setBranchAuto: setBranchAuto, orderBranch: orderBranch, branchStock: function (id, ingId) { var b = branchById(id); return b ? bAvail(b, ingId) : 0; }, branchIncoming: function (id, ingId) { var b = branchById(id); return b ? bIncoming(b, ingId) : 0; }, branchById: branchById, branchAppeal: branchAppeal, branchRecommended: branchRecommended, branchMakeable: function (id, menuId) { var b = branchById(id), nd = needsOf(menuId); if (!b) return 0; var n = Object.keys(nd).reduce(function (m, k) { return Math.min(m, Math.floor(bAvail(b, k) / nd[k])); }, Infinity); return n === Infinity ? 0 : n; }, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
+      setStaffCount: setStaffCount, payDebt: payDebt, suspended: suspended, boostMult: boostMult, priceRise: priceRise, ADS: ADS, canAd: canAd, contractAd: contractAd, adBonus: adBonus, adActive: adActive, RESEARCH: RESEARCH, GOALS: GOALS, goalProgress: goalProgress, researchState: researchState, startResearch: startResearch, recordTasting: recordTasting, isUnlocked: isUnlocked, inSeason: inSeason, fairSpecial: fairSpecial, seasonLabel: seasonLabel, supplierOf: supplierOf, localBonus: localBonus, isLocalItem: isLocalItem, openStore: openStore, closeStore: closeStore, setBranchStaff: setBranchStaff, branchMenu: function (id) { var b = branchById(id); return b ? branchMenu(b) : []; }, setBranchMenu: setBranchMenu, branchCanSell: branchCanSell, setBranchAuto: setBranchAuto, orderBranch: orderBranch, branchStock: function (id, ingId) { var b = branchById(id); return b ? bAvail(b, ingId) : 0; }, branchIncoming: function (id, ingId) { var b = branchById(id); return b ? bIncoming(b, ingId) : 0; }, branchById: branchById, branchAppeal: branchAppeal, branchRecommended: branchRecommended, branchMakeable: function (id, menuId) { var b = branchById(id), nd = needsOf(menuId); if (!b) return 0; var n = Object.keys(nd).reduce(function (m, k) { return Math.min(m, Math.floor(bAvail(b, k) / nd[k])); }, Infinity); return n === Infinity ? 0 : n; }, rivalAppeal: rivalAppeal, liveBranches: liveBranches, DIFFICULTY: DIFFICULTY, canOpen: canOpen, forecastSite: forecastSite, allocate: allocate, takenSites: takenSites, profitDays: profitDays, ROUTE: ROUTE, CHAIN: CHAIN, setShift: setShift, shiftHours: shiftHours, SHIFTS: SHIFTS, buyEquipment: buyEquipment, setShopName: setShopName, setTutorial: setTutorial, SAVE_SCHEMA: SAVE_SCHEMA, missingRefs: missingRefs, canBuyEquipment: canBuyEquipment, layoutItems: layoutItems, layoutProblem: layoutProblem, footprint: footprint, canPlace: canPlace, moveEquipment: moveEquipment, canSellEquipment: canSellEquipment, layoutW: layoutW, nextExpansion: nextExpansion, canExpand: canExpand, expandStore: expandStore, rentAdd: rentAdd, sellEquipment: sellEquipment, LAYOUT: LAY, save: save, load: load, engine: eng, getRecipe: getRecipe, district: district, site: site0, store: store0, TICK: TICK,
       getSet: getSet, setPrice: setPrice, setActive: setActive, retireItem: retireItem, registerSet: registerSet, setsUsing: setsUsing, previewSetAppeal: previewSetAppeal, requiredEquipment: requiredEquipment,
       calendar: calendar, dayOf: dayOf, fairSchedule: fairSchedule, fairItems: fairItems, eventDef: eventDef, missionProgress: missionProgress, eventPt: eventPt, announceFair: announceFair, cancelFair: cancelFair, takeNotice: takeNotice, eventVisitorMult: eventVisitorMult, EVENTS: EV
     };

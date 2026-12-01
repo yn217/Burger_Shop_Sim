@@ -13,7 +13,7 @@
   var SIZE = { grill: "2×1", fryer: "2×1", worktop: "2×1", seats: "2×2" };
   var EQ = { sel: "grill", view: "list", pick: null };
 
-  /* ---------- 配置図: the small store's 12×8 tile layout (map_and_store_layout.md §3) ----------
+  /* ---------- 配置図: the small store's 12×8 tile layout (wider after 店舗拡張: S.layoutW columns) (map_and_store_layout.md §3) ----------
      2:1 isometric, tile(x,y) → screen((x−y)·W/2, (x+y)·H/2) with W:H = 2:1, scaled to the panel. Zones: kitchen y=0–2,
      staff aisle y=3, customer area y=4–7; entrance (0,4), register (4,4), pick-up (5,4). Units sit where the sim's layout
      says (S.layoutItems(), rules in sim.js layoutProblem). While planning, pick a unit and click a tile to move it there,
@@ -21,6 +21,16 @@
   var EQ_COLOR = { grill: "#6d6a68", fryer: "#8d8a86", toaster: "#b9a58a", worktop: "#c9c2b6", drink_machine: "#4f7fb0", fridge: "#d9e3ea", freezer: "#bcd3e6",
     packaging: "#d8b27a", register: "#c4301f", seats: "#a8743f", blender: "#e58fb0", soup_warmer: "#c9883a", oven: "#7a4a2a" };
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * k))); }); return "rgb(" + c.join(",") + ")"; }
+  function expandInfo(S) {
+    var nx = S.nextExpansion();
+    return '<div class="mg-kv"><span>店の広さ</span><b>' + S.layoutW() + "×8タイル" + (S.rentAdd() ? "（賃料 +" + fmtYen(S.rentAdd()) + "/月）" : "") + "</b></div>" +
+      (nx ? '<p class="mg-note" style="position:static;margin-top:6px">置き場所が足りないときは店を ' + nx.w + "列に広げられます（" + fmtYen(nx.cost_yen) + "・賃料 +" + fmtYen(nx.rent_add_yen_month) + "/月）。</p>" : '<p class="mg-note" style="position:static;margin-top:6px">これ以上は広げられません。</p>');
+  }
+  function expandButton(S) {
+    var nx = S.nextExpansion(); if (!nx) return "";
+    var why = S.canExpand();
+    return '<div class="mg-acts"><button class="btn-red" data-eqact="expand"' + (why ? ' disabled title="' + esc(why) + '"' : "") + ">店舗を拡張（" + fmtYen(nx.cost_yen) + "）</button></div>";
+  }
   function storeArtMissing() { // tiles / equipment still drawn as shapes
     var SA = M.storeArt || { tiles: {}, equipment: {} }, out = [];
     ["kitchen", "aisle", "dining"].forEach(function (z) { if (!SA.tiles[z]) out.push("床（" + z + "）"); });
@@ -28,18 +38,18 @@
     return out;
   }
   function layoutSvg() {
-    var W = 96, H = 48, ox = 8 * W / 2 + 40, oy = 90, JA = App.JA_EQ || {};
+    var GW = sim().layoutW(), W = 96, H = 48, ox = 8 * W / 2 + 40, oy = 90, JA = App.JA_EQ || {};
     function P(x, y) { return [ox + (x - y) * W / 2, oy + (x + y) * H / 2]; }
     function poly(pts, fill, extra) { return '<polygon points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="' + fill + '"' + (extra || "") + "/>"; }
     function txt(pt, t, col) { return '<text x="' + pt[0].toFixed(1) + '" y="' + (pt[1] + 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + col + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + esc(t) + "</text>"; }
     var g = "", wallH = 70;
-    g += poly([P(0, 0), P(12, 0), [P(12, 0)[0], P(12, 0)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#e9dcc4", ' stroke="#b89a70"');
+    g += poly([P(0, 0), P(GW, 0), [P(GW, 0)[0], P(GW, 0)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#e9dcc4", ' stroke="#b89a70"');
     g += poly([P(0, 0), P(0, 8), [P(0, 8)[0], P(0, 8)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#dccbad", ' stroke="#b89a70"');
     // Codex art (assets/asset_manifest.store.json) is 128×64 per tile; this panel draws tiles at W×H, so art scales by W/128.
     // Tiles are placed by tile_origin = P(x, y); equipment by foot_anchor = front floor vertex P(x+w, y+d).
     var SA = M.storeArt || { tiles: {}, equipment: {} }, k = W / 128;
     function img(a, px, py) { return '<image href="' + a.path + '" x="' + (px - a.ox * k).toFixed(1) + '" y="' + (py - a.oy * k).toFixed(1) + '" width="' + (a.w * k).toFixed(1) + '" height="' + (a.h * k).toFixed(1) + '"/>'; }
-    for (var y = 0; y < 8; y++) for (var x = 0; x < 12; x++) {
+    for (var y = 0; y < 8; y++) for (var x = 0; x < GW; x++) {
       var zk = y <= 2 ? "kitchen" : y === 3 ? "aisle" : "dining", ta = SA.tiles[zk];
       if (ta) { var o = P(x, y); g += img(ta, o[0], o[1]); continue; }
       var zone = y <= 2 ? ((x + y) % 2 ? "#cfd3d6" : "#c2c7cb") : y === 3 ? "#e6dfd2" : ((x + y) % 2 ? "#d9a86c" : "#cf9c5f");
@@ -47,7 +57,7 @@
     }
     // while a unit is picked: tint the tiles it can move to (its footprint's back corner on that tile, current turn)
     var S = sim(), pick = EQ.pick && S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0], planning = S.state.phase === "PLANNING";
-    for (var ty = 0; ty < 8; ty++) for (var tx = 0; tx < 12; tx++) {
+    for (var ty = 0; ty < 8; ty++) for (var tx = 0; tx < GW; tx++) {
       var ok = pick && planning && !S.canPlace(pick.uid, tx, ty, pick.rot);
       g += poly([P(tx, ty), P(tx + 1, ty), P(tx + 1, ty + 1), P(tx, ty + 1)], ok ? "rgba(80,200,90,.38)" : "rgba(0,0,0,0)", ' data-tile="' + tx + "," + ty + '" style="cursor:' + (pick ? "pointer" : "default") + '"' + (ok ? ' stroke="#2f8f3a" stroke-width="1.5"' : ""));
     }
@@ -77,7 +87,7 @@
       g += '<g data-uid="' + it.uid + '" style="cursor:pointer' + (on ? ";filter:drop-shadow(0 0 6px #ffd34a) drop-shadow(0 0 2px #c4301f)" : "") + '">' + block(it.id, it.x, it.y, it.w, it.d, it.id === "seats" ? 18 : it.id === "register" ? 34 : 30, (JA[it.id] || it.id).replace(/（.*/, "")) + "</g>";
     });
     g += txt(P(0.5, 4.5), "入口", "#2f6f2a") + txt(P(5.5, 4.5), "受取", "#3b2414") + txt(P(6, 3.5), "スタッフ通路", "#6b5a48");
-    return '<svg class="eq-iso" viewBox="0 0 1060 600" aria-label="店内配置図">' + g + "</svg>";
+    return '<svg class="eq-iso" viewBox="0 0 ' + Math.max(1060, Math.ceil(ox + GW * W / 2 + 40)) + ' 600" preserveAspectRatio="xMidYMin meet" aria-label="店内配置図">' + g + "</svg>";
   }
 
   function capacity(e) {
@@ -105,7 +115,7 @@
     // table
     var tabs = '<span class="eq-tabs"><button data-eqview="list" class="' + (EQ.view === "list" ? "on" : "") + '">一覧</button><button data-eqview="layout" class="' + (EQ.view === "layout" ? "on" : "") + '">配置図</button></span>';
     if (EQ.view === "layout") {
-      h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（小型店 12×8タイル・設備 ' + units + " 台）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
+      h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（' + (S.state.expandStep ? "拡張済み " : "小型店 ") + S.layoutW() + "×8タイル・設備 " + units + " 台）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
         '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i style="background:rgba(80,200,90,.6)"></i>選んだ設備を置けるマス' + (storeArtMissing().length ? '<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています：' + storeArtMissing().join("・") + '">仮画像（図形で表示）</span>' : "") + '</p></div></div>';
     } else {
     h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
@@ -126,8 +136,8 @@
         (pk ? '<div class="mg-kv"><span>位置</span><b>(' + pk.x + ", " + pk.y + ")　" + fpk[0] + "×" + fpk[1] + (pk.rot ? "（回転）" : "") + "</b></div>" +
           '<div class="mg-kv"><span>能力</span><b>' + capacity(e) + "</b></div>" +
           '<p class="mg-note" style="position:static;margin-top:8px">' + (!plan ? "営業中は動かせません。閉店後の計画中に配置換えできます。" : pk.id === "register" ? "レジの位置は固定です。" : "緑のマスをクリックするとそこへ移動します。") + "</p>"
-          : '<p class="mg-note" style="position:static">配置図の設備をクリックして選んでください。選ぶと置けるマスが緑になります。</p>') +
-        "</div>" + (pk ? '<div class="mg-acts"><button class="btn-cream" data-eqact="rot"' + (!plan || pk.id === "register" ? " disabled" : "") + '>回転</button><button class="btn-cream" data-eqact="sell"' + (sw ? ' disabled title="' + esc(sw) + '"' : "") + ">売却（" + fmtYen(Math.round(e.price_yen * S.LAYOUT.sell_refund)) + "）</button><button class=\"btn-cream\" data-eqact=\"none\">選択解除</button></div>" : "") + "</div>";
+          : '<p class="mg-note" style="position:static">配置図の設備をクリックして選んでください。選ぶと置けるマスが緑になります。</p>' + expandInfo(S)) +
+        "</div>" + (!pk ? expandButton(S) : "") + (pk ? '<div class="mg-acts"><button class="btn-cream" data-eqact="rot"' + (!plan || pk.id === "register" ? " disabled" : "") + '>回転</button><button class="btn-cream" data-eqact="sell"' + (sw ? ' disabled title="' + esc(sw) + '"' : "") + ">売却（" + fmtYen(Math.round(e.price_yen * S.LAYOUT.sell_refund)) + "）</button><button class=\"btn-cream\" data-eqact=\"none\">選択解除</button></div>" : "") + "</div>";
     } else {
     h += '<div class="mg-panel abs" ' + box(1130, 146, 518, 330) + '><div class="mg-hd">' + esc(JA[e.id] || e.id) + '</div><div class="eq-in">' +
       '<div class="mg-kv"><span>用途</span><b>' + esc(USE_JA[e.id] || "") + "</b></div>" +
@@ -169,6 +179,13 @@
         build(); return;
       }
       var act = ev.target.closest("[data-eqact]");
+      if (act && !act.disabled && act.dataset.eqact === "expand") {
+        var nx = S.nextExpansion(); if (!nx) return;
+        App.confirm("店舗の拡張", "店を " + S.layoutW() + "列 → " + nx.w + "列 に広げます（入口・レジ・受取口はそのまま）。\n費用 " + fmtYen(nx.cost_yen) + "\n賃料 +" + fmtYen(nx.rent_add_yen_month) + "/月（毎日の賃料に反映）", "拡張する", function () {
+          var r = S.expandStore(); if (!r.ok) App.toast(r.reason); else { App.toast("店を " + r.w + "列に広げました"); G.notify(); } build();
+        });
+        return;
+      }
       if (act && !act.disabled) {
         var pk = S.layoutItems().filter(function (q) { return q.uid === EQ.pick; })[0];
         if (act.dataset.eqact === "none" || !pk) { EQ.pick = null; build(); return; }

@@ -1071,7 +1071,22 @@
         5
       ]
     ],
-    "sell_refund": 0.5
+    "sell_refund": 0.5,
+    "expansions": [
+      {
+        "w": 14,
+        "cost_yen": 1200000,
+        "rent_add_yen_month": 30000,
+        "label_ja": "店舗拡張（14列）"
+      },
+      {
+        "w": 16,
+        "cost_yen": 1800000,
+        "rent_add_yen_month": 40000,
+        "label_ja": "店舗拡張（16列）"
+      }
+    ],
+    "expansion_note": "spec gap (map_and_store_layout.md §3「満杯時は拡張」): widen the main store in place by 2 columns per step; entrance, register, pick-up and the zones stay put. Rent additions are cumulative."
   },
   "initial_store": {
     "site_id": "west_01",

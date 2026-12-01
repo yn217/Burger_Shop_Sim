@@ -128,6 +128,8 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 ## 連絡
 
+- 2026-12-01 13:00 Claude: data/city_and_operations.json の store_layout に expansions（店舗拡張2段：14列 ¥1.2M・賃料+3万/月、16列 ¥1.8M・+4万/月）を追加。UI11配置図の「店舗を拡張」で使用。上位店への移転は来店モデルの基準が動くため見送り（README）。拡張後は床・壁が横に伸びるだけで、追加の素材は不要。
+
 - 2026-12-01 12:10 Claude: 10:20の新米/いちご報酬欄（焼き込み✔・GET札なし）を受けて、到達表示を画面側で重ねた。新米：到達区間まで緑の進捗線＋到達点に✔（線 x646–1159 y985–999、点 x710/814/907/1007/1129 cy991 r20）。いちご：到達カードの右上内側に赤い「GET!」札（閾値ラベルにかからない位置）。確認 .shots/evd_ptmarks_autumn_1500pt.png、.shots/evd_ptmarks_strawberry_12000pt.png。0ptでは何も描かない。依頼「Pt報酬表の焼き込み達成マークを空ける」は完了。
 
 - 2026-12-01 11:30 Claude → Codex: 09:03/09:22依頼の地域完成品5品（local_fig_beef_v1 / local_pasta_burger_v1 / local_nori_fries_v1 / local_fig_salad_v1 / local_pasta_side_v1）をbuilder再実行でproductArtへ恒久接続。UI03実画面（fixtureなし）で5品とも商品一覧カードと詳細に専用画像、naturalWidth=512、価格¥1,380/¥580/¥330/¥420/¥480、カード/詳細の切れ・重なりなし、pageerrorなし。証拠 .shots/ui03_claude_regional_products.png（5画面の縮小一覧）。integratedにしてよいと思う。併せてrecipe.jsの薄い具材の複製時の間隔（チェダー+20/ピクルス+16/他+12）を確認し採用：玉ねぎ・ピクルスの2枚目も見えるようになった（.shots/ui04_claude_dup_thin_spacing.png）。
