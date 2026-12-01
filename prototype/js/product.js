@@ -216,7 +216,7 @@
       var lock = !S.isUnlocked(id);
       return id === e.main ? '<span class="pd-chip on">' + esc(ing(id).name_ja) + "</span>" : '<button class="pd-chip' + (lock ? " lock" : "") + '"' + (lock ? ' disabled title="未解放"' : ' data-emain="' + id + '"') + ">" + (lock ? "🔒" : "") + esc(ing(id).name_ja) + "</button>";
     }).join("") : '<span class="pd-chip on">' + esc(ing(e.main).name_ja) + "</span>") +
-      '<span class="pd-step"><button data-emq="-1" aria-label="減らす">−</button><em>' + q(e.main, e.mq) + '</em><button data-emq="1" aria-label="増やす">＋</button></span><small class="pd-rg">' + T.main.min + "〜" + T.main.max + unitJa(e.main) + "</small></div></div>";
+      '<span class="pd-step"><button data-emq="-1" aria-label="減らす">−</button><em>' + q(e.main, e.mq) + '</em><button data-emq="1" aria-label="増やす">＋</button></span><small class="pd-rg">' + T.main.min + "〜" + T.main.max + unitJa(e.main) + (drinkSize(T, cur.rec) ? "・" + drinkSize(T, cur.rec) + "サイズ" : "") + "</small></div></div>";
     T.slots.forEach(function (s) {
       h += '<div class="pd-erow"><b>' + esc(s.ja) + "<small>" + (s.required ? "必須" : "0〜" + s.max + "種") + '</small></b><div class="pd-chips">';
       s.ids.forEach(function (id) {
@@ -276,10 +276,24 @@
   var ART = { fries_v1: "fries_classic.png", bucket_fries_v1: "fries_bucket.png", choco_fries_v1: "fries_chocolate.png", nuggets_v1: "nuggets_bbq.png", onion_rings_v1: "onion_rings.png", salad_v1: "salad_mayo.png", corn_soup_v1: "corn_soup.png",
     cola_v1: "cola.png", orange_v1: "orange_juice.png", melon_v1: "melon_soda.png", coffee_v1: "coffee.png", shake_v1: "shake_strawberry_plain.png", sundae_v1: "sundae.png", donut_sweet_v1: "donut_chocolate.png", strawberry_pie_v1: "strawberry_pie.png" };
   // a picture only when it shows exactly this recipe (Codex: no mismatched images); otherwise the 準備中 card
+  function drinkSize(T, rec) {
+    if (T.category !== "drink" || T.id === "drink_shake") return null;
+    var r = rec.parts[0].quantity / ing(rec.parts[0].ingredient_id).portion_quantity;
+    return r <= 0.8 ? "S" : r <= 1.4 ? "M" : "L";
+  }
   function heroSrc(cur) {
     if (cur.hit) return ART[cur.hit] ? "assets/products/" + ART[cur.hit] : (M.productArt && M.productArt[cur.hit]) || null;
     var s = sig(cur.rec.parts), P2 = function (a) { return sig(a.map(function (x) { return { ingredient_id: x[0], quantity: x[1], method_id: x[2] }; })); };
     if (cur.T.id === "side_fries" && s === P2([["potato", 100, "fry"], ["salt", 1, "ready"], ["hot_sauce", 5, "ready"], ["cheddar", 1, "ready"]])) return "assets/products/" + (cur.rec.cut === "thick" ? "fries_wedges.png" : "fries_thin.png");
+    // non-shake drinks (UI05 drink-art contract, Codex 19:31/20:04): S/M/L follow the main quantity against one standard
+    // portion (≤0.8× S, ≤1.4× M, above L). Same recipe as a master drink except the volume → that drink's picture in its
+    // own vessel, drawn smaller / larger with an S/M/L badge; anything else stays on the 準備中 card.
+    var ds = drinkSize(cur.T, cur.rec);
+    if (ds) {
+      var b = POOL.filter(function (r) { return r.template_id === cur.T.id && r.parts[0].ingredient_id === cur.rec.parts[0].ingredient_id && sig([Object.assign({}, cur.rec.parts[0], { quantity: r.parts[0].quantity })].concat(cur.rec.parts.slice(1))) === sig(r.parts); })[0];
+      var bsrc = b && (ART[b.id] ? "assets/products/" + ART[b.id] : M.productArt && M.productArt[b.id]);
+      if (bsrc) return { src: bsrc, scale: { S: 0.82, M: 1, L: 1.14 }[ds], badge: ds };
+    }
     if (cur.T.id === "drink_shake") { var hit = null; [[200, "shake_strawberry.png"], [150, "shake_strawberry_300ml_v3.png"], [280, "shake_strawberry_560ml_v2.png"]].forEach(function (z) { if (s === P2([["milk", z[0], "blend"], ["vanilla_ice", 80, "ready"], ["strawberry", 30, "raw"], ["whipped_cream", 30, "ready"]])) hit = "assets/products/" + z[1]; }); return hit; }
     return null;
   }
@@ -288,8 +302,8 @@
     if (!host) return;
     var items = [];
     if (!isCombo()) {
-      var cur = current(), src = heroSrc(cur), T = cur.T;
-      items.push({ src: src, alt: cur.name.replace("\n", ""), icon: ({ side: "🍟", drink: "🥤", dessert: "🍨" }[T.category]), label: src ? "" : "商品画像準備中" });
+      var cur = current(), hs = heroSrc(cur), src = hs && (hs.src || hs), T = cur.T;
+      items.push({ src: src, scale: hs && hs.scale, badge: hs && hs.badge, alt: cur.name.replace("\n", ""), icon: ({ side: "🍟", drink: "🥤", dessert: "🍨" }[T.category]), label: src ? "" : "商品画像準備中" });
     } else {
       var friesReady = P.fr.season === 0 && P.fr.sauce === 0;
       var friesClassic = P.fr.season === 1 && P.fr.sauce === 4 && P.fr.cut === 1;
@@ -302,7 +316,8 @@
       items.push({ src: shakeReady ? "assets/products/" + SHAKE_ART[P.sh.size] : null, alt: "ホイップクリーム入りストロベリーシェイク" + SHAKE.size[P.sh.size][1], icon: "🥤", label: "シェイク" });
     }
     host.innerHTML = items.map(function (it) {
-      if (it.src) return '<div style="flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center"><img src="' + it.src + '" alt="' + esc(it.alt) + '" style="display:block;width:100%;height:100%;object-fit:contain;padding:2px"></div>';
+      if (it.src) return '<div style="position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center"><img src="' + it.src + '" alt="' + esc(it.alt) + '" style="display:block;width:100%;height:100%;object-fit:contain;padding:2px' + (it.scale && it.scale !== 1 ? ";transform:scale(" + it.scale + ");transform-origin:50% 100%" : "") + '">' +
+        (it.badge ? '<b class="pd-size">' + it.badge + "</b>" : "") + "</div>";
       return '<div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:10px;background:rgba(255,255,255,.44);color:#78532b"><span aria-hidden="true" style="font-size:58px;line-height:1">' + it.icon + '</span><small style="font-size:14px;font-weight:800;text-align:center">' + it.label + '</small></div>';
     }).join("");
   }

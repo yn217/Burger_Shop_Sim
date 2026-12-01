@@ -1,5 +1,8 @@
-/* UI11 設備・改装 (ui_and_screen_flow.md: 設備能力と価格、空き枠、購入、配置、必要設備警告).
- * No registered mockup: same look as UI03/14/16 (manage.css). Numbers come from data/city_and_operations.json and the sim. */
+/* UI11 設備・改装 (ui_and_screen_flow.md: 設備能力と価格、空き枠、購入、配置、必要設備警告) — 11_equipment_renovation.png.
+ * The mockup is the plate (placeholder/plate_equipment.jpg: frames, title, tiles, panel headers, back button); values,
+ * the list / layout toggle and every panel body are HTML on top. The mockup's rendered room is covered: the floor plan is
+ * drawn from the sim (12×8, wider after 店舗拡張) with the delivered tile / equipment art, so bought, moved and sold units
+ * are never doubled by baked ones (Codex 2026-12-01 19:50). Numbers come from data/city_and_operations.json and the sim. */
 (function () {
   "use strict";
   var $ = App.$, esc = App.esc, box = App.box, fmtYen = App.fmtYen, G = App.game, M = window.BURGER_MASTER;
@@ -43,8 +46,13 @@
     function poly(pts, fill, extra) { return '<polygon points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="' + fill + '"' + (extra || "") + "/>"; }
     function txt(pt, t, col) { return '<text x="' + pt[0].toFixed(1) + '" y="' + (pt[1] + 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + col + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + esc(t) + "</text>"; }
     var g = "", wallH = 70;
-    g += poly([P(0, 0), P(GW, 0), [P(GW, 0)[0], P(GW, 0)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#e9dcc4", ' stroke="#b89a70"');
-    g += poly([P(0, 0), P(0, 8), [P(0, 8)[0], P(0, 8)[1] - wallH], [P(0, 0)[0], P(0, 0)[1] - wallH]], "#dccbad", ' stroke="#b89a70"');
+    var up = function (q, h) { return [q[0], q[1] - h]; }, wb = 26;
+    g += poly([P(0, 0), P(GW, 0), up(P(GW, 0), wallH), up(P(0, 0), wallH)], "#3e5a3c", ' stroke="#2a3d28"');
+    g += poly([P(0, 0), P(GW, 0), up(P(GW, 0), wb), up(P(0, 0), wb)], "#7a4a26", ' stroke="#4e2c14"');
+    for (var lx = 1; lx < GW; lx += 2) { var lp = up(P(lx, 0), wallH - 14); g += '<circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="4" fill="#ffd98a"/><circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="11" fill="rgba(255,214,130,.25)"/>'; }
+    g += poly([P(0, 0), P(0, 8), up(P(0, 8), wallH), up(P(0, 0), wallH)], "#8a5530", ' stroke="#4e2c14"');
+    for (var sy = 0.25; sy < 8; sy += 0.25) { var s0 = P(0, sy), s1 = up(P(0, sy), wallH); g += '<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + s1[0].toFixed(1) + '" y2="' + s1[1].toFixed(1) + '" stroke="#6a3c1e" stroke-width="1"/>'; }
+    g += '<polyline points="' + [up(P(0, 8), wallH), up(P(0, 0), wallH), up(P(GW, 0), wallH)].map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#4e2c14" stroke-width="7" stroke-linejoin="round"/>';
     // Codex art (assets/asset_manifest.store.json) is 128×64 per tile; this panel draws tiles at W×H, so art scales by W/128.
     // Tiles are placed by tile_origin = P(x, y); equipment by foot_anchor = front floor vertex P(x+w, y+d).
     var SA = M.storeArt || { tiles: {}, equipment: {} }, k = W / 128;
@@ -61,6 +69,9 @@
       var ok = pick && planning && !S.canPlace(pick.uid, tx, ty, pick.rot);
       g += poly([P(tx, ty), P(tx + 1, ty), P(tx + 1, ty + 1), P(tx, ty + 1)], ok ? "rgba(80,200,90,.38)" : "rgba(0,0,0,0)", ' data-tile="' + tx + "," + ty + '" style="cursor:' + (pick ? "pointer" : "default") + '"' + (ok ? ' stroke="#2f8f3a" stroke-width="1.5"' : ""));
     }
+    var r0 = P(7, 4), r1 = P(GW, 4);
+    g += '<line x1="' + r0[0].toFixed(1) + '" y1="' + (r0[1] - 22).toFixed(1) + '" x2="' + r1[0].toFixed(1) + '" y2="' + (r1[1] - 22).toFixed(1) + '" stroke="#c99a3a" stroke-width="4" stroke-linecap="round" pointer-events="none"/>';
+    for (var rx = 7; rx <= GW; rx += 1) { var rp = P(rx, 4); g += '<line x1="' + rp[0].toFixed(1) + '" y1="' + rp[1].toFixed(1) + '" x2="' + rp[0].toFixed(1) + '" y2="' + (rp[1] - 22).toFixed(1) + '" stroke="#a87a2a" stroke-width="2.5" pointer-events="none"/>'; }
     function block(id, x, y, w, d, hgt, label, dashed) {
       var base = [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], mid = P(x + w / 2, y + d / 2);
       if (dashed) return poly(base, "rgba(255,255,255,.35)", ' stroke="#c4301f" stroke-width="2.5" stroke-dasharray="8 6"') + txt(mid, label, "#c4301f");
@@ -107,18 +118,18 @@
   function nameOf(id) { var r = sim().getRecipe(id) || sim().getSet(id); return r ? r.name_ja : id; }
 
   function build() {
-    var S = sim(), st = S.state, JA = App.JA_EQ || {}, units = S.layoutItems().length, h = "";
-    h += '<div class="mg-title abs" ' + box(24, 74, 420, 56) + ">設備・改装</div>";
-    h += '<div class="mg-tile abs" ' + box(470, 74, 230, 60) + "><span>設置台数</span><b>" + units + " 台</b></div>";
-    h += '<div class="mg-tile abs" ' + box(712, 74, 260, 60) + "><span>資金</span><b>¥" + Math.round(st.cash).toLocaleString("ja-JP") + "</b></div>";
-    h += '<p class="mg-note abs" style="left:990px;top:76px;width:650px;bottom:auto;color:#f3e3c2;font-weight:700">購入・配置換え・売却は営業前だけ。買った設備は空いた場所に置かれ、配置図で設備を選んで緑のマスをクリックすると移動します。</p>';
+    var S = sim(), st = S.state, JA = App.JA_EQ || {}, units = S.layoutItems().length, h = App.plate("equipment", 0);
+    h += '<div class="mg-title abs" ' + box(24, 28, 424, 74) + ">設備・改装</div>";
+    h += '<div class="mg-tile abs" ' + box(468, 30, 256, 72) + "><span>設置台数</span><b>" + units + " 台</b></div>";
+    h += '<div class="mg-tile abs" ' + box(740, 30, 258, 72) + "><span>資金</span><b>¥" + Math.round(st.cash).toLocaleString("ja-JP") + "</b></div>";
+    h += '<p class="mg-note abs eq-strip" style="left:1030px;top:40px;width:604px;height:56px;bottom:auto">購入・配置換え・売却は営業前だけ。買った設備は空いた場所に置かれ、配置図で設備を選んで緑のマスをクリックすると移動します。</p>';
     // table
     var tabs = '<span class="eq-tabs"><button data-eqview="list" class="' + (EQ.view === "list" ? "on" : "") + '">一覧</button><button data-eqview="layout" class="' + (EQ.view === "layout" ? "on" : "") + '">配置図</button></span>';
     if (EQ.view === "layout") {
-      h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">店内配置図（' + (S.state.expandStep ? "拡張済み " : "小型店 ") + S.layoutW() + "×8タイル・設備 " + units + " 台）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
+      h += '<div class="mg-panel abs" ' + box(16, 125, 1106, 732) + '><div class="mg-hd">店内配置図（' + (S.state.expandStep ? "拡張 " : "") + S.layoutW() + "×8・" + units + "台）" + tabs + '</div><div class="eq-isowrap">' + layoutSvg() +
         '<p class="eq-legend"><i style="background:#c2c7cb"></i>厨房<i style="background:#e6dfd2"></i>スタッフ通路<i style="background:#cf9c5f"></i>客席エリア<i style="background:rgba(80,200,90,.6)"></i>選んだ設備を置けるマス' + (storeArtMissing().length ? '<span class="ph-tag static" title="正式な店舗タイル・設備画像が未納品のため、図形で仮表示しています：' + storeArtMissing().join("・") + '">仮画像（図形で表示）</span>' : "") + '</p></div></div>';
     } else {
-    h += '<div class="mg-panel abs" ' + box(24, 146, 1090, 700) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
+    h += '<div class="mg-panel abs" ' + box(16, 125, 1106, 732) + '><div class="mg-hd">設備一覧（能力・価格・設置数）' + tabs + '</div><div class="eq-list">';
     h += '<div class="eq-row eq-head"><span class="n">設備</span><span class="u">用途</span><span class="c">能力</span><span class="z">大きさ</span><span class="p">価格</span><span class="k">設置</span><span class="b"></span></div>';
     M.city.equipment.forEach(function (e) {
       var n = st.equipment[e.id] || 0, why = S.canBuyEquipment(e.id), need = usedBy(e.id).length;
@@ -132,14 +143,14 @@
     var e = M.city.equipment.filter(function (x) { return x.id === EQ.sel; })[0], users = usedBy(EQ.sel), why = S.canBuyEquipment(EQ.sel);
     if (EQ.view === "layout") {
       var sw = pk ? S.canSellEquipment(pk.uid) : null, plan = st.phase === "PLANNING", fpk = pk ? S.footprint(pk.id, pk.rot) : null;
-      h += '<div class="mg-panel abs" ' + box(1130, 146, 518, 330) + '><div class="mg-hd">' + (pk ? esc(JA[pk.id] || pk.id) + "（選択中）" : "配置換え") + '</div><div class="eq-in">' +
+      h += '<div class="mg-panel abs" ' + box(1138, 125, 518, 357) + '><div class="mg-hd">' + (pk ? esc(JA[pk.id] || pk.id) + "（選択中）" : "配置換え") + '</div><div class="eq-in">' +
         (pk ? '<div class="mg-kv"><span>位置</span><b>(' + pk.x + ", " + pk.y + ")　" + fpk[0] + "×" + fpk[1] + (pk.rot ? "（回転）" : "") + "</b></div>" +
           '<div class="mg-kv"><span>能力</span><b>' + capacity(e) + "</b></div>" +
           '<p class="mg-note" style="position:static;margin-top:8px">' + (!plan ? "営業中は動かせません。閉店後の計画中に配置換えできます。" : pk.id === "register" ? "レジの位置は固定です。" : "緑のマスをクリックするとそこへ移動します。") + "</p>"
           : '<p class="mg-note" style="position:static">配置図の設備をクリックして選んでください。選ぶと置けるマスが緑になります。</p>' + expandInfo(S)) +
         "</div>" + (!pk ? expandButton(S) : "") + (pk ? '<div class="mg-acts"><button class="btn-cream" data-eqact="rot"' + (!plan || pk.id === "register" ? " disabled" : "") + '>回転</button><button class="btn-cream" data-eqact="sell"' + (sw ? ' disabled title="' + esc(sw) + '"' : "") + ">売却（" + fmtYen(Math.round(e.price_yen * S.LAYOUT.sell_refund)) + "）</button><button class=\"btn-cream\" data-eqact=\"none\">選択解除</button></div>" : "") + "</div>";
     } else {
-    h += '<div class="mg-panel abs" ' + box(1130, 146, 518, 330) + '><div class="mg-hd">' + esc(JA[e.id] || e.id) + '</div><div class="eq-in">' +
+    h += '<div class="mg-panel abs" ' + box(1138, 125, 518, 357) + '><div class="mg-hd">' + esc(JA[e.id] || e.id) + '</div><div class="eq-in">' +
       '<div class="mg-kv"><span>用途</span><b>' + esc(USE_JA[e.id] || "") + "</b></div>" +
       '<div class="mg-kv"><span>能力</span><b>' + capacity(e) + "</b></div>" +
       '<div class="mg-kv"><span>設置数</span><b>' + (st.equipment[e.id] || 0) + "台</b></div>" +
@@ -148,11 +159,11 @@
       '<div class="mg-acts"><button class="btn-red" data-buy="' + e.id + '"' + (why ? " disabled" : "") + ">" + fmtYen(e.price_yen) + " で購入</button></div></div>";
     }
     var bl = blocked();
-    h += '<div class="mg-panel abs" ' + box(1130, 490, 518, 356) + '><div class="mg-hd">必要設備の警告</div><div class="eq-in">';
+    h += '<div class="mg-panel abs" ' + box(1138, 500, 518, 357) + '><div class="mg-hd">必要設備の警告</div><div class="eq-in">';
     h += bl.length ? bl.map(function (x) { return '<div class="mg-kv warn"><span>⚠ ' + esc(nameOf(x.m.id)) + "</span><b>" + x.miss.map(function (k) { return JA[k] || k; }).join("・") + "がありません</b></div>"; }).join("")
       : '<p class="mg-note" style="position:static">メニューの商品はすべて今の設備で作れます。</p>';
     h += "</div></div>";
-    h += '<button class="btn-cream btn-bottom abs" ' + box(16, 862, 178, 56) + ' data-go="dashboard"><span style="font-size:32px">‹</span>戻る</button>';
+    h += '<button class="btn-cream btn-bottom abs" ' + box(16, 875, 190, 50) + ' data-go="dashboard"><span style="font-size:32px">‹</span>戻る</button>';
     $("#view-equipment").innerHTML = h;
   }
   function buy(id) {
@@ -166,7 +177,7 @@
   }
   App.init.push(function () {
     var s = document.getElementById("view-equipment");
-    if (!s) { s = document.createElement("section"); s.id = "view-equipment"; s.className = "screen view hidden mg-view"; s.dataset.chrome = "dark"; document.getElementById("toast").before(s); }
+    if (!s) { s = document.createElement("section"); s.id = "view-equipment"; s.className = "screen view hidden mg-view eq-plate"; document.getElementById("toast").before(s); }
     s.addEventListener("click", function (ev) {
       var v = ev.target.closest("[data-eqview]"); if (v) { EQ.view = v.dataset.eqview; build(); return; }
       var b = ev.target.closest("[data-buy]"); if (b) { if (!b.disabled) buy(b.dataset.buy); return; }
