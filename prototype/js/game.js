@@ -124,6 +124,8 @@
       ["音量 " + P.volume + "%", function () { cycle("volume", [0, 50, 100]); }, "btn-cream"],
       ["演出 " + EFFECT[P.effect].replace(/（.*/, ""), function () { cycle("effect", ["normal", "fast", "off"]); }, "btn-cream"],
       ["表示 " + DISPLAY[P.display].replace(/（.*|\s.*/, ""), function () { cycle("display", ["fit", "fit_small", "native"]); }, "btn-cream"],
+      "-",
+      ["閉じる", null, "btn-cream"],
       ["タイトルへ", function () { App.show("title"); }, "btn-cream"],
       ["ロード", function () { App.modal("ロードする枠", "どの枠を読み込みますか？", [["1", function () { loadSlot("1"); }, "btn-cream"], ["2", function () { loadSlot("2"); }, "btn-cream"], ["3", function () { loadSlot("3"); }, "btn-cream"], ["自動", function () { loadSlot("auto"); }, "btn-cream"]]); }, "btn-cream"],
       ["保存", function () {

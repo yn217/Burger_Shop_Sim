@@ -89,7 +89,9 @@
   function modal(title, body, actions) {
     $("#modal-title").textContent = title; $("#modal-body").textContent = body;
     var row = $("#modal-actions"); row.innerHTML = "";
+    row.classList.toggle("many", (actions || []).length > 4); // e.g. UI17 settings: smaller buttons that wrap onto two rows
     (actions || [["閉じる", null, "btn-cream"]]).forEach(function (a) {
+      if (a === "-") return row.appendChild(el("i", "row-br", "")); // line break between button groups
       var b = el("button", a[2] || "btn-cream", esc(a[0]));
       b.addEventListener("click", function () { closeModal(); if (a[1]) a[1](); });
       row.appendChild(b);
