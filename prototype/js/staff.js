@@ -19,6 +19,7 @@
     shift: ["早中中休早遅遅", "中中休早中中休", "早休中中中早中", "遅遅中早休中遅", "中早早休遅遅中", "休遅早中中休早", "中中遅遅早中休", "早早中中中早早"].map(function (r) { return r.split(""); })
   };
   App.staffData = ST;
+  var PORTRAIT = { "山内 かなで": "assets/character/koharu_rikka_staff_portrait.png" };
   var ROWS = [[287, 353], [360, 425], [430, 492], [498, 562], [568, 632], [636, 700], [703, 765], [770, 830]];
   var COLS = [1112, 1189, 1266, 1343, 1420, 1497, 1574], CW = 74;
   var SHIFT_STYLE = { 早: "#8fd06a", 中: "#f7c45a", 遅: "#c4a2ea", 通: "#f19a6a", 休: "#e0dcd2" };
@@ -118,7 +119,9 @@
   }
   function renderProfile() {
     var s = ST.staff[ST.sel], h = "";
-    if (ST.sel !== 0) h += '<div class="abs st-portrait" ' + box(418, 234, 194, 214) + '><img src="placeholder/staff_face_' + ST.sel + '.png" alt=""></div>';
+    // portraits follow the person, not the row number (Codex 13:12): Codex art by name, else the placeholder face of rows 1–7
+    var art = PORTRAIT[s.name] || (ST.sel !== 0 ? "placeholder/staff_face_" + ST.sel + ".png" : null);
+    if (art) h += '<div class="abs st-portrait" ' + box(418, 234, 194, 214) + '><img src="' + art + '" alt="' + esc(s.name) + '"></div>';
     h += tx(624, 232, 190, 40, s.name, "", "font-size:30px;font-weight:900") + tx(812, 236, 78, 34, "Lv." + s.lv, "r", "font-size:27px;font-weight:900");
     h += '<span class="abs st-role big" ' + bx(626, 279, 192, 34, "background:" + ROLE[s.role][0]) + ">" + ROLE[s.role][1] + " " + s.role + "スタッフ</span>";
     h += tx(636, 332, 250, 66, esc(s.desc).replace("\n", "<br>"), "col", "font-size:16.5px;line-height:1.7;font-weight:700");

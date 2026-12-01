@@ -150,8 +150,10 @@
       var friesSrc = friesReady ? (P.fr.cut === 0 ? "assets/products/fries_wedges.png" : "assets/products/fries_thin.png") : friesClassic ? "assets/products/fries_classic.png" : null;
       var friesAlt = friesClassic ? "塩のみの細切りフライドポテト" : P.fr.cut === 0 ? "スパイシーウェッジポテト チーズソース" : "スパイシー細切りポテト チーズソース";
       items.push({ src: friesSrc, alt: friesAlt, icon: "🍟", label: "ポテト" });
-      var shakeReady = P.sh.fruit === 0 && P.sh.cream === 0 && P.sh.cup === 0 && P.sh.size === 0;
-      items.push({ src: shakeReady ? "assets/products/shake_strawberry.png" : null, alt: "ホイップクリーム入りストロベリーシェイク", icon: "🥤", label: "シェイク" });
+      // strawberry + whip in the standard cup: one picture per size (SHAKE.size order M / S / L; Codex 13:58 — S v2 rejected)
+      var shakeReady = P.sh.fruit === 0 && P.sh.cream === 0 && P.sh.cup === 0;
+      var SHAKE_ART = ["shake_strawberry.png", "shake_strawberry_300ml_v3.png", "shake_strawberry_560ml_v2.png"];
+      items.push({ src: shakeReady ? "assets/products/" + SHAKE_ART[P.sh.size] : null, alt: "ホイップクリーム入りストロベリーシェイク" + SHAKE.size[P.sh.size][1], icon: "🥤", label: "シェイク" });
     } else if (P.tpl === 6) {
       // The base shake_v1 recipe has strawberry and vanilla ice, but no whipped cream.
       items.push({ src: "assets/products/shake_strawberry_plain.png", alt: "ホイップクリームなしのストロベリーシェイク", icon: "🥤", label: "シェイク" });
