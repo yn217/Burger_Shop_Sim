@@ -1623,7 +1623,7 @@
       "variant": "layer_pose",
       "pose": "front_up",
       "path": "prototype/assets/ingredients/beef_patty_layer_front_up.png",
-      "source": "OpenAI ImageGen; camera-pose variant derived from the existing grilled beef patty layer sprite",
+      "source": "OpenAI ImageGen; raised near/front lip pose variant generated from the existing grilled beef patty layer sprite",
       "license": "AI-generated; verify applicable service terms before commercial release",
       "width": 512,
       "height": 89,
@@ -1643,8 +1643,8 @@
       ],
       "scale": 1,
       "status": "integrated",
-      "review_note": "Kept the original unrotated front_up pose after the user found a 180-degree rotation visually awkward. Verified in the actual five-patty UI04 stack at 1672x941; pose sequence remains front_down, front_down, side, front_up, front_up. Evidence: .shots/ui04_bun_width_and_patty_natural_pose_1672x941.png.",
-      "checksum": "809b637be6523ffc918dcafdebe9f49c39c092541d7771a9b1377a42e6966a28"
+      "review_note": "Accepted in the actual UI04 runtime. At 1672x941, the five-filling stack resolves bottom-to-top as front_down, front_down, side, front_up, front_up; a mixed stack with an upper front_up patty keeps the lettuce visible, maintains bun/ingredient contact, and has no stage clipping. The pose image decodes at naturalWidth=512/naturalHeight=89. No page errors or target HTTP errors; only the unrelated favicon.ico 404. Evidence: .shots/ui04_front_up_production_candidate2_1672x941.png and .shots/ui04_front_up_mixed_stack_candidate2_1672x941.png.",
+      "checksum": "8e25541aeb023b70939295776e7e7d994803341f18c2c16e1b18a38be0ea620f"
     }
   ]
 }
