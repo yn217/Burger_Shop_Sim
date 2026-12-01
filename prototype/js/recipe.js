@@ -379,7 +379,9 @@
         var h = x.art ? Math.max(1, x.art.bottom - x.art.top) : Math.max(10, x.ing.thickness_mm * (/^bun_/.test(x.ing.category) ? 5 : 3));
         var stepPx = i === 0 || i === expanded.length - 1 ? h : h * STAGE_FIT.squash;
         // Thin repeated slices need a little breathing room so two cheeses/pickles do not collapse into one edge.
-        if (i + 1 < expanded.length && expanded[i + 1].id === x.id && h <= 16) stepPx += 12;
+        if (i + 1 < expanded.length && expanded[i + 1].id === x.id && h <= 16) {
+          stepPx += x.id === "cheddar" ? 20 : x.id === "pickle" ? 16 : 12;
+        }
         return stepPx;
       }
       var rawHeight = expanded.reduce(function (sum, x, i) { return sum + step(x, i); }, 0);
@@ -528,7 +530,9 @@
     }
     function step(x, i) {
       var h = Math.max(1, x.art.bottom - x.art.top), stepPx = i === 0 || i === ex.length - 1 ? h : h * STAGE_FIT.squash;
-      if (i + 1 < ex.length && ex[i + 1].ing.id === x.ing.id && h <= 16) stepPx += 12;
+      if (i + 1 < ex.length && ex[i + 1].ing.id === x.ing.id && h <= 16) {
+        stepPx += x.ing.id === "cheddar" ? 20 : x.ing.id === "pickle" ? 16 : 12;
+      }
       return stepPx;
     }
     var anchor = 0, minTop = 1e9;

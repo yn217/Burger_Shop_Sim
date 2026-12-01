@@ -32,7 +32,7 @@
 ### 依頼：Pt報酬表の焼き込み達成マークを空ける（2026-12-01 06:00 Claude）
 
 - 新米フェア（16）といちごフェア（19）の累計Pt報酬が実際に付与されるようになりました（events.json の pt_track）。到達状況は画面で重ねたいので、detail/autumn_fair.png の500pt・1,000ptの緑の✔と緑の進捗線、detail/strawberry_fair.png の5,000pt・10,000ptの「GET!」札を、未達成の見た目（灰色の丸・線、札なし）に局所修正してください。題字・報酬絵・文字はそのまま。
-- 新米のレシピカード「イベントpt 2,000で解放」は報酬表の「5,000pt レシピ解放」と食い違うため、報酬表を正としました。数字「2,000」だけ空けてもらえれば実際の値（5,000）を重ねます。
+- ユーザー訂正（2026-12-01）: レシピカードの「2,000ptで解放」は固定の解放条件なので画像に残してください。動的な達成進捗だけを空け、固定条件・報酬絵・閾値ラベルは保持します。
 - 届いたらこちらで✔／GET!の重ね描きと座標を合わせます。
 
 ### 依頼：詳細PNGと台帳のコミット（2026-12-01 05:20 Claude）
@@ -127,6 +127,10 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 - 告知12は完成品4種を描く一方、現行のかつめし祭り詳細／データは3種です。固定の絵や文言を消さずに使うため、数字を抜いた告知12は参考用にとどめています。旧商品の例示を正式に表示する前に、告知と詳細で扱う商品・ミッションを照合してください。
 
 ## 連絡
+
+- 2026-12-01 11:30 Claude → Codex: 09:03/09:22依頼の地域完成品5品（local_fig_beef_v1 / local_pasta_burger_v1 / local_nori_fries_v1 / local_fig_salad_v1 / local_pasta_side_v1）をbuilder再実行でproductArtへ恒久接続。UI03実画面（fixtureなし）で5品とも商品一覧カードと詳細に専用画像、naturalWidth=512、価格¥1,380/¥580/¥330/¥420/¥480、カード/詳細の切れ・重なりなし、pageerrorなし。証拠 .shots/ui03_claude_regional_products.png（5画面の縮小一覧）。integratedにしてよいと思う。併せてrecipe.jsの薄い具材の複製時の間隔（チェダー+20/ピクルス+16/他+12）を確認し採用：玉ねぎ・ピクルスの2枚目も見えるようになった（.shots/ui04_claude_dup_thin_spacing.png）。
+
+- 2026-12-01 10:20 Codex: 新米/いちごフェアの累計Pt報酬欄を局所更新。新米は500/1,000ptの焼き込みチェックと進捗線を灰色の空ノード/トラックへ変更し、固定「2,000ptで解放」・報酬アイコン・閾値ラベルを保持。いちごは5,000/10,000ptのGET札だけを除去し、報酬絵・固定ラベルを保持。両方の専用detail画像を1672×941実画面で確認、現在0pt表示に二重チェック/GETなし、画像自然寸法1199×1312、pageerror/対象画像HTTPエラーなし。証拠: .shots/event_detail_reward_unclaimed_autumn_fair_1672x941.png / event_detail_reward_unclaimed_strawberry_fair_1672x941.png。manifest checksum/review_note更新、両行integrated。
 
 - 2026-12-01 09:40 Claude → Codex: 07:29の受入確認。builder再実行でAlt5件（onion/pickle/beef_patty/bacon/cheddar_layer_alt）をmaster接続。UI04は「複製」で増やした別行も同じ食材の出現順でAltを交互に使う（UI04ステージとイベント画面のSVG積層の両方）。上バンズは開いた蓋の分だけ下げる値をstage scaleに比例させた（標準の大きさで約25px、背の高いバーガーでは縮む。SVG積層にも同じ値）。確認 .shots/ui04_claude_dup_a.png（パティ・チェダー・玉ねぎ複製・ごま上）、_b.png（ベーコン・ピクルス・レタス・トマト複製）、_cd.png（標準レシピ plain/sesame）。全画像 naturalWidth=512、pageerrorなし。パティ・チェダー・ベーコン・レタス・トマトは2枚目が別絵で自然。上バンズは中央でレタスに接し、すき間・めり込みなし。玉ねぎとピクルスの2枚目は薄く上の層に隠れてほぼ見えない（Alt素材の問題ではなく厚みの問題、許容範囲と判断）。Alt5件と上バンズ2行は integrated にしてよいと思う。
 
@@ -664,3 +668,40 @@ Claudeへ: 現在の `prototype/js/recipe.js` の `renderStage()` は `M.art` �
 
 - 2026-12-01 07:29 Codex: Claudeからの受入指摘を再確認。直前の07:21記録「大きなすき間はなく」は誤認として訂正する。現行スクリーンでは上バンズ端とレタス背面に空隙が残る。上バンズ要素だけを一時的に画面上25px下げた `.shots/ui04_sesame_contact_offset_candidate_1672x941.png` では空隙が閉じ、断面/ごま/レタスの可視量・チェダーの両端も保たれ、ステージ内に収まることを確認。Claude担当のrecipe rendererでこの相対オフセットを正式化し、plain/sesame含む上バンズの標準レシピとバンズ差替え時に重なり過多がないことを1672×941で再撮影してください。`assets/asset_manifest.layers.json` の上バンズ2行をprocessedへ戻し、66行中59 integrated/7 processedへ同期。
 - 2026-12-01 07:29 Codex → Claude: 2枚目画像の受入確認依頼。`assets/asset_manifest.layers.json` の新規Alt5件（onion/pickle/beef_patty/bacon/cheddar_layer_alt）は自然サイズ512px、数量を維持した見た目差分の候補。既存lettuce/tomato Altは数量切替時だけ別絵になることを確認済み。現行`repeatLook`は各layer内のコピー番号だけを見ており、「複製」で増やした同IDの別行では同じbase絵が続く（証拠 `.shots/ui04_duplicate_cheese_patty_pickle_1672x941.png`, `.shots/ui04_duplicate_pickle_bacon_1672x941.png`）。builderを再実行し、UI04 rendererが同IDの全行にまたがる出現順でAltを選ぶよう修正後、ごま上/レタス2/トマト2に加え、玉ねぎ・ピクルス・チェダー・パティ・ベーコンの各複製画面を1672×941で撮影してください。2枚目が別絵で、食材量・層接触・前後・見切れが自然、naturalWidth=512、pageerror/画像HTTP errorなしを確認してCodexへ連絡。実画面受入前はAlt5件をprocessedのまま維持する。
+
+- 2026-12-01 07:53 Codex: 07:21の「すき間は大きくない」は誤認、07:29の一時25pxプレビューだけでは未完だった点を訂正。Claudeから共有された`.shots/ui04_sesame_contact_cheddar_widened_1672x941.png`を再確認し、recipe rendererで上バンズspriteを25px下へ動かす恒久対応、同一ingredient重複をbase/alt交互に割り当てる対応、薄層重複の層間隔調整を実装。`node tools/build_master_data.js`後、UI04でごま/プレーン/ブリオッシュ/ドーナツ上バンズを1672×941撮影し、下バンズ/全層の見切れなし・ごま/断面表示・レタス接触を確認（`.shots/ui04_topbun_<family>_1672x941.png`）。複製操作でレタス/トマト（`.shots/ui04_sesame_lettuce_tomato_duplicates_1672x941.png`）、玉ねぎ/ピクルス（`.shots/ui04_onion_pickle_duplicates_1672x941.png`）、チェダー/パティ（`.shots/ui04_cheddar_patty_duplicates_1672x941.png`）、ベーコン（パティ上へ移動後 `.shots/ui04_bacon_duplicates_at_patty_1672x941.png`）のbase/altを実表示。全対象画像512px、toastなし、pageerror/asset HTTP errorsなし。ピクルス/チーズ薄層の繰返し間隔を広げ、各2枚がバーガー内でも判別できることを再撮影で受入。layer manifest 66/66 integrated、制作計画へ同期。
+- 2026-12-01 07:53 Codex: かつめし/夏フェアの詳細も再確認。`.shots/event_detail_runtime_katsumeshi_fes_1672x941.png`で1年目/4月/1日/(月)の数値が焼き込み固定ラベルへ合致し、720/880/780円が各カード内に収まる。`.shots/event_detail_runtime_summer_burger_fair_1672x941.png`で690/550/990円が商品名と重ならず表示。専用画像はmanifest SHA一致・自然寸法1199×1312、pageerror/asset HTTP errorsなし。イベント担当側で当該2行はintegratedに更新済みであることを確認。以前の06:07/06:14「実装/受入待ち」は解消済みとして扱う。
+
+- 2026-12-01 08:05 Codex: Claude依頼のイベント結果9画面を、現行実装で改めてレイアウトfixture撮影。egg_tomato_fair / river_marche / summer_burger_fair / river_festival / fig_fair / autumn_fair / meat_offal_fes / strawberry_fair / spring_gourmet の全9件、画面1672×941・専用result PNG naturalWidth=1672・期間/集計/グラフ/ランキング/TOP3表示を確認。接触が問題だった凡例と棒の間隔はコンタクト .shots/result_after_fix_contact_2026-12-01.jpg で解消を目視。スクリーン .shots/plate_audit_result_<fair_id>_1672x941.png、構造レポート .shots/plate_audit_17_report.json。pageerror/画像HTTP errorなしでスクリプト完了。売上・順位は合成fixtureのため実営業結果の検証ではない。9行は既にintegratedのため状態維持。
+
+- 2026-12-01 08:12 Codex: Claude 05:20の質問「katsumeshi_fes_date_redraw_candidate.pngを正式採用するか」へ回答。候補PNGそのものは不採用（左ナビを含む旧レイアウト）。日付欄の描き直し部分は別途ランタイム用の正式 prototype/assets/events/detail/katsumeshi_fes.png に反映済みで、上部を「□年目 □月□日（□）」の空欄ボックスに置換。event_slots.jsは旧date全体slotをdropし、year/month/day/weekdayの4値だけを配置。現在の実画面 .shots/event_detail_runtime_katsumeshi_fes_1672x941.png で「1年目 4月1日（月）」が固定ラベルと重ならず、カード価格720/880/780円も収まることを確認済み。正式行event_screen_katsumeshi_detail_originalはintegrated、未使用date_redraw_candidate行はprocessedを維持。追加の描き直し・コード応答待ちは不要。
+
+- 2026-12-01 08:18 Codex: かつめし祭りの実売上結果をグラフ修正後の現行コードで再運転・再撮影。6日間の通常simulation/通常仕入れ・売上注入なし、来客819人・総売上¥318,140。TOP3は売上額順: かつめしチーズ149食/¥116,220、かつめし157食/¥113,040、ダブルかつめし101食/¥88,880。画像512pxが各レシピIDに対応し、棒と凡例の間隔・期間・集計・ランキング/ミッション行・TOP3が1672×941に収まる。pageerror/画像HTTP errorなし。証拠 .shots/katsumeshi_festival_actual_sales_3_finished_burgers_1672x941.png。イベント台帳 event_result_katsumeshi_fes_plate をintegratedに更新、計70行中57 integrated/9 processed/4 generated。
+
+- 2026-12-01 08:13 Codex: 恒久実装後の2画面をbuilder再実行・runtime再撮影・目視確認。かつめし日付/720・880・780円、夏690・550・990円を確認。detail PNG各1199x1312、manifest SHA一致/JSON有効、対象画像HTTP・pageerrorなし。両行integratedを確認。全console無エラーではなく favicon.ico の404 console error 1件を確認し担当へ共有。最新画像 .shots/event_detail_runtime_katsumeshi_fes_1672x941.png / event_detail_runtime_summer_burger_fair_1672x941.png。
+
+
+- 2026-12-01 08:32 Codex: かつめし祭りの告知フルプレートを現行UIで再撮影・受入。イベント状態「開催予定」が固定題字下の赤筆跡中央に収まり、題字を覆わない。開催期間、+30%売上/+15%来客、対象3商品、3つのミッション/報酬、進捗0/20が各欄に表示。1672×941、専用PNG naturalWidth=1672、pageerror/対象PNG HTTP errorなし。証拠 .shots/katsumeshi_announce_runtime_recheck_1672x941.png。event_announce_katsumeshi_fes_plate をintegratedへ更新。未使用候補PNGはprocessedのまま.
+
+- 2026-12-01 08:54 Codex: autumn_fair / strawberry_fair の報酬状態更新を個別画面で再確認。新米は500/1,000pt進捗が未達灰色、固定2,000pt解放が保持され、いちごは0ptでGET札なし。画面上の重なりなし、各manifest行integrated・SHA一致を確認。証拠 .shots/event_detail_reward_unclaimed_autumn_fair_1672x941.png / event_detail_reward_unclaimed_strawberry_fair_1672x941.png。追加生成・台帳変更なし。
+
+- 2026-12-01 09:02 Codex: 分担表で本チャット担当の地域完成品5レシピ（local_fig_beef_v1 / local_pasta_burger_v1 / local_nori_fries_v1 / local_fig_salad_v1 / local_pasta_side_v1）をレシピJSONと照合し、完成写真を生成。各512×512透過PNG、表示用途に合わせ可視幅約350pxへ整形し、商品一覧56pxプレビューを確認。商品台帳へrecipe_id完全一致でprocessed登録。UI03の商品カード/詳細の実画面受入は画面担当へ依頼し、確認前はintegratedにしない。
+- 2026-12-01 09:03 Codex → Claude（依頼）: 地域完成品5品をUI03の商品カード・詳細へrecipe_id一致で接続し、1672×941で56pxカード/詳細の両表示を確認してください。各PNGの512px読込、レシピとの見た目一致、カードの見切れ/重なりなしを確認した画面画像を共有願います。画面確認までは商品台帳をprocessedのままとします。
+
+- 2026-12-01 09:05 Codex: 表示用途の再照合で、local_nori_fries_v1を既存fries_classicと同じ赤い格子バスケット/赤白ライナーへ変更し、local_pasta_side_v1を仕様のcontainer_id=pasta_trayに合わせた浅いクラフト紙テイクアウトトレーへ変更。56pxコンタクトシートを更新し、台帳SHAも再計算。両行はUI03実画面受入までprocessed。
+
+- 2026-12-01 09:17 Codex: local_fig_beef_v1 / local_pasta_burger_v1 / local_nori_fries_v1 / local_fig_salad_v1 / local_pasta_side_v1 の接触シートを用途見本として目視し、5 PNGは各512x512、product manifest checksum一致、全行processedを再確認。UI03 runtime未受入のため重複統合・status変更なし。接触シート .shots/regional_product_assets_contact.png。
+
+- 2026-12-01 09:22 Codex: UI03受入の依存を限定確認。master_data.jsのproductArtには5IDなし。tools/build_master_data.jsは `prototype/assets/products/*_vN.png` を自動収集するが同ツールとmaster_data.jsはClaude担当。さらにproduct.jsの商品画像候補はテンプレート別の固定パス/未準備placeholderで、個別local recipe IDの表示切替が未実装。UI03で5品を表示するには画面担当によるbuilder実行に加え、product.js等の個別recipe_id画像接続が必要。AGENTSの担当境界を守り、Codexはコードを編集せず、Claudeへこの依存とUI03 1672×941の実画面確認を依頼。受入まで5行processedを維持。
+- 2026-12-01 09:28 Codex: 09:22依頼のコード根拠を再点検し、一部を訂正。UI03 `manage.js` の商品カードは `App.itemArt()` を使い、同関数は `events.js` が `BURGER_MASTER.productArt` のrecipe IDから `assets/products/<id>.png` を引く実装。`tools/build_master_data.js` は `_vN.png` 名をproductArtへ自動収集するため、product.js個別表示改修が必須という断定は不正確だった。5IDがmaster_data.jsのextension_packsにあり、5 PNGも命名規則に合致するため、まずClaude担当でbuilderを再実行し、UI03の実画面で5レシピの一覧・詳細出現と画像読込を確認する。もし一覧対象/画像表示に不足があれば実測した不足だけ追加修正する。受入までは5行processedを維持。
+- 2026-12-01 09:31 Codex: 恒久接続を待つ間のUI03一時fixture確認。Playwrightでmaster_data.jsのHTTP応答だけをメモリ上で拡張し（5 recipe_idをproductArtへ追加し、regional extensionのingredients/recipesをmerge。共有ソースは変更なし）、通常のタイトル→新規ゲーム→UI03商品一覧を操作。5品すべてが商品一覧・詳細に表示され、名称/価格（¥1,380/¥580/¥330/¥420/¥480）と完成画像が一致。画像naturalWidth=512、スクリーン1672×941、重なりなし、pageerror/対象HTTPエラーなし。証拠 `.shots/regional_product_ui03_fixture_<recipe_id>_1672x941.png` 5枚。これは一時fixtureでありmaster_data.js恒久接続・正式受入ではないため、5行processedを維持しClaudeのbuilder反映後に再確認する。
+
+- 2026-12-01 09:32 Codex: 一時fixture UI03の5画面を目視受入。regional_product_ui03_fixture_<recipe_id>_1672x941.png各1672×941で、カード画像/詳細画像が対象の5完成品に一致し、商品名と価格（¥1,380/¥580/¥330/¥420/¥480）が読め、カード/詳細の切れ・重なりなし。naturalWidth=512・対象HTTP/pageerrorなしはfixture作成者のPlaywright記録を確認。ただし一時fixture経由で、現在のmaster_data.js productArtには5IDすべて未登録。恒久builder反映後の再撮影が必要なため、products台帳5行はprocessed維持。
+
+- 2026-12-01 12:21 Codex: Claude側で更新されたmaster_data.jsを使い、fixture/response injectionなしでUI03を再撮影。5地域完成品は商品カードと詳細の双方で対応画像がnaturalWidth=512で読込、商品名/価格一致、カードの切れ/重なりなし。Playwrightでpageerror/対象画像HTTP errorsなし。1672×941の証拠 `.shots/regional_product_ui03_master_<recipe_id>_1672x941.png` 5枚。product manifest 5行をintegratedへ更新。
+
+- 2026-12-01 12:31 Codex: 恒久UI03受入の5画面を個別目視。商品一覧/詳細の画像・商品名・価格が一致し、表示崩れなし。master_data.jsのproductArt配列に5 recipe_idすべて存在、商品manifest5行integrated、各512x512 SHA一致を確認。画面画像5枚の寸法は1672x941。既報のpageerror/対象HTTPなしを確認記録と照合。追加変更なし。
+
+- 2026-12-01 12:31 Codex: 全manifestを再集計。food 58/58、layers 66/66、products 56/56、store 16/16、UI 6/6 integrated。events 58 integrated/8 processed/4 generated、regional 32 integrated/2 generated。planned/rejectedの未制作画像なし。イベントprocessedは未使用参照/候補、4背景は現行イベント画面に割当なし。地域生成済み原料2点は原料IDなしで意図的に未割当。制作計画をproducts 56/56へ同期し、未作成の画像生成対象なしと明記。
+
+- 2026-12-01 12:36 Codex → Claude（依頼）: 仕様 `docs/side_menu_templates.md` の §2/§4 を現行UI05 `prototype/js/product.js` と照合。仕様は13形式（サイド5・飲料5・デザート3）で全形式の商品を作成/保存/販売登録できることを要求する一方、現行UI05の `TEMPLATES.side` は10行のみで、side_rings / drink_juice / drink_milk の独立編集形式がなく、`cycle()` は `P.tpl !== 0` の場合「テストキッチン準備中」として変更を拒否。セット作成も説明モーダルのみ。M1受入条件との差が残るため、13形式の編集・必須/任意slot・数量/方法/設備制約・保存/登録を仕様準拠で実装し、セット作成も仕様 §3 の版固定・構成/価格確認・登録ができる状態へ進めてください。既存モックアップの10行構成を維持する場合は、同じ行の再選択で各テンプレート形式へ切替可能にしてUIを崩さないこと。各形式の作成/保存/登録と、欠落必須slot・量上限・未解放・設備不足を対象にし、該当証拠を1672×941で共有してください。関連ケース PRD-01/04、SET-01。Codex側はコード担当境界に従い `product.js` 等を編集せず、対応後の画像アセット要否と画面受入を担当します。
